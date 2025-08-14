@@ -148,12 +148,12 @@ const AddReservation = () => {
   const intl = useIntl();
   const { id } = useParams();
   const navigate = useAppRouting();
-  const [reservation, setReservation] = useState<ReservationDetails | undefined>(undefined);
+  const [reservation, setReservation] = useState<ReservationDetails>({} as ReservationDetails);
   const { enqueueSnackbar } = useSnackbar();
   const { data: currentUser } = useCurrentUser();
 
   // Validation schema
-  // Base validation schema for both add and edit
+  // Base validation schema for both add and edi
   const baseValidationSchema = useMemo(
     () =>
       Yup.object({
@@ -425,16 +425,14 @@ const AddReservation = () => {
           const response = id
             ? await updateReservation(finalReservationData)
             : await createReservation(reservationPropsToReservationDetails(reservation));
-
           enqueueSnackbar(response.message, {
             variant: 'success'
           });
 
           const result = response.result;
-          if (reservation || !result) {
-            navigate('/reservations/reservation');
-          } else {
-            navigate(`/reservations/edit/${result.id}`);
+
+          if (reservation?.id || result?.id) {
+            navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
           }
         } catch (error) {
           if (axios.isAxiosError(error)) {

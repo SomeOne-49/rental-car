@@ -20,12 +20,18 @@ import { enqueueSnackbar } from 'notistack';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router-dom';
+import { VehicleLinkingModal } from './vehicle-linking';
 
 const PricingPolicyList = () => {
   const intl = useIntl();
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const dialogs = useDialogs();
+
+  // Vehicle Linking Modal state
+  const [selectedPolicyForLinking, setSelectedPolicyForLinking] = useState<RentalPolicy | null>(
+    null
+  );
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -227,6 +233,12 @@ const PricingPolicyList = () => {
         enableSorting: false,
         cell: (info) => (
           <div className="flex gap-3 w-fit">
+            <button
+              onClick={() => setSelectedPolicyForLinking(info.row.original)}
+              className="grid place-content-center bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors text-sm font-medium size-7.5"
+            >
+              <KeenIcon icon="car" className="w-4 h-4" />
+            </button>
             <Link to={`/vehicles/pricing-policy/edit/${info.row.original.id}`} className="size-7.5">
               <img
                 src={toAbsoluteUrl('/media/icons/edit.svg')}
@@ -266,7 +278,7 @@ const PricingPolicyList = () => {
         }
       }
     ],
-    [intl, handleDelete]
+    [intl, handleDelete, setSelectedPolicyForLinking]
   );
 
   const filters = useMemo(
@@ -277,41 +289,60 @@ const PricingPolicyList = () => {
   const onFetchData = useCallback((params: any) => getRentalPolicies(params), []);
 
   return (
-    <div className="card">
-      <div className="flex items-center justify-between p-6">
-        <h2 className="text-xl font-semibold text-gray-800">
-          <FormattedMessage id="PRICING_POLICY.LIST.TITLE" defaultMessage="Pricing Policies List" />
-        </h2>
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-            <KeenIcon style="duotone" icon="magnifier" />
-          </div>
-          <div className="flex gap-5 items-center">
-            <DebouncedSearchInput
-              type="search"
-              className="w-64 pl-10 pr-4 py-2 input text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-info focus:border-info"
-              placeholder={intl.formatMessage({ id: 'COMMON.SEARCH' })}
-              onDebounce={setSearchQuery}
+    <>
+      <div className="card">
+        <div className="flex items-center justify-between p-6">
+          <h2 className="text-xl font-semibold text-gray-800">
+            <FormattedMessage
+              id="PRICING_POLICY.LIST.TITLE"
+              defaultMessage="Pricing Policies List"
             />
-            <Link
-              to="/vehicles/pricing-policy/add"
-              className="bg-green-600 hover:bg-green-700 text-white px-6 w-40 py-2 rounded-lg font-medium text-sm text-center"
-            >
-              <FormattedMessage id="COMMON.ADD" defaultMessage="Add" />
-            </Link>
+          </h2>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <KeenIcon style="duotone" icon="magnifier" />
+            </div>
+            <div className="flex gap-5 items-center">
+              <DebouncedSearchInput
+                type="search"
+                className="w-64 pl-10 pr-4 py-2 input text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-info focus:border-info"
+                placeholder={intl.formatMessage({ id: 'COMMON.SEARCH' })}
+                onDebounce={setSearchQuery}
+              />
+              <Link
+                to="/vehicles/pricing-policy/add"
+                className="bg-green-600 hover:bg-green-700 text-white px-6 w-40 py-2 rounded-lg font-medium text-sm text-center"
+              >
+                <FormattedMessage id="COMMON.ADD" defaultMessage="Add" />
+              </Link>
+            </div>
           </div>
         </div>
+
+        <DataGrid
+          key={refreshTrigger}
+          data={[]}
+          columns={columns}
+          serverSide={true}
+          onFetchData={onFetchData}
+          filters={filters}
+        />
       </div>
 
-      <DataGrid
-        key={refreshTrigger}
-        data={[]}
-        columns={columns}
-        serverSide={true}
-        onFetchData={onFetchData}
-        filters={filters}
-      />
-    </div>
+      {/* Vehicle Linking Modal */}
+      {selectedPolicyForLinking && (
+        <VehicleLinkingModal
+          open={!!selectedPolicyForLinking}
+          rentalPolicyId={selectedPolicyForLinking.id}
+          policyName={selectedPolicyForLinking.name}
+          onClose={() => setSelectedPolicyForLinking(null)}
+          onSuccess={() => {
+            setRefreshTrigger((prev) => prev + 1);
+            setSelectedPolicyForLinking(null);
+          }}
+        />
+      )}
+    </>
   );
 };
 

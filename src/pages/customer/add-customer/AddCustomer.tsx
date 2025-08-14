@@ -62,10 +62,9 @@ const AddCustomer = () => {
           });
 
           const result = response.result;
-          if (customer || !result) {
-            navigate('/customers/customer');
-          } else {
-            navigate(`/customers/edit/${result.id}`);
+
+          if (customer?.id || result?.id) {
+            navigate(`/customers/customer/${result?.id || customer?.id}`);
           }
         } catch (error) {
           if (axios.isAxiosError(error)) {

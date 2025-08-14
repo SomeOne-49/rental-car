@@ -3,7 +3,7 @@ import { ReservationDetails } from '@/api/reservations';
 import { RentalInfoBlock } from './blocks';
 
 export interface AddReservationPageProps {
-  reservation?: ReservationDetails | undefined;
+  reservation: ReservationDetails;
   isEditMode?: boolean;
 }
 

@@ -74,6 +74,30 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
       });
     }
 
+    // Fuel Price
+    if (reservation.fuelPrice) {
+      items.push({
+        name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.FUEL_PRICE' }),
+        amount: reservation.fuelPrice
+      });
+    }
+
+    // HGS Fees
+    if (reservation.hgsFees) {
+      items.push({
+        name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.HGS_FEES' }),
+        amount: reservation.hgsFees
+      });
+    }
+
+    // Additional Mileage Price
+    if (reservation.additionalMileagePrice) {
+      items.push({
+        name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.ADDITIONAL_MILEAGE' }),
+        amount: reservation.additionalMileagePrice
+      });
+    }
+
     return {
       items,
       total: reservation.totalAmount

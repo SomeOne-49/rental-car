@@ -228,6 +228,30 @@ export interface Violation {
   status: string;
 }
 
+export interface VehicleDto {
+  vehicleId: string;
+  plate: string;
+  image: string | null;
+  type: string | null;
+  archived: boolean;
+  userId: string | null;
+  deviceId: string;
+  deviceIdent: string;
+  vehicleScratches: any[];
+  rentalPolicy: any | null;
+  createdAt: string | null;
+  updatedAt: string;
+}
+
+export interface VehicleLinkingParams {
+  rentalPolicyId: string;
+  search?: string;
+  page?: number;
+  size?: number;
+  offset?: number;
+  sort?: string;
+}
+
 export const getViolations = async (
   params: TDataGridRequestParams,
   context: 'vehicle' | 'reservation' = 'vehicle'
@@ -641,4 +665,104 @@ export const searchVehicles = async (
     data: vehicles.data.result.content,
     totalCount: vehicles.data.result.totalElements
   };
+};
+
+// Get linked vehicles for a rental policy
+export const getLinkedVehicles = async (
+  params: VehicleLinkingParams
+): Promise<Paginated<VehicleDto>> => {
+  const requestParams = {
+    search: params.search || '',
+    page: params.page || 0,
+    size: params.size || 10,
+    offset: params.offset || 0,
+    sort: params.sort || 'createdAt,desc'
+  };
+
+  const response = await axios.get<{
+    success: boolean;
+    message: string;
+    result: {
+      content: VehicleDto[];
+      pageable: any;
+      totalElements: number;
+      totalPages: number;
+      last: boolean;
+      first: boolean;
+      numberOfElements: number;
+      size: number;
+      number: number;
+      empty: boolean;
+    };
+  }>(`/api/vehicles/rental-policies/get-link-vehicles/${params.rentalPolicyId}`, {
+    params: requestParams
+  });
+
+  return {
+    data: response.data.result.content,
+    totalCount: response.data.result.totalElements
+  };
+};
+
+// Get unlinked vehicles for a rental policy
+export const getUnlinkedVehicles = async (
+  params: VehicleLinkingParams
+): Promise<Paginated<VehicleDto>> => {
+  const requestParams = {
+    search: params.search || '',
+    page: params.page || 0,
+    size: params.size || 10,
+    offset: params.offset || 0,
+    sort: params.sort || 'createdAt,desc'
+  };
+
+  const response = await axios.get<{
+    success: boolean;
+    message: string;
+    result: {
+      content: VehicleDto[];
+      pageable: any;
+      totalElements: number;
+      totalPages: number;
+      last: boolean;
+      first: boolean;
+      numberOfElements: number;
+      size: number;
+      number: number;
+      empty: boolean;
+    };
+  }>(`/api/vehicles/rental-policies/get-unlink-vehicles/${params.rentalPolicyId}`, {
+    params: requestParams
+  });
+
+  return {
+    data: response.data.result.content,
+    totalCount: response.data.result.totalElements
+  };
+};
+
+// Link vehicles to rental policy
+export const linkVehiclesToPolicy = async (
+  rentalPolicyId: string,
+  vehicleIds: string[]
+): Promise<ResponseModel<any>> => {
+  const response = await axios.post<ResponseModel<any>>(
+    `/api/vehicles/rental-policies/link-vehicles/${rentalPolicyId}`,
+    vehicleIds
+  );
+
+  return response.data;
+};
+
+// Unlink vehicles from rental policy
+export const unlinkVehiclesFromPolicy = async (
+  rentalPolicyId: string,
+  vehicleIds: string[]
+): Promise<ResponseModel<any>> => {
+  const response = await axios.post<ResponseModel<any>>(
+    `/api/vehicles/rental-policies/unlink-vehicles/${rentalPolicyId}`,
+    vehicleIds
+  );
+
+  return response.data;
 };

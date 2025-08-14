@@ -11,7 +11,7 @@ import {
 import Image from '@/components/image/Image';
 import { toAbsoluteUrl } from '@/utils';
 import { ColumnDef } from '@tanstack/react-table';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { deleteVehicle, getVehicles, updateVehicleStatus, VehicleDetails } from '@/api/cars';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import { STATUS_OPTIONS } from '../constants';
@@ -20,6 +20,7 @@ import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
+import { VehiclePricingModal } from '../link-with-price/VehiclePriceingModal';
 
 type VehiclesGridViewProps = {
   searchQuery: string;
@@ -117,7 +118,11 @@ export default function VehiclesGridView({ searchQuery, refetchStats }: Vehicles
         id: 'actions',
         header: intl.formatMessage({ id: 'VEHICLE.GRID.HEADER.ACTIONS' }),
         cell: ({ row }) => (
-          <ActionsDropdown vehicleId={row.original.vehicle.id} carId={row.original.carId} />
+          <ActionsDropdown
+            vehicleId={row.original.vehicle.id}
+            carId={row.original.carId}
+            plate={row.original.vehicle.plate}
+          />
         )
       }
     ],
@@ -140,75 +145,105 @@ export default function VehiclesGridView({ searchQuery, refetchStats }: Vehicles
   return <DataGrid columns={columns} serverSide onFetchData={onFetchData} filters={filters} />;
 }
 
-const ActionsDropdown = ({ vehicleId, carId }: { vehicleId: string; carId: string }) => {
+const ActionsDropdown = ({
+  vehicleId,
+  carId,
+  plate
+}: {
+  vehicleId: string;
+  carId: string;
+  plate: string;
+}) => {
   const reload = useDataGrid().fetchServerSideData;
   const { enqueueSnackbar } = useSnackbar();
   const dialogs = useDialogs();
   const intl = useIntl();
 
+  const [pricingModalOpen, setPricingModalOpen] = useState(false);
+
+  const handlePricingSuccess = () => {
+    reload();
+  };
+
   return (
-    <div className="flex gap-3 items-center justify-center">
-      <Link
-        to={'/vehicles/vehicle/' + vehicleId}
-        className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-[#5271FF]/10"
-        title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.VIEW' })}
-      >
-        <img
-          src={toAbsoluteUrl('/media/icons/view-light.svg')}
-          alt={intl.formatMessage({ id: 'COMMON.VIEW' })}
-        />
-      </Link>
-      <Link
-        to={'/vehicles/edit/' + vehicleId}
-        className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-[#50CD89]/10"
-        title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.EDIT' })}
-      >
-        <img
-          src={toAbsoluteUrl('/media/icons/edit-light.svg')}
-          alt={intl.formatMessage({ id: 'COMMON.EDIT' })}
-        />
-      </Link>
-      <Menu>
-        <MenuItem toggle="dropdown" trigger="click">
-          <MenuToggle>
-            <KeenIcon className="text-xl" icon="dots-vertical" />
-          </MenuToggle>
-          <MenuSub className="menu-default">
-            <MenuItem
-              onClick={async () => {
-                if (
-                  !(await dialogs.confirm(
-                    intl.formatMessage({
-                      id: 'VEHICLE.DELETE.MODAL_MESSAGE'
-                    }),
-                    {
-                      title: intl.formatMessage({ id: 'VEHICLE.DELETE.MODAL_TITLE' }),
-                      okText: intl.formatMessage({ id: 'COMMON.DELETE' }),
-                      cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
-                    }
-                  ))
-                )
-                  return;
-                const delRes = await deleteVehicle(carId);
-                enqueueSnackbar(delRes.message, {
-                  variant: 'success'
-                });
-                reload();
-              }}
-            >
-              <MenuLink>
-                <MenuIcon>
-                  <img src={toAbsoluteUrl('/media/icons/delete-light.svg')} />
-                </MenuIcon>
-                <MenuTitle>
-                  <FormattedMessage id="VEHICLE.GRID.ACTION.DELETE" />
-                </MenuTitle>
-              </MenuLink>
-            </MenuItem>
-          </MenuSub>
-        </MenuItem>
-      </Menu>
-    </div>
+    <>
+      <div className="flex gap-3 items-center justify-center">
+        <button
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-indigo-50 text-indigo-600"
+          title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.LINK_PRICING' })}
+          onClick={() => setPricingModalOpen(true)}
+        >
+          <KeenIcon icon="dollar" style="solid" />
+        </button>
+        <Link
+          to={'/vehicles/vehicle/' + vehicleId}
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-[#5271FF]/10"
+          title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.VIEW' })}
+        >
+          <img
+            src={toAbsoluteUrl('/media/icons/view-light.svg')}
+            alt={intl.formatMessage({ id: 'COMMON.VIEW' })}
+          />
+        </Link>
+        <Link
+          to={'/vehicles/edit/' + vehicleId}
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-[#50CD89]/10"
+          title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.EDIT' })}
+        >
+          <img
+            src={toAbsoluteUrl('/media/icons/edit-light.svg')}
+            alt={intl.formatMessage({ id: 'COMMON.EDIT' })}
+          />
+        </Link>
+        <Menu>
+          <MenuItem toggle="dropdown" trigger="click">
+            <MenuToggle>
+              <KeenIcon className="text-xl" icon="dots-vertical" />
+            </MenuToggle>
+            <MenuSub className="menu-default">
+              <MenuItem
+                onClick={async () => {
+                  if (
+                    !(await dialogs.confirm(
+                      intl.formatMessage({
+                        id: 'VEHICLE.DELETE.MODAL_MESSAGE'
+                      }),
+                      {
+                        title: intl.formatMessage({ id: 'VEHICLE.DELETE.MODAL_TITLE' }),
+                        okText: intl.formatMessage({ id: 'COMMON.DELETE' }),
+                        cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
+                      }
+                    ))
+                  )
+                    return;
+                  const delRes = await deleteVehicle(carId);
+                  enqueueSnackbar(delRes.message, {
+                    variant: 'success'
+                  });
+                  reload();
+                }}
+              >
+                <MenuLink>
+                  <MenuIcon>
+                    <img src={toAbsoluteUrl('/media/icons/delete-light.svg')} />
+                  </MenuIcon>
+                  <MenuTitle>
+                    <FormattedMessage id="VEHICLE.GRID.ACTION.DELETE" />
+                  </MenuTitle>
+                </MenuLink>
+              </MenuItem>
+            </MenuSub>
+          </MenuItem>
+        </Menu>
+      </div>
+      <VehiclePricingModal
+        open={pricingModalOpen}
+        vehicleId={vehicleId}
+        vehiclePlate={plate}
+        onClose={() => setPricingModalOpen(false)}
+        onSuccess={handlePricingSuccess}
+      />
+    </>
   );
 };
 
