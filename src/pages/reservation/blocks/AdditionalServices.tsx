@@ -57,6 +57,7 @@ const InsuranceSection = () => {
 
               // Add the selected insurance
               const insuranceItem = {
+                itemId: '',
                 additionalServiceId: serviceId,
                 quantity: 1,
                 price: price || service.defaultPrice
@@ -293,7 +294,6 @@ const AdditionalServicesSection = () => {
           );
 
           // Only track non-insurance services
-          // Only track non-insurance services
           currentServices
             .filter(
               (service) => !insuranceServices.some((ins) => ins.id === service.additionalServiceId)
@@ -326,6 +326,7 @@ const AdditionalServicesSection = () => {
               } else {
                 // Add new service
                 const newService = {
+                  itemId: '',
                   additionalServiceId: serviceId,
                   quantity,
                   price

@@ -146,6 +146,7 @@ export interface ReservationItem {
   quantity: number;
   discount?: number | null;
   total: number;
+  additionalServiceId?: string | null;
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
 }
