@@ -52,15 +52,14 @@ const InsuranceSection = () => {
               const currentServices: ReservationRequestItem[] =
                 form.values.additionalServices || [];
               const nonInsuranceServices = currentServices.filter(
-                (s) => !insuranceServices.some((ins) => ins.id === s.id)
+                (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
               );
 
               // Add the selected insurance
               const insuranceItem = {
-                id: serviceId,
+                additionalServiceId: serviceId,
                 quantity: 1,
-                price: price || service.defaultPrice,
-                name: getServiceName(service, intl.locale)
+                price: price || service.defaultPrice
               };
 
               form.setFieldValue('selectedInsurance', serviceId);
@@ -70,7 +69,9 @@ const InsuranceSection = () => {
 
           const updateInsurancePrice = (serviceId: string, price: number) => {
             const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
-            const existingIndex = currentServices.findIndex((s) => s.id === serviceId);
+            const existingIndex = currentServices.findIndex(
+              (s) => s.additionalServiceId === serviceId
+            );
 
             if (existingIndex >= 0) {
               const updatedServices = [...currentServices];
@@ -85,7 +86,7 @@ const InsuranceSection = () => {
           const clearInsurance = () => {
             const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
             const nonInsuranceServices = currentServices.filter(
-              (s) => !insuranceServices.some((ins) => ins.id === s.id)
+              (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
             );
             form.setFieldValue('selectedInsurance', '');
             form.setFieldValue('additionalServices', nonInsuranceServices);
@@ -97,7 +98,9 @@ const InsuranceSection = () => {
                 const isSelected = selectedInsurance === service.id;
                 const currentServices: ReservationRequestItem[] =
                   form.values.additionalServices || [];
-                const currentInsurance = currentServices.find((s) => s.id === service.id);
+                const currentInsurance = currentServices.find(
+                  (s) => s.additionalServiceId === service.id
+                );
                 let currentPrice = currentInsurance?.price;
                 if (!isSelected) currentPrice = currentPrice || service.specialPrice;
 
@@ -290,10 +293,13 @@ const AdditionalServicesSection = () => {
           );
 
           // Only track non-insurance services
+          // Only track non-insurance services
           currentServices
-            .filter((service) => !insuranceServices.some((ins) => ins.id === service.id))
+            .filter(
+              (service) => !insuranceServices.some((ins) => ins.id === service.additionalServiceId)
+            )
             .forEach((service) => {
-              serviceQuantities[service.id] = {
+              serviceQuantities[service.additionalServiceId] = {
                 quantity: service.quantity || 0,
                 price: service.price || 0
               };
@@ -304,38 +310,43 @@ const AdditionalServicesSection = () => {
 
             if (quantity > 0) {
               // Add or update service
-              const existingIndex = currentServices.findIndex((s) => s.id === serviceId);
-              const service = additionalServices.find((s) => s.id === serviceId);
+              const existingIndex = currentServices.findIndex(
+                (s) => s.additionalServiceId === serviceId
+              );
 
-              if (service) {
-                const serviceItem = {
-                  id: serviceId,
+              if (existingIndex >= 0) {
+                // Update existing service
+                const updatedServices = [...currentServices];
+                updatedServices[existingIndex] = {
+                  ...updatedServices[existingIndex],
                   quantity,
-                  price,
-                  name: getServiceName(service, intl.locale)
+                  price
                 };
-
-                if (existingIndex >= 0) {
-                  // Update existing
-                  const updatedServices = [...currentServices];
-                  updatedServices[existingIndex] = serviceItem;
-                  form.setFieldValue('additionalServices', updatedServices);
-                } else {
-                  // Add new
-                  form.setFieldValue('additionalServices', [...currentServices, serviceItem]);
-                }
+                form.setFieldValue('additionalServices', updatedServices);
+              } else {
+                // Add new service
+                const newService = {
+                  additionalServiceId: serviceId,
+                  quantity,
+                  price
+                };
+                form.setFieldValue('additionalServices', [...currentServices, newService]);
               }
             } else {
-              // Remove service (quantity is 0)
-              const updatedServices = currentServices.filter((s) => s.id !== serviceId);
-              form.setFieldValue('additionalServices', updatedServices);
+              // Remove service if quantity is 0
+              const filteredServices = currentServices.filter(
+                (s) => s.additionalServiceId !== serviceId
+              );
+              form.setFieldValue('additionalServices', filteredServices);
             }
           };
 
           return (
             <div className="space-y-3">
               {additionalServices.map((service) => {
-                const currentServiceData = currentServices.find((s) => s.id === service.id);
+                const currentServiceData = currentServices.find(
+                  (s) => s.additionalServiceId === service.id
+                );
                 const quantity = currentServiceData?.quantity || 0;
                 let price = currentServiceData?.price;
                 const priceOrDefault = price || service.specialPrice;

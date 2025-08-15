@@ -50,7 +50,7 @@ interface AddReservationForm {
   dailyAllowedMileage?: number;
   totalAllowedMileage?: number;
   reservationItems?: ReservationRequestItem[];
-
+  additionalServices?: ReservationRequestItem[];
   // HandOver fields - Pickup
   mileageAtPickup?: string;
   fuelStatusAtPickup?: string;
@@ -97,7 +97,7 @@ const reservationPropsToReservationDetails = (props: AddReservationForm): Reserv
   additionalMileageRate: props.additionalMileageRate || 0,
   dailyAllowedMileage: props.dailyAllowedMileage || 0,
   totalAllowedMileage: props.totalAllowedMileage || 0,
-  reservationItems: props.reservationItems || [],
+  reservationItems: props.additionalServices || [],
 
   // HandOver fields - Pickup
   mileageAtPickup: props.mileageAtPickup ? parseInt(props.mileageAtPickup) : null,
@@ -130,15 +130,15 @@ const convertToReservationItemFields = (
   let index = 0;
 
   selectedViolations.forEach((violation) => {
-    fields[`reservationItems[${index}].name`] = violation.typeTitle;
-    fields[`reservationItems[${index}].type`] = violation.type;
+    fields[`reservationItems[${index}].additionalServiceId`] = violation.id || '';
+    fields[`reservationItems[${index}].quantity`] = '1';
     fields[`reservationItems[${index}].price`] = violation.amount.toString();
     index++;
   });
 
   selectedMaintenances.forEach((maintenance) => {
-    fields[`reservationItems[${index}].name`] = maintenance.typeTitle;
-    fields[`reservationItems[${index}].type`] = maintenance.type;
+    fields[`reservationItems[${index}].additionalServiceId`] = maintenance.id || '';
+    fields[`reservationItems[${index}].quantity`] = '1';
     fields[`reservationItems[${index}].price`] = maintenance.amount.toString();
     index++;
   });
@@ -314,7 +314,7 @@ const AddReservation = () => {
       pickUpUserId: currentUser?.id,
       dropOffUserId: currentUser?.id,
       selectedInsurance: '',
-      reservationItems: [],
+      reservationItems: [] as ReservationRequestItem[],
 
       // HandOver fields - Pickup
       mileageAtPickup: '',
@@ -337,6 +337,8 @@ const AddReservation = () => {
       selectedMaintenances: []
     };
   }, [currentUser?.id]);
+
+  console.log('reservation', reservation);
 
   const currentReservationInitialValues: AddReservationForm = useMemo(
     () => ({
@@ -435,7 +437,7 @@ const AddReservation = () => {
           const result = response.result;
 
           if (reservation?.id || result?.id) {
-            navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
+            // navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
           }
         } catch (error) {
           if (axios.isAxiosError(error)) {

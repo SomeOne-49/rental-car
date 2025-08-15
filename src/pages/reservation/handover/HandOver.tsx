@@ -62,15 +62,15 @@ const convertToReservationItemFields = (
   let index = 0;
 
   selectedViolations.forEach((violation) => {
-    fields[`reservationItems[${index}].name`] = violation.typeTitle;
-    fields[`reservationItems[${index}].type`] = violation.type;
+    fields[`reservationItems[${index}].additionalServiceId`] = violation.id || '';
+    fields[`reservationItems[${index}].quantity`] = '1';
     fields[`reservationItems[${index}].price`] = violation.amount.toString();
     index++;
   });
 
   selectedMaintenances.forEach((maintenance) => {
-    fields[`reservationItems[${index}].name`] = maintenance.typeTitle;
-    fields[`reservationItems[${index}].type`] = maintenance.type;
+    fields[`reservationItems[${index}].additionalServiceId`] = maintenance.id || '';
+    fields[`reservationItems[${index}].quantity`] = '1';
     fields[`reservationItems[${index}].price`] = maintenance.amount.toString();
     index++;
   });

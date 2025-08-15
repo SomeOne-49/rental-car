@@ -151,9 +151,9 @@ export interface ReservationItem {
 }
 
 export interface ReservationRequestItem {
-  id: string;
+  itemId: string;
+  additionalServiceId: string;
   quantity: number;
-  name: string;
   price: number;
 }
 
