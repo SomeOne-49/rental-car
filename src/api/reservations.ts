@@ -613,7 +613,7 @@ export interface PickupReservationRequest {
   receivingRentalAmount: boolean;
   deliveryOfContractToClient: boolean;
   availabilityOfADriver: boolean;
-  additionalServices?: ReservationRequestItem[];
+  reservationItems?: ReservationRequestItem[];
 }
 
 export interface DropoffReservationRequest {

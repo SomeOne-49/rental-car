@@ -50,7 +50,7 @@ interface AddReservationForm {
   dailyAllowedMileage?: number;
   totalAllowedMileage?: number;
   reservationItems?: ReservationRequestItem[];
-  additionalServices?: ReservationRequestItem[];
+
   // HandOver fields - Pickup
   mileageAtPickup?: string;
   fuelStatusAtPickup?: string;
@@ -97,7 +97,7 @@ const reservationPropsToReservationDetails = (props: AddReservationForm): Reserv
   additionalMileageRate: props.additionalMileageRate || 0,
   dailyAllowedMileage: props.dailyAllowedMileage || 0,
   totalAllowedMileage: props.totalAllowedMileage || 0,
-  reservationItems: props.additionalServices || [],
+  reservationItems: props.reservationItems || [],
 
   // HandOver fields - Pickup
   mileageAtPickup: props.mileageAtPickup ? parseInt(props.mileageAtPickup) : null,
@@ -130,15 +130,15 @@ const convertToReservationItemFields = (
   let index = 0;
 
   selectedViolations.forEach((violation) => {
-    fields[`reservationItems[${index}].additionalServiceId`] = violation.id || '';
-    fields[`reservationItems[${index}].quantity`] = '1';
+    fields[`reservationItems[${index}].name`] = violation.typeTitle;
+    fields[`reservationItems[${index}].type`] = violation.type;
     fields[`reservationItems[${index}].price`] = violation.amount.toString();
     index++;
   });
 
   selectedMaintenances.forEach((maintenance) => {
-    fields[`reservationItems[${index}].additionalServiceId`] = maintenance.id || '';
-    fields[`reservationItems[${index}].quantity`] = '1';
+    fields[`reservationItems[${index}].name`] = maintenance.typeTitle;
+    fields[`reservationItems[${index}].type`] = maintenance.type;
     fields[`reservationItems[${index}].price`] = maintenance.amount.toString();
     index++;
   });
@@ -338,8 +338,6 @@ const AddReservation = () => {
     };
   }, [currentUser?.id]);
 
-  console.log('reservation', reservation);
-
   const currentReservationInitialValues: AddReservationForm = useMemo(
     () => ({
       // Original fields from reservation
@@ -366,8 +364,18 @@ const AddReservation = () => {
       dropOffFullAddress: reservation?.dropOffFullAddress || initialValues.dropOffFullAddress,
       pickUpUserId: reservation?.pickUpUserId || initialValues.pickUpUserId,
       dropOffUserId: reservation?.dropOffUserId || initialValues.dropOffUserId,
-      selectedInsurance: initialValues.selectedInsurance,
-      reservationItems: initialValues.reservationItems,
+      selectedInsurance:
+        reservation?.reservationItems?.find((item) => item.additionalServiceType === 'insurance')
+          ?.additionalServiceId || initialValues.selectedInsurance,
+      reservationItems:
+        reservation?.reservationItems
+          ?.filter((item) => item.additionalServiceType !== 'vehicle_rental')
+          .map((item) => ({
+            itemId: item.id,
+            additionalServiceId: item.additionalServiceId || '',
+            quantity: item.quantity,
+            price: item.price
+          })) || initialValues.reservationItems,
 
       // HandOver fields from reservation - Pickup
       mileageAtPickup: reservation?.mileageAtPickup?.toString() || initialValues.mileageAtPickup,
@@ -437,7 +445,7 @@ const AddReservation = () => {
           const result = response.result;
 
           if (reservation?.id || result?.id) {
-            // navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
+            navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
           }
         } catch (error) {
           if (axios.isAxiosError(error)) {

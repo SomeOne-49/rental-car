@@ -34,6 +34,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     };
   }, [reservation]);
 
+  console.log(reservation);
+
   // collect payment details
   const payDetails = useMemo(() => {
     if (!reservation) return null;
@@ -43,28 +45,20 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     // Daily Rate
     items.push({
       name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.DAILY_PRICE' }),
-      amount: reservation.dailyRate * reservation.numberOfDays
+      amount: reservation.dailyRate
     });
 
     // Additional Services
-    const additionalServices =
-      reservation.reservationItems?.filter((item) => item.additionalServiceType === 'service') ||
-      [];
+    const additionalServices = reservation.reservationItems || [];
 
-    additionalServices.forEach((service) => {
-      items.push({
-        name: service.name,
-        amount: service.total
+    additionalServices
+      .filter((service) => service.additionalServiceType !== 'vehicle_rental')
+      .forEach((service) => {
+        items.push({
+          name: service.name,
+          amount: service.total
+        });
       });
-    });
-
-    // Insurance
-    if (reservation.virtualInsurance) {
-      items.push({
-        name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.INSURANCE' }),
-        amount: 0
-      });
-    }
 
     // Discount
     if (reservation.discount) {

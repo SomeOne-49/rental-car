@@ -49,8 +49,7 @@ const InsuranceSection = () => {
             const service = insuranceServices.find((s) => s.id === serviceId);
             if (service) {
               // Clear any existing insurance from additionalServices
-              const currentServices: ReservationRequestItem[] =
-                form.values.additionalServices || [];
+              const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
               const nonInsuranceServices = currentServices.filter(
                 (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
               );
@@ -64,12 +63,12 @@ const InsuranceSection = () => {
               };
 
               form.setFieldValue('selectedInsurance', serviceId);
-              form.setFieldValue('additionalServices', [...nonInsuranceServices, insuranceItem]);
+              form.setFieldValue('reservationItems', [...nonInsuranceServices, insuranceItem]);
             }
           };
 
           const updateInsurancePrice = (serviceId: string, price: number) => {
-            const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
+            const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
             const existingIndex = currentServices.findIndex(
               (s) => s.additionalServiceId === serviceId
             );
@@ -80,17 +79,17 @@ const InsuranceSection = () => {
                 ...updatedServices[existingIndex],
                 price
               };
-              form.setFieldValue('additionalServices', updatedServices);
+              form.setFieldValue('reservationItems', updatedServices);
             }
           };
 
           const clearInsurance = () => {
-            const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
+            const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
             const nonInsuranceServices = currentServices.filter(
               (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
             );
             form.setFieldValue('selectedInsurance', '');
-            form.setFieldValue('additionalServices', nonInsuranceServices);
+            form.setFieldValue('reservationItems', nonInsuranceServices);
           };
 
           return (
@@ -98,7 +97,7 @@ const InsuranceSection = () => {
               {insuranceServices.map((service) => {
                 const isSelected = selectedInsurance === service.id;
                 const currentServices: ReservationRequestItem[] =
-                  form.values.additionalServices || [];
+                  form.values.reservationItems || [];
                 const currentInsurance = currentServices.find(
                   (s) => s.additionalServiceId === service.id
                 );
@@ -282,13 +281,13 @@ const AdditionalServicesSection = () => {
         />
       </label>
 
-      <Field name="additionalServices">
+      <Field name="reservationItems">
         {({ form }: FieldProps) => {
           // Track service quantities in local state-like object
           const serviceQuantities: { [key: string]: { quantity: number; price: number } } = {};
 
           // Initialize with current form values (excluding insurance)
-          const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
+          const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
           const insuranceServices = availableServices.filter(
             (service) => service.status && service.type.toLowerCase().includes('insurance')
           );
@@ -306,7 +305,7 @@ const AdditionalServicesSection = () => {
             });
 
           const updateServiceQuantity = (serviceId: string, quantity: number, price: number) => {
-            const currentServices: ReservationRequestItem[] = form.values.additionalServices || [];
+            const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
 
             if (quantity > 0) {
               // Add or update service
@@ -322,7 +321,7 @@ const AdditionalServicesSection = () => {
                   quantity,
                   price
                 };
-                form.setFieldValue('additionalServices', updatedServices);
+                form.setFieldValue('reservationItems', updatedServices);
               } else {
                 // Add new service
                 const newService = {
@@ -331,14 +330,14 @@ const AdditionalServicesSection = () => {
                   quantity,
                   price
                 };
-                form.setFieldValue('additionalServices', [...currentServices, newService]);
+                form.setFieldValue('reservationItems', [...currentServices, newService]);
               }
             } else {
               // Remove service if quantity is 0
               const filteredServices = currentServices.filter(
                 (s) => s.additionalServiceId !== serviceId
               );
-              form.setFieldValue('additionalServices', filteredServices);
+              form.setFieldValue('reservationItems', filteredServices);
             }
           };
 
@@ -348,6 +347,7 @@ const AdditionalServicesSection = () => {
                 const currentServiceData = currentServices.find(
                   (s) => s.additionalServiceId === service.id
                 );
+
                 const quantity = currentServiceData?.quantity || 0;
                 let price = currentServiceData?.price;
                 const priceOrDefault = price || service.specialPrice;
@@ -557,7 +557,7 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
   const calculateTotalPrice = () => {
     const dailyRate = parseFloat(form.values.dailyRate) || 0;
     const numberOfDays = parseFloat(form.values.numberOfDays) || 0;
-    const additionalServices: ReservationRequestItem[] = form.values.additionalServices || [];
+    const additionalServices: ReservationRequestItem[] = form.values.reservationItems || [];
 
     // Calculate rental cost
     const rentalCost = dailyRate * numberOfDays;

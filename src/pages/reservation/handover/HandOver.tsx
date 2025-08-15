@@ -37,7 +37,7 @@ interface HandOverForm {
   deliveryOfContractToClient?: boolean;
   availabilityOfADriver?: boolean;
   selectedInsurance?: string;
-  additionalServices?: ReservationRequestItem[];
+  reservationItems?: ReservationRequestItem[];
   // Dropoff fields
   dropOffDate?: string;
   dropOffTime?: string;
@@ -213,7 +213,7 @@ const HandOver = () => {
       deliveryOfContractToClient: false,
       availabilityOfADriver: true,
       selectedInsurance: '',
-      additionalServices: [],
+      reservationItems: [],
       // Dropoff fields
       dropOffDate: new Date().toISOString().split('T')[0],
       dropOffTime: '12:00',
@@ -321,7 +321,7 @@ const HandOver = () => {
               receivingRentalAmount: formData.receivingRentalAmount || false,
               deliveryOfContractToClient: formData.deliveryOfContractToClient || false,
               availabilityOfADriver: formData.availabilityOfADriver || false,
-              additionalServices: formData.additionalServices || []
+              reservationItems: formData.reservationItems || []
             };
 
             response = await pickupReservation(id, pickupRequest);
