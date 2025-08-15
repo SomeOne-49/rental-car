@@ -32,6 +32,17 @@ export interface Vehicle {
   plate: string;
   imei: string;
   name: string;
+  dailyMinimumPrice?: number | undefined;
+  dailyMaximumPrice?: number | undefined;
+  dailyKilometers?: number | undefined;
+  monthlyMinimumPrice?: number | undefined;
+  monthlyMaximumPrice?: number | undefined;
+  monthlyKilometers?: number | undefined;
+  yearlyMinimumPrice?: number | undefined;
+  yearlyMaximumPrice?: number | undefined;
+  yearlyKilometers?: number | undefined;
+  brand?: string | undefined;
+  model?: string | undefined;
 }
 
 export interface VehicleDetails {

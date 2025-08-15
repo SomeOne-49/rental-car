@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { AutoSizer, List } from 'react-virtualized';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useQuery } from '@tanstack/react-query';
-import { SearchVehicleDTO, searchVehicles } from '@/api/cars';
+import { SearchVehicleDTO, searchVehicles, Vehicle } from '@/api/cars';
 import { Field, useField, useFormikContext } from 'formik';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 
 interface VehicleSearchProps {
+  initialSelection?: Vehicle | SearchVehicleDTO | null;
   idFieldName: string;
   place?: 'top' | 'bottom';
   required?: boolean;
@@ -17,6 +18,7 @@ interface VehicleSearchProps {
 }
 
 export const VehicleSearch = ({
+  initialSelection,
   idFieldName,
   place = 'bottom',
   required = false,
@@ -37,9 +39,10 @@ export const VehicleSearch = ({
   const effectiveDropOffDate = dropOffDate || values.dropOffDate;
 
   // Get selected vehicle for display
-  const selectedVehicle = useMemo(() => {
-    return shownVehicles.find((vehicle) => vehicle.vehicleId === field.value);
-  }, [field.value, shownVehicles]);
+  const selectedVehicle =
+    useMemo(() => {
+      return shownVehicles.find((vehicle) => vehicle.vehicleId === field.value);
+    }, [field.value, shownVehicles]) || initialSelection;
 
   const { data: vehiclesData, isLoading } = useQuery({
     queryKey: ['search-vehicles', privateSearch, effectivePickUpDate, effectiveDropOffDate],
@@ -149,6 +152,7 @@ export const VehicleSearch = ({
                             className="p-2 hover:bg-gray-100 flex items-center gap-3 cursor-pointer"
                             onClick={() => {
                               setFieldValue(idFieldName, vehicle.vehicleId);
+                              setFieldValue('vehiclePlate', vehicle.plate);
                               setHovered(false);
                             }}
                           >

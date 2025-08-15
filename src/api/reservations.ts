@@ -80,6 +80,7 @@ export interface ReservationDetails {
   dailyAllowedMileage?: number | null;
   additionalMileageRate: number;
   mileageAtDropOff?: number | null;
+  totalAllowedMileage?: number | null; // Assuming this is the total allowed mileage for the reservation
   hgsFees?: number | null;
   reservationItems: ReservationItem[];
   createdAt: string; // ISO date string
@@ -108,6 +109,7 @@ export interface ReservationRequest {
   numberOfDays: number;
   discount?: number | null;
   totalAmount: number;
+  vehiclePlate?: string | null;
   mileageAtPickup?: number | null;
   fuelStatusAtPickup?: number | null; // Assuming fuel status is an integer percentage
   imageAtPickup?: string | null;

@@ -33,6 +33,7 @@ interface AddReservationForm {
     name: string;
   };
   vehicleId?: string;
+  vehiclePlate?: string;
   pickUpDate?: string;
   pickUpTime?: string;
   dropOffDate?: string;
@@ -88,6 +89,7 @@ const reservationPropsToReservationDetails = (props: AddReservationForm): Reserv
   customerFullName: props.customerFullName || null,
   virtualInsurance: null,
   vehicleId: props.vehicleId || '',
+  vehiclePlate: props.vehiclePlate || '',
   dailyRate: props.dailyRate || 0,
   numberOfDays: props.numberOfDays || 1,
   discount: null,
@@ -350,6 +352,7 @@ const AddReservation = () => {
             }
           : initialValues.initialCustomer,
       vehicleId: reservation?.vehicleId || initialValues.vehicleId,
+      vehiclePlate: reservation?.vehiclePlate || '',
       pickUpDate: reservation?.pickUpDate || initialValues.pickUpDate,
       pickUpTime: reservation?.pickUpTime || initialValues.pickUpTime,
       dropOffDate: reservation?.dropOffDate || initialValues.dropOffDate,

@@ -1,4 +1,4 @@
-import { searchVehicles } from '@/api/cars';
+import { getVehicle, searchVehicles } from '@/api/cars';
 import { useCurrentUser } from '@/api/hooks/userHooks';
 import { getUsersByParentId, UserModel } from '@/api/user';
 import { CalendarIcon } from '@/assets/svg';
@@ -905,6 +905,13 @@ const DailyRateField = () => {
 
 const VehicleSelectionSection = () => {
   const { values } = useFormikContext<any>();
+  const hasPreselectedVehicle = Boolean(values.vehicleId);
+
+  const { data: preselectedVehicle } = useQuery({
+    queryKey: ['vehicle-details', values.vehicleId],
+    queryFn: () => getVehicle(values.vehicleId),
+    enabled: hasPreselectedVehicle
+  });
 
   // Get vehicle data to show inline info
   const { data: vehiclesData } = useQuery({
@@ -922,9 +929,9 @@ const VehicleSelectionSection = () => {
   });
 
   const availableVehicles = vehiclesData?.data || [];
-  const selectedVehicle = availableVehicles.find(
-    (vehicle) => vehicle.vehicleId === values.vehicleId
-  );
+  const selectedVehicle =
+    availableVehicles.find((vehicle) => vehicle.vehicleId === values.vehicleId) ||
+    preselectedVehicle;
 
   // Get pricing info based on rental type
   const typeOfRent = values.typeOfRent;
@@ -954,7 +961,12 @@ const VehicleSelectionSection = () => {
 
       {/* Vehicle search - full width when no vehicle selected */}
       <div className={selectedVehicle ? 'grid lg:grid-cols-2 gap-3' : 'w-full'}>
-        <VehicleSearch idFieldName="vehicleId" place="bottom" required={true} />
+        <VehicleSearch
+          initialSelection={selectedVehicle}
+          idFieldName="vehicleId"
+          place="bottom"
+          required={true}
+        />
 
         {/* Inline vehicle info when selected */}
         {selectedVehicle && (
