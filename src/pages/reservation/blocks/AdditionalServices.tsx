@@ -36,214 +36,218 @@ const InsuranceSection = () => {
   };
 
   return (
-    <div className="grid gap-2.5">
-      <label className="form-label">
+    <div className="card grid gap-2.5">
+      <label className="card-header">
         <FormattedMessage id="RESERVATION.ADD.INSURANCE.TITLE" defaultMessage="Insurance" />
       </label>
+      <div className="card-body max-h-96 overflow-auto">
+        <Field name="selectedInsurance">
+          {({ form }: FieldProps) => {
+            const selectedInsurance: string = form.values.selectedInsurance || '';
 
-      <Field name="selectedInsurance">
-        {({ form }: FieldProps) => {
-          const selectedInsurance: string = form.values.selectedInsurance || '';
+            const selectInsurance = (serviceId: string, price?: number) => {
+              const service = insuranceServices.find((s) => s.id === serviceId);
+              if (service) {
+                // Clear any existing insurance from additionalServices
+                const currentServices: ReservationRequestItem[] =
+                  form.values.reservationItems || [];
+                const nonInsuranceServices = currentServices.filter(
+                  (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
+                );
 
-          const selectInsurance = (serviceId: string, price?: number) => {
-            const service = insuranceServices.find((s) => s.id === serviceId);
-            if (service) {
-              // Clear any existing insurance from additionalServices
+                // Add the selected insurance
+                const insuranceItem = {
+                  itemId: '',
+                  additionalServiceId: serviceId,
+                  quantity: 1,
+                  price: price || service.defaultPrice
+                };
+
+                form.setFieldValue('selectedInsurance', serviceId);
+                form.setFieldValue('reservationItems', [...nonInsuranceServices, insuranceItem]);
+              }
+            };
+
+            const updateInsurancePrice = (serviceId: string, price: number) => {
+              const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
+              const existingIndex = currentServices.findIndex(
+                (s) => s.additionalServiceId === serviceId
+              );
+
+              if (existingIndex >= 0) {
+                const updatedServices = [...currentServices];
+                updatedServices[existingIndex] = {
+                  ...updatedServices[existingIndex],
+                  price
+                };
+                form.setFieldValue('reservationItems', updatedServices);
+              }
+            };
+
+            const clearInsurance = () => {
               const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
               const nonInsuranceServices = currentServices.filter(
                 (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
               );
+              form.setFieldValue('selectedInsurance', '');
+              form.setFieldValue('reservationItems', nonInsuranceServices);
+            };
 
-              // Add the selected insurance
-              const insuranceItem = {
-                itemId: '',
-                additionalServiceId: serviceId,
-                quantity: 1,
-                price: price || service.defaultPrice
-              };
+            return (
+              <div className="space-y-3">
+                {insuranceServices.map((service) => {
+                  const isSelected = selectedInsurance === service.id;
+                  const currentServices: ReservationRequestItem[] =
+                    form.values.reservationItems || [];
+                  const currentInsurance = currentServices.find(
+                    (s) => s.additionalServiceId === service.id
+                  );
+                  let currentPrice = currentInsurance?.price;
+                  if (!isSelected) currentPrice = currentPrice || service.specialPrice;
 
-              form.setFieldValue('selectedInsurance', serviceId);
-              form.setFieldValue('reservationItems', [...nonInsuranceServices, insuranceItem]);
-            }
-          };
-
-          const updateInsurancePrice = (serviceId: string, price: number) => {
-            const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
-            const existingIndex = currentServices.findIndex(
-              (s) => s.additionalServiceId === serviceId
-            );
-
-            if (existingIndex >= 0) {
-              const updatedServices = [...currentServices];
-              updatedServices[existingIndex] = {
-                ...updatedServices[existingIndex],
-                price
-              };
-              form.setFieldValue('reservationItems', updatedServices);
-            }
-          };
-
-          const clearInsurance = () => {
-            const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
-            const nonInsuranceServices = currentServices.filter(
-              (s) => !insuranceServices.some((ins) => ins.id === s.additionalServiceId)
-            );
-            form.setFieldValue('selectedInsurance', '');
-            form.setFieldValue('reservationItems', nonInsuranceServices);
-          };
-
-          return (
-            <div className="space-y-3">
-              {insuranceServices.map((service) => {
-                const isSelected = selectedInsurance === service.id;
-                const currentServices: ReservationRequestItem[] =
-                  form.values.reservationItems || [];
-                const currentInsurance = currentServices.find(
-                  (s) => s.additionalServiceId === service.id
-                );
-                let currentPrice = currentInsurance?.price;
-                if (!isSelected) currentPrice = currentPrice || service.specialPrice;
-
-                return (
-                  <div
-                    key={service.id}
-                    className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
-                      isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
-                    }`}
-                  >
-                    {/* Service Name */}
-                    <div className="col-span-4">
-                      <label
-                        className={`text-sm font-medium ${
-                          isSelected ? 'text-gray-900' : 'text-gray-500'
-                        }`}
-                      >
-                        {getServiceName(service, intl.locale)}
-                      </label>
-                      <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
-                        {service.unit}
-                      </p>
-                    </div>
-
-                    {/* Price */}
-                    <div className="col-span-3">
-                      <label
-                        className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
-                      >
-                        <FormattedMessage
-                          id="RESERVATION.ADD.INSURANCE.PRICE"
-                          defaultMessage="Price"
-                        />
-                      </label>
-                      <input
-                        type="number"
-                        className={`input w-full ${
-                          isSelected
-                            ? 'bg-white border-gray-300'
-                            : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                        }`}
-                        min={service.specialPrice}
-                        max={service.defaultPrice}
-                        step="0.01"
-                        value={currentPrice}
-                        disabled={!isSelected}
-                        onChange={(e) => {
-                          const value = parseFloat(e.target.value);
-                          if (isSelected) {
-                            updateInsurancePrice(service.id, value);
-                          }
-                        }}
-                        onBlur={(e) => {
-                          const value = parseFloat(e.target.value);
-                          if (isSelected) {
-                            // If field is empty or NaN, set to minimum price
-                            if (!value || isNaN(value)) {
-                              updateInsurancePrice(service.id, service.specialPrice);
-                              return;
-                            }
-                            // Enforce minimum price validation
-                            if (value < service.specialPrice) {
-                              updateInsurancePrice(service.id, service.specialPrice);
-                            }
-                            // Enforce maximum price validation
-                            if (value > service.defaultPrice) {
-                              updateInsurancePrice(service.id, service.defaultPrice);
-                            }
-                          }
-                        }}
-                      />
-                      {service.specialPrice !== service.defaultPrice && (
-                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
-                          Min: {service.specialPrice} | Max: {service.defaultPrice}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Selection */}
-                    <div className="col-span-3">
-                      <label
-                        className={`text-xs text-center block ${
-                          isSelected ? 'text-gray-600' : 'text-gray-400'
-                        }`}
-                      >
-                        <FormattedMessage
-                          id="RESERVATION.ADD.INSURANCE.SELECTION"
-                          defaultMessage="Selection"
-                        />
-                      </label>
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${
-                            isSelected
-                              ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
-                              : 'bg-white text-green-600 border-green-600 hover:bg-green-50'
+                  return (
+                    <div
+                      key={service.id}
+                      className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
+                        isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
+                      }`}
+                    >
+                      {/* Service Name */}
+                      <div className="col-span-4">
+                        <label
+                          className={`text-sm font-medium ${
+                            isSelected ? 'text-gray-900' : 'text-gray-500'
                           }`}
-                          onClick={() => {
+                        >
+                          {getServiceName(service, intl.locale)}
+                        </label>
+                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                          {service.unit}
+                        </p>
+                      </div>
+
+                      {/* Price */}
+                      <div className="col-span-3">
+                        <label
+                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
+                        >
+                          <FormattedMessage
+                            id="RESERVATION.ADD.INSURANCE.PRICE"
+                            defaultMessage="Price"
+                          />
+                        </label>
+                        <input
+                          type="number"
+                          className={`input w-full ${
+                            isSelected
+                              ? 'bg-white border-gray-300'
+                              : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                          }`}
+                          min={service.specialPrice}
+                          max={service.defaultPrice}
+                          step="0.01"
+                          value={currentPrice}
+                          disabled={!isSelected}
+                          onChange={(e) => {
+                            const value = parseFloat(e.target.value);
                             if (isSelected) {
-                              clearInsurance();
-                            } else {
-                              selectInsurance(service.id, currentPrice);
+                              updateInsurancePrice(service.id, value);
                             }
                           }}
+                          onBlur={(e) => {
+                            const value = parseFloat(e.target.value);
+                            if (isSelected) {
+                              // If field is empty or NaN, set to minimum price
+                              if (!value || isNaN(value)) {
+                                updateInsurancePrice(service.id, service.specialPrice);
+                                return;
+                              }
+                              // Enforce minimum price validation
+                              if (value < service.specialPrice) {
+                                updateInsurancePrice(service.id, service.specialPrice);
+                              }
+                              // Enforce maximum price validation
+                              if (value > service.defaultPrice) {
+                                updateInsurancePrice(service.id, service.defaultPrice);
+                              }
+                            }
+                          }}
+                        />
+                        {service.specialPrice !== service.defaultPrice && (
+                          <p
+                            className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}
+                          >
+                            Min: {service.specialPrice} | Max: {service.defaultPrice}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Selection */}
+                      <div className="col-span-3">
+                        <label
+                          className={`text-xs text-center block ${
+                            isSelected ? 'text-gray-600' : 'text-gray-400'
+                          }`}
                         >
-                          {isSelected ? 'Selected' : 'Select'}
-                        </button>
+                          <FormattedMessage
+                            id="RESERVATION.ADD.INSURANCE.SELECTION"
+                            defaultMessage="Selection"
+                          />
+                        </label>
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            className={`btn btn-sm ${
+                              isSelected
+                                ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
+                                : 'bg-white text-green-600 border-green-600 hover:bg-green-50'
+                            }`}
+                            onClick={() => {
+                              if (isSelected) {
+                                clearInsurance();
+                              } else {
+                                selectInsurance(service.id, currentPrice);
+                              }
+                            }}
+                          >
+                            {isSelected ? 'Selected' : 'Select'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Remove Button */}
+                      <div className="col-span-2 flex items-center justify-center">
+                        {isSelected && (
+                          <button
+                            type="button"
+                            onClick={() => clearInsurance()}
+                            className="btn btn-sm btn-icon btn-danger"
+                            title={intl.formatMessage({
+                              id: 'COMMON.REMOVE',
+                              defaultMessage: 'Remove'
+                            })}
+                          >
+                            <KeenIcon icon="trash" />
+                          </button>
+                        )}
                       </div>
                     </div>
+                  );
+                })}
 
-                    {/* Remove Button */}
-                    <div className="col-span-2 flex items-center justify-center">
-                      {isSelected && (
-                        <button
-                          type="button"
-                          onClick={() => clearInsurance()}
-                          className="btn btn-sm btn-icon btn-danger"
-                          title={intl.formatMessage({
-                            id: 'COMMON.REMOVE',
-                            defaultMessage: 'Remove'
-                          })}
-                        >
-                          <KeenIcon icon="trash" />
-                        </button>
-                      )}
-                    </div>
+                {insuranceServices.length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    <FormattedMessage
+                      id="RESERVATION.ADD.INSURANCE.NO_INSURANCE_AVAILABLE"
+                      defaultMessage="No insurance options available"
+                    />
                   </div>
-                );
-              })}
-
-              {insuranceServices.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  <FormattedMessage
-                    id="RESERVATION.ADD.INSURANCE.NO_INSURANCE_AVAILABLE"
-                    defaultMessage="No insurance options available"
-                  />
-                </div>
-              )}
-            </div>
-          );
-        }}
-      </Field>
+                )}
+              </div>
+            );
+          }}
+        </Field>
+      </div>
     </div>
   );
 };
@@ -273,281 +277,280 @@ const AdditionalServicesSection = () => {
   };
 
   return (
-    <div className="grid gap-2.5">
-      <label className="form-label">
+    <div className="card grid gap-2.5">
+      <label className="card-header">
         <FormattedMessage
           id="RESERVATION.ADD.ADDITIONAL_SERVICES.TITLE"
           defaultMessage="Additional Services"
         />
       </label>
+      <div className="card-body max-h-96 overflow-auto">
+        <Field name="reservationItems">
+          {({ form }: FieldProps) => {
+            // Track service quantities in local state-like object
+            const serviceQuantities: { [key: string]: { quantity: number; price: number } } = {};
 
-      <Field name="reservationItems">
-        {({ form }: FieldProps) => {
-          // Track service quantities in local state-like object
-          const serviceQuantities: { [key: string]: { quantity: number; price: number } } = {};
-
-          // Initialize with current form values (excluding insurance)
-          const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
-          const insuranceServices = availableServices.filter(
-            (service) => service.status && service.type.toLowerCase().includes('insurance')
-          );
-
-          // Only track non-insurance services
-          currentServices
-            .filter(
-              (service) => !insuranceServices.some((ins) => ins.id === service.additionalServiceId)
-            )
-            .forEach((service) => {
-              serviceQuantities[service.additionalServiceId] = {
-                quantity: service.quantity || 0,
-                price: service.price || 0
-              };
-            });
-
-          const updateServiceQuantity = (serviceId: string, quantity: number, price: number) => {
+            // Initialize with current form values (excluding insurance)
             const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
+            const insuranceServices = availableServices.filter(
+              (service) => service.status && service.type.toLowerCase().includes('insurance')
+            );
 
-            if (quantity > 0) {
-              // Add or update service
-              const existingIndex = currentServices.findIndex(
-                (s) => s.additionalServiceId === serviceId
-              );
-
-              if (existingIndex >= 0) {
-                // Update existing service
-                const updatedServices = [...currentServices];
-                updatedServices[existingIndex] = {
-                  ...updatedServices[existingIndex],
-                  quantity,
-                  price
+            // Only track non-insurance services
+            currentServices
+              .filter(
+                (service) =>
+                  !insuranceServices.some((ins) => ins.id === service.additionalServiceId)
+              )
+              .forEach((service) => {
+                serviceQuantities[service.additionalServiceId] = {
+                  quantity: service.quantity || 0,
+                  price: service.price || 0
                 };
-                form.setFieldValue('reservationItems', updatedServices);
-              } else {
-                // Add new service
-                const newService = {
-                  itemId: '',
-                  additionalServiceId: serviceId,
-                  quantity,
-                  price
-                };
-                form.setFieldValue('reservationItems', [...currentServices, newService]);
-              }
-            } else {
-              // Remove service if quantity is 0
-              const filteredServices = currentServices.filter(
-                (s) => s.additionalServiceId !== serviceId
-              );
-              form.setFieldValue('reservationItems', filteredServices);
-            }
-          };
+              });
 
-          return (
-            <div className="space-y-3">
-              {additionalServices.map((service) => {
-                const currentServiceData = currentServices.find(
-                  (s) => s.additionalServiceId === service.id
+            const updateServiceQuantity = (serviceId: string, quantity: number, price: number) => {
+              const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
+
+              if (quantity > 0) {
+                // Add or update service
+                const existingIndex = currentServices.findIndex(
+                  (s) => s.additionalServiceId === serviceId
                 );
 
-                const quantity = currentServiceData?.quantity || 0;
-                let price = currentServiceData?.price;
-                const priceOrDefault = price || service.specialPrice;
-                const isSelected = quantity > 0;
-                if (!isSelected) price = priceOrDefault;
+                if (existingIndex >= 0) {
+                  // Update existing service
+                  const updatedServices = [...currentServices];
+                  updatedServices[existingIndex] = {
+                    ...updatedServices[existingIndex],
+                    quantity,
+                    price
+                  };
+                  form.setFieldValue('reservationItems', updatedServices);
+                } else {
+                  // Add new service
+                  const newService = {
+                    itemId: '',
+                    additionalServiceId: serviceId,
+                    quantity,
+                    price
+                  };
+                  form.setFieldValue('reservationItems', [...currentServices, newService]);
+                }
+              } else {
+                // Remove service if quantity is 0
+                const filteredServices = currentServices.filter(
+                  (s) => s.additionalServiceId !== serviceId
+                );
+                form.setFieldValue('reservationItems', filteredServices);
+              }
+            };
 
-                return (
-                  <div
-                    key={service.id}
-                    className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
-                      isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
-                    }`}
-                  >
-                    {/* Service Name */}
-                    <div className="col-span-4">
-                      <label
-                        className={`text-sm font-medium ${
-                          isSelected ? 'text-gray-900' : 'text-gray-500'
-                        }`}
-                      >
-                        {getServiceName(service, intl.locale)}
-                      </label>
-                      <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
-                        Max: {service.maxQuantity} {service.unit}(s)
-                      </p>
-                    </div>
+            return (
+              <div className="space-y-3">
+                {additionalServices.map((service) => {
+                  const currentServiceData = currentServices.find(
+                    (s) => s.additionalServiceId === service.id
+                  );
 
-                    {/* Price */}
-                    <div className="col-span-3">
-                      <label
-                        className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
-                      >
-                        <FormattedMessage
-                          id="RESERVATION.ADD.ADDITIONAL_SERVICES.PRICE"
-                          defaultMessage="Price"
-                        />
-                      </label>
-                      <input
-                        type="number"
-                        className={`input w-full ${
-                          isSelected
-                            ? 'bg-white border-gray-300'
-                            : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                        }`}
-                        min={service.specialPrice}
-                        max={service.defaultPrice}
-                        step="0.01"
-                        value={price}
-                        disabled={!isSelected}
-                        onChange={(e) => {
-                          const value = parseFloat(e.target.value);
-                          updateServiceQuantity(service.id, quantity, value);
-                        }}
-                        onBlur={(e) => {
-                          const value = parseFloat(e.target.value);
-                          // If field is empty or NaN, set to minimum price
-                          if (!value || isNaN(value)) {
-                            updateServiceQuantity(service.id, quantity, service.specialPrice);
-                            return;
-                          }
-                          // Enforce minimum price validation
-                          if (value < service.specialPrice) {
-                            updateServiceQuantity(service.id, quantity, service.specialPrice);
-                          }
-                          // Enforce maximum price validation
-                          if (value > service.defaultPrice) {
-                            updateServiceQuantity(service.id, quantity, service.defaultPrice);
-                          }
-                        }}
-                      />
-                      <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
-                        Min: {service.specialPrice} | Max: {service.defaultPrice}
-                      </p>
-                    </div>
+                  const quantity = currentServiceData?.quantity || 0;
+                  let price = currentServiceData?.price;
+                  const priceOrDefault = price || service.specialPrice;
+                  const isSelected = quantity > 0;
+                  if (!isSelected) price = priceOrDefault;
 
-                    {/* Quantity */}
-                    <div className="col-span-3">
-                      <label
-                        className={`text-xs text-center block ${
-                          isSelected ? 'text-gray-600' : 'text-gray-400'
-                        }`}
-                      >
-                        <FormattedMessage
-                          id="RESERVATION.ADD.ADDITIONAL_SERVICES.QUANTITY"
-                          defaultMessage="Quantity"
-                        />
-                      </label>
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          className={`btn btn-sm btn-icon ${
-                            isSelected && quantity > 0
-                              ? 'btn-light hover:bg-gray-200'
-                              : 'btn-light cursor-not-allowed'
+                  return (
+                    <div
+                      key={service.id}
+                      className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
+                        isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
+                      }`}
+                    >
+                      {/* Service Name */}
+                      <div className="col-span-4">
+                        <label
+                          className={`text-sm font-medium ${
+                            isSelected ? 'text-gray-900' : 'text-gray-500'
                           }`}
-                          onClick={() => {
-                            if (isSelected && quantity > 0) {
-                              const newQuantity = Math.max(0, quantity - 1);
-                              updateServiceQuantity(service.id, newQuantity, priceOrDefault);
-                            }
-                          }}
-                          disabled={!isSelected || quantity <= 0}
                         >
-                          -
-                        </button>
+                          {getServiceName(service, intl.locale)}
+                        </label>
+                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                          Max: {service.maxQuantity} {service.unit}(s)
+                        </p>
+                      </div>
+
+                      {/* Price */}
+                      <div className="col-span-3">
+                        <label
+                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
+                        >
+                          <FormattedMessage
+                            id="RESERVATION.ADD.ADDITIONAL_SERVICES.PRICE"
+                            defaultMessage="Price"
+                          />
+                        </label>
                         <input
                           type="number"
-                          className={`input w-16 text-center px-1 ${
+                          className={`input w-full ${
                             isSelected
                               ? 'bg-white border-gray-300'
                               : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
                           }`}
-                          min={1}
-                          max={service.maxQuantity}
-                          value={quantity || ''}
-                          placeholder="0"
+                          min={service.specialPrice}
+                          max={service.defaultPrice}
+                          step="0.01"
+                          value={price}
                           disabled={!isSelected}
                           onChange={(e) => {
-                            const value = parseInt(e.target.value);
-                            if (!isNaN(value) && value >= 1 && value <= service.maxQuantity) {
-                              updateServiceQuantity(service.id, value, priceOrDefault);
-                            }
+                            const value = parseFloat(e.target.value);
+                            updateServiceQuantity(service.id, quantity, value);
                           }}
                           onBlur={(e) => {
-                            const value = parseInt(e.target.value);
-                            // If field is empty or NaN, set to minimum quantity (1)
-                            if (!value || isNaN(value) || value < 1) {
-                              updateServiceQuantity(service.id, 1, priceOrDefault);
+                            const value = parseFloat(e.target.value);
+                            // If field is empty or NaN, set to minimum price
+                            if (!value || isNaN(value)) {
+                              updateServiceQuantity(service.id, quantity, service.specialPrice);
                               return;
                             }
-                            // Enforce maximum quantity validation
-                            if (value > service.maxQuantity) {
-                              updateServiceQuantity(
-                                service.id,
-                                service.maxQuantity,
-                                priceOrDefault
-                              );
+                            // Enforce minimum price validation
+                            if (value < service.specialPrice) {
+                              updateServiceQuantity(service.id, quantity, service.specialPrice);
+                            }
+                            // Enforce maximum price validation
+                            if (value > service.defaultPrice) {
+                              updateServiceQuantity(service.id, quantity, service.defaultPrice);
                             }
                           }}
                         />
-                        <button
-                          type="button"
-                          className={`btn btn-sm btn-icon ${
-                            quantity === 0
-                              ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
-                              : isSelected
+                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                          Min: {service.specialPrice} | Max: {service.defaultPrice}
+                        </p>
+                      </div>
+
+                      {/* Quantity */}
+                      <div className="col-span-3">
+                        <label
+                          className={`text-xs text-center block ${
+                            isSelected ? 'text-gray-600' : 'text-gray-400'
+                          }`}
+                        >
+                          <FormattedMessage
+                            id="RESERVATION.ADD.ADDITIONAL_SERVICES.QUANTITY"
+                            defaultMessage="Quantity"
+                          />
+                        </label>
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            className={`btn btn-sm btn-icon ${
+                              isSelected && quantity > 0
                                 ? 'btn-light hover:bg-gray-200'
                                 : 'btn-light cursor-not-allowed'
-                          }`}
-                          onClick={() => {
-                            if (quantity === 0) {
-                              // First click sets quantity to 1
-                              updateServiceQuantity(service.id, 1, priceOrDefault);
-                            } else if (isSelected) {
-                              const newQuantity = Math.min(service.maxQuantity, quantity + 1);
-                              updateServiceQuantity(service.id, newQuantity, priceOrDefault);
-                            }
-                          }}
-                          disabled={isSelected && quantity >= service.maxQuantity}
-                        >
-                          +
-                        </button>
+                            }`}
+                            onClick={() => {
+                              if (isSelected && quantity > 0) {
+                                const newQuantity = Math.max(0, quantity - 1);
+                                updateServiceQuantity(service.id, newQuantity, priceOrDefault);
+                              }
+                            }}
+                            disabled={!isSelected || quantity <= 0}
+                          >
+                            -
+                          </button>
+                          <input
+                            type="number"
+                            className={`input w-16 text-center px-1 ${
+                              isSelected
+                                ? 'bg-white border-gray-300'
+                                : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                            }`}
+                            min={1}
+                            max={service.maxQuantity}
+                            value={quantity || ''}
+                            placeholder="0"
+                            disabled={!isSelected}
+                            onChange={(e) => {
+                              const value = parseInt(e.target.value);
+                              if (!isNaN(value) && value >= 1 && value <= service.maxQuantity) {
+                                updateServiceQuantity(service.id, value, priceOrDefault);
+                              }
+                            }}
+                            onBlur={(e) => {
+                              const value = parseInt(e.target.value);
+                              // If field is empty or NaN, set to minimum quantity (1)
+                              if (!value || isNaN(value) || value < 1) {
+                                updateServiceQuantity(service.id, 1, priceOrDefault);
+                                return;
+                              }
+                              // Enforce maximum quantity validation
+                              if (value > service.maxQuantity) {
+                                updateServiceQuantity(
+                                  service.id,
+                                  service.maxQuantity,
+                                  priceOrDefault
+                                );
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className={`btn btn-sm btn-icon ${
+                              quantity === 0
+                                ? 'bg-green-600 text-white border-green-600 hover:bg-green-700'
+                                : isSelected
+                                  ? 'btn-light hover:bg-gray-200'
+                                  : 'btn-light cursor-not-allowed'
+                            }`}
+                            onClick={() => {
+                              if (quantity === 0) {
+                                // First click sets quantity to 1
+                                updateServiceQuantity(service.id, 1, priceOrDefault);
+                              } else if (isSelected) {
+                                const newQuantity = Math.min(service.maxQuantity, quantity + 1);
+                                updateServiceQuantity(service.id, newQuantity, priceOrDefault);
+                              }
+                            }}
+                            disabled={isSelected && quantity >= service.maxQuantity}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Remove Button */}
+                      <div className="col-span-2 flex items-center justify-center">
+                        {isSelected && (
+                          <button
+                            type="button"
+                            onClick={() => updateServiceQuantity(service.id, 0, priceOrDefault)}
+                            className="btn btn-sm btn-icon btn-danger"
+                            title={intl.formatMessage({
+                              id: 'COMMON.REMOVE',
+                              defaultMessage: 'Remove'
+                            })}
+                          >
+                            <KeenIcon icon="trash" />
+                          </button>
+                        )}
                       </div>
                     </div>
+                  );
+                })}
 
-                    {/* Remove Button */}
-                    <div className="col-span-2 flex items-center justify-center">
-                      {isSelected && (
-                        <button
-                          type="button"
-                          onClick={() => updateServiceQuantity(service.id, 0, priceOrDefault)}
-                          className="btn btn-sm btn-icon btn-danger"
-                          title={intl.formatMessage({
-                            id: 'COMMON.REMOVE',
-                            defaultMessage: 'Remove'
-                          })}
-                        >
-                          <KeenIcon icon="trash" />
-                        </button>
-                      )}
-                    </div>
+                {additionalServices.length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    <FormattedMessage
+                      id="RESERVATION.ADD.ADDITIONAL_SERVICES.NO_SERVICES_AVAILABLE"
+                      defaultMessage="No additional services available"
+                    />
                   </div>
-                );
-              })}
-
-              {additionalServices.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  <FormattedMessage
-                    id="RESERVATION.ADD.ADDITIONAL_SERVICES.NO_SERVICES_AVAILABLE"
-                    defaultMessage="No additional services available"
-                  />
-                </div>
-              )}
-
-              {/* Total Price Component */}
-              <TotalPriceComponent form={form} />
-            </div>
-          );
-        }}
-      </Field>
+                )}
+              </div>
+            );
+          }}
+        </Field>
+      </div>
     </div>
   );
 };
@@ -589,4 +592,4 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
   );
 };
 
-export { AdditionalServicesSection, InsuranceSection };
+export { AdditionalServicesSection, InsuranceSection, TotalPriceComponent };

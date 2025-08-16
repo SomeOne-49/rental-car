@@ -41,6 +41,7 @@ export interface Vehicle {
   yearlyMinimumPrice?: number | undefined;
   yearlyMaximumPrice?: number | undefined;
   yearlyKilometers?: number | undefined;
+  rentalPolicyId?: string | undefined;
   brand?: string | undefined;
   model?: string | undefined;
 }
@@ -82,6 +83,7 @@ export interface VehicleDTO {
   firstRegistrationDate: string;
   licenseSerialNumber: string;
   price: number;
+  rentalPolicyId?: string | null;
   inspectionStartDate: string;
   inspectionEndDate: string;
   insuranceStartDate: string;
@@ -366,7 +368,8 @@ export const getVehicles = async (
       brandImage: vehicle.image ?? '',
       plate: vehicle.plate,
       imei: vehicle.deviceIdent ?? '',
-      name: `${vehicle.brand} ${vehicle.model} ${vehicle.modelSeries}`
+      name: `${vehicle.brand} ${vehicle.model} ${vehicle.modelSeries}`,
+      rentalPolicyId: vehicle.rentalPolicyId ?? ''
     },
     customer: {
       name: vehicle.owner,

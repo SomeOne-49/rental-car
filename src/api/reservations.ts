@@ -644,9 +644,17 @@ export const pickupReservation = async (
           formData.append(key, file);
         });
       }
-    } else if (key === 'additionalServices') {
+    } else if (key === 'reservationItems') {
       if (value && Array.isArray(value)) {
-        formData.append(key, JSON.stringify(value));
+        value.forEach((item: ReservationRequestItem, index: number) => {
+          formData.append(`reservationItems[${index}].itemId`, item.itemId);
+          formData.append(
+            `reservationItems[${index}].additionalServiceId`,
+            item.additionalServiceId
+          );
+          formData.append(`reservationItems[${index}].quantity`, item.quantity.toString());
+          formData.append(`reservationItems[${index}].price`, item.price.toString());
+        });
       }
     } else {
       // Convert boolean values to string for API

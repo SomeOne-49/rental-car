@@ -9,6 +9,7 @@ import { enqueueSnackbar } from 'notistack';
 interface VehiclePricingModalProps {
   open: boolean;
   vehicleId: string;
+  rentalPolicyId?: string;
   vehiclePlate?: string;
   onClose: () => void;
   onSuccess?: () => void;
@@ -16,6 +17,7 @@ interface VehiclePricingModalProps {
 
 export function VehiclePricingModal({
   open,
+  rentalPolicyId,
   vehicleId,
   vehiclePlate,
   onClose,

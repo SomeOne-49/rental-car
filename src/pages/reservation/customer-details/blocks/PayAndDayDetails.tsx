@@ -34,8 +34,6 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     };
   }, [reservation]);
 
-  console.log(reservation);
-
   // collect payment details
   const payDetails = useMemo(() => {
     if (!reservation) return null;

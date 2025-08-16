@@ -135,7 +135,7 @@ export const CustomerSearch = ({
                               setHovered(false);
                             }}
                           >
-                            <span className="font-monospace">{customer.fullName}</span>
+                            <span>{customer.fullName}</span>
                           </div>
                         </div>
                       );

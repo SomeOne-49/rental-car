@@ -326,8 +326,11 @@ const DropoffFormSection = ({ reservation }: { reservation: ReservationDetails }
   const { setFieldValue } = useFormikContext<any>();
   useEffect(() => {
     setFieldValue('additionalMileageAtDropOff', result.additionalKM || 0);
-    setFieldValue('additionalMileagePrice', result.additionalKMPrice || 0);
-  }, [result.additionalKM, result.additionalKMPrice, setFieldValue]);
+    setFieldValue(
+      'additionalMileagePrice',
+      values.additionalMileageAtDropOff * reservation.additionalMileageRate || 0
+    );
+  }, [result.additionalKM, result.additionalKMPrice, setFieldValue, values]);
 
   return (
     <>
@@ -514,7 +517,10 @@ const DropoffFormSection = ({ reservation }: { reservation: ReservationDetails }
           </div>
           <div className="flex gap-2 flex-col">
             <label className="form-label">
-              <FormattedMessage id="RESERVATION.DROPOFF.PRICE" defaultMessage="Price" />
+              <FormattedMessage
+                id="RESERVATION.DROPOFF.ADDITIONAL_MILEAGE_PRICE"
+                defaultMessage="Additional Mileage Price"
+              />
             </label>
             <Field
               type="number"

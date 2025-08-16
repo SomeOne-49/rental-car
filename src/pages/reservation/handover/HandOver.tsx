@@ -129,7 +129,7 @@ const HandOver = () => {
         availabilityOfADriver: Yup.boolean().required(
           intl.formatMessage({ id: 'RESERVATION.VALIDATION.AVAILABILITY_DRIVER_REQUIRED' })
         ),
-        additionalServices: Yup.array()
+        reservationItems: Yup.array()
       }),
     [intl]
   );
@@ -250,6 +250,18 @@ const HandOver = () => {
         reservation?.deliveryOfContractToClient || initialValues.deliveryOfContractToClient,
       availabilityOfADriver:
         reservation?.availabilityOfADriver || initialValues.availabilityOfADriver,
+      selectedInsurance:
+        reservation?.reservationItems?.find((item) => item.additionalServiceType === 'insurance')
+          ?.additionalServiceId || initialValues.selectedInsurance,
+      reservationItems:
+        reservation?.reservationItems
+          ?.filter((item) => item.additionalServiceType !== 'vehicle_rental')
+          .map((item) => ({
+            itemId: item.id,
+            additionalServiceId: item.additionalServiceId || '',
+            quantity: item.quantity,
+            price: item.price
+          })) || initialValues.reservationItems,
       // Dropoff fields from reservation
       dropOffDate: reservation?.dropOffDate || initialValues.dropOffDate,
       dropOffTime: reservation?.dropOffTime || initialValues.dropOffTime,

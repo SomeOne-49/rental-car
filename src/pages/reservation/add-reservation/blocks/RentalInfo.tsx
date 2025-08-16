@@ -11,7 +11,11 @@ import { ErrorMessage, Field, FieldProps, useField, useFormikContext } from 'for
 import React, { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { AutoSizer, List } from 'react-virtualized';
-import { AdditionalServicesSection, InsuranceSection } from '../../blocks/AdditionalServices';
+import {
+  AdditionalServicesSection,
+  InsuranceSection,
+  TotalPriceComponent
+} from '../../blocks/AdditionalServices';
 import { AddReservationPageProps } from '../AddReservationPage';
 import { CustomerSearch } from './CustomerSearch';
 import { VehicleSearch } from './VehicleSearch';
@@ -19,6 +23,8 @@ import { ReservationDetails } from '@/api/reservations';
 
 const RentalInfo = (props: AddReservationPageProps) => {
   const { reservation: _reservation, isEditMode = false } = props;
+
+  const form = useFormikContext();
 
   return (
     <>
@@ -228,6 +234,9 @@ const RentalInfo = (props: AddReservationPageProps) => {
         {/* insurance and additional services */}
         <InsuranceSection />
         <AdditionalServicesSection />
+
+        {/* Total Price Component */}
+        <TotalPriceComponent form={form} />
       </div>
     </>
   );
@@ -293,19 +302,36 @@ const VehiclePriceEffectHandler = () => {
 
     if (selectedVehicle && values.typeOfRent) {
       let minPrice: number | undefined;
+      let allowedMileage: number | undefined;
+      let extraMileagePrice: number | undefined;
 
-      // Get minimum price based on rental type
+      // Get values based on rental type
       if (values.typeOfRent === 'DAILY') {
         minPrice = selectedVehicle.dailyMinimumPrice ?? undefined;
+        allowedMileage = selectedVehicle.dailyKilometers ?? undefined;
+        extraMileagePrice = selectedVehicle.dailyExtraKilometersPrice ?? undefined;
       } else if (values.typeOfRent === 'MONTHLY') {
         minPrice = selectedVehicle.monthlyMinimumPrice ?? undefined;
+        allowedMileage = selectedVehicle.monthlyKilometers ?? undefined;
+        extraMileagePrice = selectedVehicle.monthlyExtraKilometersPrice ?? undefined;
       } else if (values.typeOfRent === 'YEARLY') {
         minPrice = selectedVehicle.yearlyMinimumPrice ?? undefined;
+        allowedMileage = selectedVehicle.yearlyKilometers ?? undefined;
+        extraMileagePrice = selectedVehicle.yearlyExtraKilometersPrice ?? undefined;
       }
 
       // Set daily rate to minimum price if not already set or if it's zero
       if (minPrice && (!values.dailyRate || values.dailyRate === 0)) {
         setFieldValue('dailyRate', minPrice);
+      }
+
+      // Set mileage values
+      if (allowedMileage !== undefined) {
+        setFieldValue('dailyAllowedMileage', allowedMileage);
+      }
+
+      if (extraMileagePrice !== undefined) {
+        setFieldValue('additionalMileageRate', extraMileagePrice);
       }
     }
     // we do NOT wanna re-run on values.dailyRate change, as that would cause the user to not be able to reset the field and type whatever they want.

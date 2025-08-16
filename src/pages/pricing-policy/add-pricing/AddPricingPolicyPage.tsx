@@ -283,7 +283,7 @@ const AddPricingPolicyPage = () => {
           </div>
 
           {/* Basic Information */}
-          <div className="card">
+          <div className="card max-w-5xl mx-auto">
             <div className="card-header">
               <h3 className="card-title">
                 <FormattedMessage

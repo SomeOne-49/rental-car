@@ -10,7 +10,7 @@ import {
 } from '@/components/menu';
 import { toAbsoluteUrl } from '@/utils';
 import { ColumnDef } from '@tanstack/react-table';
-import { useMemo, useRef } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -40,10 +40,10 @@ export default function ReservationsGridView({
   const { enqueueSnackbar } = useSnackbar();
   const dialogs = useDialogs();
 
-  const dataGridKey = useRef(Date.now());
+  const [dataGridKey, setDataGridKey] = useState(Date.now());
 
   const refetch = () => {
-    dataGridKey.current = Date.now();
+    setDataGridKey(Date.now());
   };
 
   const reservationColumns = useMemo<ColumnDef<ReservationDetails>[]>(
@@ -219,7 +219,7 @@ export default function ReservationsGridView({
 
   return (
     <DataGrid
-      key={`reservations-${customerId}-${dataGridKey.current}`}
+      key={`reservations-${dataGridKey}`}
       columns={reservationColumns}
       onFetchData={async (params) =>
         customerId ? await getReservationsByCustomer(params, customerId) : getReservations(params)

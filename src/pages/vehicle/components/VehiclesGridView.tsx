@@ -120,6 +120,7 @@ export default function VehiclesGridView({ searchQuery, refetchStats }: Vehicles
         cell: ({ row }) => (
           <ActionsDropdown
             vehicleId={row.original.vehicle.id}
+            rentalPolicyId={row.original.vehicle.rentalPolicyId || ''}
             carId={row.original.carId}
             plate={row.original.vehicle.plate}
           />
@@ -147,10 +148,12 @@ export default function VehiclesGridView({ searchQuery, refetchStats }: Vehicles
 
 const ActionsDropdown = ({
   vehicleId,
+  rentalPolicyId,
   carId,
   plate
 }: {
   vehicleId: string;
+  rentalPolicyId?: string;
   carId: string;
   plate: string;
 }) => {
@@ -239,6 +242,7 @@ const ActionsDropdown = ({
       <VehiclePricingModal
         open={pricingModalOpen}
         vehicleId={vehicleId}
+        rentalPolicyId={rentalPolicyId || ''}
         vehiclePlate={plate}
         onClose={() => setPricingModalOpen(false)}
         onSuccess={handlePricingSuccess}
