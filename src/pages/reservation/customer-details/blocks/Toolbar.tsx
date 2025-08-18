@@ -10,20 +10,28 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
 import MaintenanceModal from './MaintenanceModal';
+import ViolationModal from './ViolationModal';
 
 interface ToolbarProps {
   reservation?: ReservationDetails | null;
   customer?: CustomerDetails | null;
   onMaintenanceSuccess?: () => void;
+  onViolationSuccess?: () => void;
 }
 
-const Toolbar = ({ reservation, customer, onMaintenanceSuccess }: ToolbarProps) => {
+const Toolbar = ({
+  reservation,
+  customer,
+  onMaintenanceSuccess,
+  onViolationSuccess
+}: ToolbarProps) => {
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
   const { id } = useParams();
   const navigate = useAppRouting();
   const [isMaintenanceModalOpen, setIsMaintenanceModalOpen] = useState(false);
+  const [isViolationModalOpen, setIsViolationModalOpen] = useState(false);
 
   const handleOpenMaintenanceModal = () => {
     if (reservation) {
@@ -31,9 +39,20 @@ const Toolbar = ({ reservation, customer, onMaintenanceSuccess }: ToolbarProps) 
     }
   };
 
+  const handleOpenViolationModal = () => {
+    if (reservation) {
+      setIsViolationModalOpen(true);
+    }
+  };
+
   const handleMaintenanceSuccess = () => {
     onMaintenanceSuccess?.();
     setIsMaintenanceModalOpen(false);
+  };
+
+  const handleViolationSuccess = () => {
+    onViolationSuccess?.();
+    setIsViolationModalOpen(false);
   };
 
   return (
@@ -58,7 +77,11 @@ const Toolbar = ({ reservation, customer, onMaintenanceSuccess }: ToolbarProps) 
             <FormattedMessage id="VEHICLE.TOOLBAR.MAINTENANCE" />
           </button>
 
-          <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-red-500 rounded-md">
+          <button
+            onClick={handleOpenViolationModal}
+            disabled={!reservation}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-red-500 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-red-500 hover:text-white transition-colors"
+          >
             <ViolationsIcon className="w-4 h-4" />
             <FormattedMessage id="VEHICLE.TOOLBAR.VIOLATIONS" />
           </button>
@@ -106,9 +129,24 @@ const Toolbar = ({ reservation, customer, onMaintenanceSuccess }: ToolbarProps) 
           onClose={() => setIsMaintenanceModalOpen(false)}
           reservationId={reservation.id}
           customerId={reservation.customerId}
-          customerName={customer?.fullName || reservation.customerFullName || 'Unknown Customer'}
-          vehiclePlate={reservation.vehiclePlate || 'No Plate'}
+          customerName={customer?.fullName || reservation.customerFullName || null}
+          vehiclePlate={reservation.vehiclePlate}
+          vehicleId={reservation.vehicleId}
           onSuccess={handleMaintenanceSuccess}
+        />
+      )}
+
+      {/* Violation Modal */}
+      {reservation && (
+        <ViolationModal
+          open={isViolationModalOpen}
+          onClose={() => setIsViolationModalOpen(false)}
+          reservationId={reservation.id}
+          customerId={reservation.customerId}
+          customerName={customer?.fullName || reservation.customerFullName || null}
+          vehiclePlate={reservation.vehiclePlate}
+          vehicleId={reservation.vehicleId}
+          onSuccess={handleViolationSuccess}
         />
       )}
     </div>

@@ -193,6 +193,7 @@ const ReservationDetailsPage = () => {
         reservation={reservation}
         customer={customer}
         onMaintenanceSuccess={refetchReservation}
+        onViolationSuccess={refetchReservation}
       />
       <ReservationCustomerDetail reservation={reservation} customer={customer} />
       {reservationMetrics && (
@@ -244,9 +245,7 @@ const ReservationDetailsPage = () => {
       </div>
       {/* MaintenanceViolationTable */}
       <div className="w-full mt-6  max-w-[95vw] overflow-hidden">
-        {reservation && (
-          <MaintenanceViolationTable id={reservation?.vehicleId} context="reservation" />
-        )}
+        {reservation && <MaintenanceViolationTable id={reservation?.id} context="reservation" />}
       </div>
     </Container>
   );

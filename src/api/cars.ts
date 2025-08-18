@@ -235,7 +235,7 @@ export interface Violation {
   id: string;
   vehicle: Vehicle | null;
   date: Date;
-  user: User;
+  user?: User | null;
   type: string;
   price: number;
   status: string;
@@ -298,8 +298,10 @@ export const getViolations = async (
     }
   });
 
-  const usersPromise = violations.data.result.content.map((violation) => getUser(violation.userId));
-  const users = await Promise.all(usersPromise);
+  const usersPromise = violations.data.result.content
+    .filter((x) => x.userId)
+    .map((violation) => getUser(violation.userId));
+  const users = usersPromise ? (await Promise.all(usersPromise)).filter((x) => x != null) : [];
 
   const vehiclePromise = violations.data.result.content.map((violation) =>
     getVehicle(violation.vehicleId)
@@ -311,7 +313,10 @@ export const getViolations = async (
       id: violation.id,
       vehicle: vehicles[i]!,
       date: new Date(violation.startDate),
-      user: users[i]!,
+      user:
+        users && users.some((u) => u.id === violation.userId)
+          ? users.find((u) => u.id === violation.userId)
+          : null,
       type: violation.type,
       price: violation.amount,
       status: violation.status

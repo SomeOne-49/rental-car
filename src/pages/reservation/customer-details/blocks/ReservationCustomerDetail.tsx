@@ -40,6 +40,19 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
     typeOfRent: string;
     color: string;
   }) => {
+    const getDuration = () => {
+      switch (typeOfRent) {
+        case 'DAILY':
+          return duration;
+        case 'MONTHLY':
+          return duration / 30;
+        case 'YEARLY':
+          return duration / 365;
+        default:
+          return duration;
+      }
+    };
+
     const getPeriodLabel = () => {
       switch (typeOfRent) {
         case 'DAILY':
@@ -69,9 +82,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
     return (
       <div className="border border-dashed border-[#E4E6EF] rounded-md p-4 xl:max-w-64">
         <div className="text-2xl font-bold text-gray-800 mb-1">
-          {duration} {getPeriodLabel()}
+          {getDuration()} {getPeriodLabel()}
         </div>
-        <div className="text-s text-gray-600 mb-2">N/A</div>
+        <div className="text-s text-gray-600 mb-2 h-5"></div>
         <div className="text-m font-semibold" style={{ color }}>
           <FormattedMessage id={getSubtitleKey()} />
         </div>

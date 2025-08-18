@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Box, CircularProgress } from '@mui/material';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { KeenIcon } from '@/components';
-import { getRentalPolicies, RentalPolicy } from '@/api/reservations';
+import { getRentalPolicies, getRentalPolicyById, RentalPolicy } from '@/api/reservations';
 import { linkVehiclesToPolicy } from '@/api/cars';
 import { enqueueSnackbar } from 'notistack';
 
@@ -25,7 +25,7 @@ export function VehiclePricingModal({
 }: VehiclePricingModalProps) {
   const intl = useIntl();
   const [policies, setPolicies] = useState<RentalPolicy[]>([]);
-  const [selectedPolicyId, setSelectedPolicyId] = useState<string>('');
+  const [selectedPolicyId, setSelectedPolicyId] = useState<string>(rentalPolicyId || '');
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,27 +43,53 @@ export function VehiclePricingModal({
     flexDirection: 'column' as const
   };
 
+  // Sync selectedPolicyId with rentalPolicyId prop when modal opens
+  useEffect(() => {
+    if (open && rentalPolicyId) {
+      setSelectedPolicyId(rentalPolicyId);
+    }
+  }, [open, rentalPolicyId]);
+
   // Load rental policies
   useEffect(() => {
     if (open) {
       setIsLoading(true);
-      getRentalPolicies({
-        pageIndex: 0,
-        pageSize: 100,
-        filters: []
-      })
-        .then((response) => {
-          setPolicies(response.data);
-        })
-        .catch((error) => {
+
+      const fetchData = async () => {
+        try {
+          // Get policies list
+          const policiesResponse = await getRentalPolicies({
+            pageIndex: 0,
+            pageSize: 50,
+            filters: []
+          });
+
+          let finalPolicies = [...policiesResponse.data];
+
+          // If we have a selected policy ID and it's not in the list, fetch it separately
+          if (rentalPolicyId && !finalPolicies.find((p) => p.id === rentalPolicyId)) {
+            try {
+              const selectedPolicy = await getRentalPolicyById(rentalPolicyId);
+              if (selectedPolicy) {
+                finalPolicies = [selectedPolicy, ...finalPolicies];
+              }
+            } catch (error) {
+              console.error('Error fetching selected policy:', error);
+            }
+          }
+
+          setPolicies(finalPolicies);
+        } catch (error) {
           console.error('Error fetching rental policies:', error);
           enqueueSnackbar(intl.formatMessage({ id: 'COMMON.ERROR' }), { variant: 'error' });
-        })
-        .finally(() => {
+        } finally {
           setIsLoading(false);
-        });
+        }
+      };
+
+      fetchData();
     }
-  }, [open, intl]);
+  }, [open, intl, rentalPolicyId]);
 
   // Handle save
   const handleSave = async () => {
@@ -110,7 +136,11 @@ export function VehiclePricingModal({
   // Handle modal close
   const handleModalClose = () => {
     if (!isSubmitting) {
-      setSelectedPolicyId('');
+      // Only reset selectedPolicyId if there's no initial rentalPolicyId
+      // This allows the modal to remember the selection when reopened
+      if (!rentalPolicyId) {
+        setSelectedPolicyId('');
+      }
       onClose();
     }
   };
@@ -163,77 +193,79 @@ export function VehiclePricingModal({
                   />
                 </div>
               ) : (
-                policies.map((policy) => (
-                  <div
-                    key={policy.id}
-                    className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                      selectedPolicyId === policy.id
-                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                        : 'border-gray-300 hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                    onClick={() => setSelectedPolicyId(policy.id)}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2 justify-between">
-                          <h4 className="font-semibold text-lg">{policy.name}</h4>
-                          {selectedPolicyId === policy.id && (
-                            <KeenIcon icon="check-circle" className="text-blue-500" />
+                <div className="max-h-[540px] space-y-3 overflow-none">
+                  {policies.map((policy) => (
+                    <div
+                      key={policy.id}
+                      className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                        selectedPolicyId === policy.id
+                          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                          : 'border-gray-300 hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-100'
+                      }`}
+                      onClick={() => setSelectedPolicyId(policy.id)}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2 justify-between">
+                            <h4 className="font-semibold text-lg">{policy.name}</h4>
+                            {selectedPolicyId === policy.id && (
+                              <KeenIcon icon="check-circle" className="text-blue-500" />
+                            )}
+                          </div>
+
+                          {policy.description && (
+                            <p className="text-gray-600 text-sm mb-3">{policy.description}</p>
                           )}
-                        </div>
 
-                        {policy.description && (
-                          <p className="text-gray-600 text-sm mb-3">{policy.description}</p>
-                        )}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                            <div>
+                              <span className="font-medium text-gray-700">
+                                <FormattedMessage
+                                  id="VEHICLE.PRICING.MIN_RENTAL_PERIOD"
+                                  defaultMessage="Min. Rental Period"
+                                />
+                                :
+                              </span>
+                              <p className="text-gray-900">
+                                <FormattedMessage
+                                  id="COMMON.DAYS"
+                                  defaultMessage="1"
+                                  values={{ count: policy.minimumRentalPeriod }}
+                                />
+                              </p>
+                            </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                          <div>
-                            <span className="font-medium text-gray-700">
-                              <FormattedMessage
-                                id="VEHICLE.PRICING.MIN_RENTAL_PERIOD"
-                                defaultMessage="Min. Rental Period"
-                              />
-                              :
-                            </span>
-                            <p className="text-gray-900">
-                              <FormattedMessage
-                                id="COMMON.DAYS"
-                                defaultMessage="1"
-                                values={{ count: policy.minimumRentalPeriod }}
-                              />
-                            </p>
-                          </div>
+                            <div>
+                              <span className="font-medium text-gray-700">
+                                <FormattedMessage
+                                  id="VEHICLE.PRICING.DAILY_MIN_PRICE"
+                                  defaultMessage="Daily Min. Price"
+                                />
+                                :
+                              </span>
+                              <p className="text-green-600 font-semibold">
+                                ${policy.dailyMinimumPrice.toFixed(2)}
+                              </p>
+                            </div>
 
-                          <div>
-                            <span className="font-medium text-gray-700">
-                              <FormattedMessage
-                                id="VEHICLE.PRICING.DAILY_MIN_PRICE"
-                                defaultMessage="Daily Min. Price"
-                              />
-                              :
-                            </span>
-                            <p className="text-green-600 font-semibold">
-                              ${policy.dailyMinimumPrice.toFixed(2)}
-                            </p>
-                          </div>
-
-                          <div>
-                            <span className="font-medium text-gray-700">
-                              <FormattedMessage
-                                id="VEHICLE.PRICING.DAILY_MAX_PRICE"
-                                defaultMessage="Daily Max. Price"
-                              />
-                              :
-                            </span>
-                            <p className="text-green-600 font-semibold">
-                              ${policy.dailyMaximumPrice.toFixed(2)}
-                            </p>
+                            <div>
+                              <span className="font-medium text-gray-700">
+                                <FormattedMessage
+                                  id="VEHICLE.PRICING.DAILY_MAX_PRICE"
+                                  defaultMessage="Daily Max. Price"
+                                />
+                                :
+                              </span>
+                              <p className="text-green-600 font-semibold">
+                                ${policy.dailyMaximumPrice.toFixed(2)}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
           )}
@@ -242,7 +274,7 @@ export function VehiclePricingModal({
         <div className="flex gap-3 justify-end pt-4 border-t">
           <button
             type="button"
-            className="btn btn-outline"
+            className="btn btn-outline btn-danger"
             onClick={handleModalClose}
             disabled={isSubmitting}
           >

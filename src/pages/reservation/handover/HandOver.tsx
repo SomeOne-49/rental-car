@@ -13,7 +13,7 @@ import { PageNavbar } from '@/pages/account';
 import { Toolbar, ToolbarActions, ToolbarHeading, ToolbarPageTitle } from '@/partials/toolbar';
 import { useAppRouting } from '@/routing/useAppRouting';
 import axios, { AxiosError } from 'axios';
-import { Form, Formik } from 'formik';
+import { Form, Formik, useFormikContext } from 'formik';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -169,33 +169,48 @@ const HandOver = () => {
   // Choose validation schema based on flow
   const validationSchema = isDropoffFlow ? dropoffValidationSchema : pickupValidationSchema;
 
-  const Actions = () => (
-    <ToolbarActions>
-      <button
-        type="button"
-        className="text-red-700 hover:text-white border bg-red-100 border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900"
-        onClick={() => navigate(-1)}
-      >
-        <FormattedMessage id="COMMON.DISCARD" />
-      </button>
-      <button
-        type="submit"
-        className="focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800"
-      >
-        {isDropoffFlow ? (
-          <FormattedMessage
-            id="RESERVATION.HANDOVER.COMPLETE_DROPOFF"
-            defaultMessage="Complete Dropoff"
-          />
-        ) : (
-          <FormattedMessage
-            id="RESERVATION.HANDOVER.COMPLETE_PICKUP"
-            defaultMessage="Complete Pickup"
-          />
-        )}
-      </button>
-    </ToolbarActions>
-  );
+  const Actions = () => {
+    const { values } = useFormikContext<HandOverForm>();
+    const rentalRequirementsChecked = useMemo(() => {
+      return (
+        values.passportValidity &&
+        values.licenceValidity &&
+        values.fillInContractDetails &&
+        values.receivingRentalAmount &&
+        values.deliveryOfContractToClient &&
+        values.availabilityOfADriver
+      );
+    }, [values]);
+
+    return (
+      <ToolbarActions>
+        <button
+          type="button"
+          className="text-red-700 hover:text-white border bg-red-100 border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-5 py-2.5 text-center me-2 mb-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900"
+          onClick={() => navigate(-1)}
+        >
+          <FormattedMessage id="COMMON.DISCARD" />
+        </button>
+        <button
+          type="submit"
+          disabled={!rentalRequirementsChecked && !isDropoffFlow}
+          className="focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 disabled:bg-gray-600 disabled:cursor-not-allowed"
+        >
+          {isDropoffFlow ? (
+            <FormattedMessage
+              id="RESERVATION.HANDOVER.COMPLETE_DROPOFF"
+              defaultMessage="Complete Dropoff"
+            />
+          ) : (
+            <FormattedMessage
+              id="RESERVATION.HANDOVER.COMPLETE_PICKUP"
+              defaultMessage="Complete Pickup"
+            />
+          )}
+        </button>
+      </ToolbarActions>
+    );
+  };
 
   const initialValues: HandOverForm = useMemo((): HandOverForm => {
     return {
@@ -206,12 +221,12 @@ const HandOver = () => {
       pickUpTime: '12:00',
       imageAtPickUpFile: [],
       videoAtPickUpFile: [],
-      passportValidity: true,
-      licenceValidity: true,
-      fillInContractDetails: true,
-      receivingRentalAmount: true,
+      passportValidity: false,
+      licenceValidity: false,
+      fillInContractDetails: false,
+      receivingRentalAmount: false,
       deliveryOfContractToClient: false,
-      availabilityOfADriver: true,
+      availabilityOfADriver: false,
       selectedInsurance: '',
       reservationItems: [],
       // Dropoff fields

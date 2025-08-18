@@ -48,6 +48,14 @@ export type AppRoute =
   | `${Prefix}maintenance/maintenance-type/add`
   | `${Prefix}maintenance/maintenance-type/edit/${ID}`
   | `${Prefix}maintenance/maintenance-type/view/${ID}`
+  | `${Prefix}violation/violation`
+  | `${Prefix}violation/add`
+  | `${Prefix}violation/edit/${ID}`
+  | `${Prefix}violation/view/${ID}`
+  | `${Prefix}violation/violation-type/list`
+  | `${Prefix}violation/violation-type/add`
+  | `${Prefix}violation/violation-type/edit/${ID}`
+  | `${Prefix}violation/violation-type/view/${ID}`
   | `${Prefix}modification-requests/list`
   | `${Prefix}devices/device`
   | `${Prefix}devices/device/${ID}`

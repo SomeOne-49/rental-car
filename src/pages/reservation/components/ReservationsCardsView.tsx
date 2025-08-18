@@ -1,4 +1,4 @@
-import { getCustomers, CustomerDetails } from '@/api/customers';
+import { getReservations, ReservationDetails } from '@/api/reservations';
 import { useEffect, useMemo, useState } from 'react';
 import { AutoSizer, Grid, InfiniteLoader } from 'react-virtualized';
 import { Paginated } from '@/api/common.ts';
@@ -19,22 +19,22 @@ export default function ReservationsCardsView({
   refetchStats,
   columnCount = COLUMN_COUNT
 }: ReservationsCardsViewProps) {
-  const [customers, setCustomers] = useState<Paginated<CustomerDetails>>();
+  const [reservations, setReservations] = useState<Paginated<ReservationDetails>>();
 
   const [maxLoadedIndex, setMaxLoadedIndex] = useState(0);
   const [allLoaded, setAllLoaded] = useState(false);
 
   const viewRowCount = useMemo(() => {
     return allLoaded
-      ? Math.ceil((customers?.totalCount ?? 0) / columnCount)
+      ? Math.ceil((reservations?.totalCount ?? 0) / columnCount)
       : Math.ceil(maxLoadedIndex / columnCount) + PAGE_SIZE;
-  }, [allLoaded, columnCount, customers?.totalCount, maxLoadedIndex]);
+  }, [allLoaded, columnCount, reservations?.totalCount, maxLoadedIndex]);
 
   const isRowLoaded = ({ index: rowIndex }: { index: number }) => {
-    if (!customers?.data) return false;
+    if (!reservations?.data) return false;
     const baseIndex = rowIndex * columnCount;
     for (let i = 0; i < columnCount; i++) {
-      if (!customers.data[baseIndex + i]) {
+      if (!reservations.data[baseIndex + i]) {
         return false;
       }
     }
@@ -53,9 +53,9 @@ export default function ReservationsCardsView({
     const itemStart = startIndex * columnCount;
     const itemStop = stopIndex * columnCount + (columnCount - 1);
 
-    const fetched = await getCustomers({
+    const fetched = await getReservations({
       start: itemStart,
-      end: itemStop + 1,
+      end: itemStop,
       search: searchQuery
     });
 
@@ -63,10 +63,10 @@ export default function ReservationsCardsView({
       setAllLoaded(true);
     }
 
-    setCustomers((prev) => {
+    setReservations((prev) => {
       const oldData = prev?.data ?? [];
       const newData = [...oldData];
-      fetched.data.forEach((item, idx) => {
+      fetched.data.forEach((item: ReservationDetails, idx: number) => {
         newData[itemStart + idx] = item;
       });
       return {
@@ -80,30 +80,30 @@ export default function ReservationsCardsView({
 
   async function refetchAllLoadedRows() {
     if (maxLoadedIndex < 0) return;
-    const fetched = await getCustomers({
+    const fetched = await getReservations({
       start: 0,
-      end: maxLoadedIndex + 1,
+      end: maxLoadedIndex,
       search: searchQuery
     });
-    setCustomers(fetched);
+    setReservations(fetched);
   }
 
   useEffect(() => {
     (async () => {
-      const fetched = await getCustomers({
+      const fetched = await getReservations({
         start: 0,
-        end: 10,
+        end: 9,
         search: searchQuery
       });
-      setCustomers(fetched);
-      setMaxLoadedIndex(10);
+      setReservations(fetched);
+      setMaxLoadedIndex(9);
     })();
   }, [searchQuery]);
 
   return (
     <InfiniteLoader isRowLoaded={isRowLoaded} loadMoreRows={loadMoreRows} rowCount={viewRowCount}>
       {({ onRowsRendered, registerChild }) => (
-        <div style={{ width: '100%', height: '450px' }}>
+        <div style={{ width: '100%', height: '600px' }}>
           <AutoSizer>
             {({ width, height }) => {
               const widthWithoutScrollBar = width - SCROLLBAR_WIDTH;
@@ -116,7 +116,7 @@ export default function ReservationsCardsView({
                   columnCount={columnCount}
                   columnWidth={widthWithoutScrollBar / columnCount}
                   rowCount={viewRowCount}
-                  rowHeight={275}
+                  rowHeight={300}
                   overscanRowCount={2}
                   onSectionRendered={({ rowOverscanStartIndex, rowOverscanStopIndex }) =>
                     onRowsRendered({
@@ -126,17 +126,17 @@ export default function ReservationsCardsView({
                   }
                   cellRenderer={({ key, rowIndex, columnIndex, style }) => {
                     const itemIndex = rowIndex * columnCount + columnIndex;
-                    const customer = customers?.data[itemIndex];
+                    const reservation = reservations?.data[itemIndex];
 
-                    if (itemIndex >= (customers?.totalCount ?? 0)) {
+                    if (itemIndex >= (reservations?.totalCount ?? 0)) {
                       return null;
                     }
 
                     return (
                       <div key={key} style={style} className="p-2">
                         <ReservationCard
-                          customer={customer}
-                          refetchCustomers={refetchAllLoadedRows}
+                          reservation={reservation}
+                          refetchReservations={refetchAllLoadedRows}
                           refetchStats={refetchStats}
                         />
                       </div>

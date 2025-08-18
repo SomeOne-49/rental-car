@@ -115,14 +115,14 @@ export default function VehicleCard({ vehicle, refetchStats, refetchVehicles }: 
             to={'/vehicles/vehicle/' + vehicle.vehicle.id}
             className="px-5 py-2 flex gap-2 border-e justify-center hover:bg-gray-50 dark:hover:bg-gray-200"
           >
-            <img src={toAbsoluteUrl('/media/icons/view-light.svg')} />
+            <img src={toAbsoluteUrl('/media/icons/view-light.svg')} className="max-w-3" />
             <span>{intl.formatMessage({ id: 'VEHICLE.CARD.VIEW', defaultMessage: 'View' })}</span>
           </Link>
           <Link
             to={'/vehicles/edit/' + vehicle.vehicle.id}
             className="px-5 py-2 border-e justify-center flex gap-2 hover:bg-gray-50 dark:hover:bg-gray-200"
           >
-            <img src={toAbsoluteUrl('/media/icons/edit-light.svg')} />
+            <img src={toAbsoluteUrl('/media/icons/edit-light.svg')} className="max-w-3" />
             <span>{intl.formatMessage({ id: 'VEHICLE.CARD.EDIT', defaultMessage: 'Edit' })}</span>
           </Link>
           <button
@@ -158,7 +158,7 @@ export default function VehicleCard({ vehicle, refetchStats, refetchVehicles }: 
             }}
             className="px-5 py-2 flex gap-2 justify-center hover:bg-gray-50 dark:hover:bg-gray-200"
           >
-            <img src={toAbsoluteUrl('/media/icons/delete-light.svg')} />
+            <img src={toAbsoluteUrl('/media/icons/delete-light.svg')} className="max-w-3" />
             <span>
               {intl.formatMessage({ id: 'VEHICLE.CARD.DELETE', defaultMessage: 'Delete' })}
             </span>
@@ -169,6 +169,7 @@ export default function VehicleCard({ vehicle, refetchStats, refetchVehicles }: 
       <VehiclePricingModal
         open={pricingModalOpen}
         vehicleId={vehicle.vehicle.id}
+        rentalPolicyId={vehicle.vehicle.rentalPolicyId || ''}
         vehiclePlate={vehicle.vehicle.plate}
         onClose={() => setPricingModalOpen(false)}
         onSuccess={handlePricingSuccess}

@@ -286,7 +286,6 @@ export const ReservationSearch = ({
 
       {/* Hidden inputs for form submission */}
       <input type="hidden" name="reservationId" value={selectedReservation?.id || ''} />
-      <input type="hidden" name="customerId" value={selectedReservation?.customerId || ''} />
     </>
   );
 };

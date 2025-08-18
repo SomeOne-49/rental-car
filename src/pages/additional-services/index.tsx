@@ -1,3 +1,2 @@
-export * from './AdditionalServicesList';
-export * from './AdditionalServicesPage';
-
+export { AdditionalServiceList } from './AdditionalServiceList';
+export { AdditionalServicePage } from './AdditionalServicePage';

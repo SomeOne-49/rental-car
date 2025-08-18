@@ -190,6 +190,9 @@ const RentalInfo = (props: AddReservationPageProps) => {
         {/* daily rate field */}
         <DailyRateField />
 
+        {/* discount field */}
+        <DiscountField />
+
         {/* pickup and dropoff users */}
         <div className="grid lg:grid-cols-2 gap-5">
           <div className="grid gap-2.5">
@@ -926,6 +929,37 @@ const DailyRateField = () => {
         );
       }}
     </Field>
+  );
+};
+
+const DiscountField = () => {
+  const intl = useIntl();
+
+  return (
+    <div className="grid gap-2.5">
+      <label className="form-label">
+        <FormattedMessage id="RESERVATION.ADD.RENTAL_INFO.DISCOUNT" defaultMessage="Discount" />
+      </label>
+      <Field name="discount">
+        {({ field, form }: FieldProps) => (
+          <input
+            type="number"
+            className="input"
+            min="0"
+            step="0.01"
+            placeholder={intl.formatMessage({
+              id: 'RESERVATION.ADD.RENTAL_INFO.DISCOUNT.PLACEHOLDER',
+              defaultMessage: 'Enter discount amount'
+            })}
+            value={field.value || ''}
+            onChange={(e) => {
+              const value = parseFloat(e.target.value);
+              form.setFieldValue('discount', isNaN(value) ? 0 : value);
+            }}
+          />
+        )}
+      </Field>
+    </div>
   );
 };
 

@@ -160,6 +160,30 @@ export let MENU_SIDEBAR: TMenuConfig = [
     ]
   },
   {
+    title: 'SIDEBAR.MENU.VIOLATION',
+    externalIcon: 'maintenance',
+    children: [
+      {
+        title: 'SIDEBAR.MENU.VIOLATION.VIOLATION',
+        path: '/violation/violation'
+      },
+      {
+        title: 'SIDEBAR.MENU.VIOLATION.ADD_VIOLATION',
+        path: '/violation/add'
+      },
+      {
+        title: 'SIDEBAR.MENU.VIOLATION.VIOLATION_TYPE',
+        path: '/violation/violation-type/list',
+        role: ['ADMIN', 'SUPER_ADMIN', 'MANAGER']
+      },
+      {
+        title: 'SIDEBAR.MENU.VIOLATION.ADD_VIOLATION_TYPE',
+        path: '/violation/violation-type/add',
+        role: ['ADMIN', 'SUPER_ADMIN', 'MANAGER']
+      }
+    ]
+  },
+  {
     title: 'SIDEBAR.MENU.DEVICE',
     externalIcon: 'device',
     children: [

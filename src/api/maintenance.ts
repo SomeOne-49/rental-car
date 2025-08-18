@@ -1,19 +1,8 @@
 import { axios } from '@/api/axios.ts';
-import { Vehicle } from '@/api/cars.ts';
 import { Paginated } from '@/api/common.ts';
 import { PaginatedResponseModel, ResponseModel, ResponseModelOrNull } from '@/api/response.ts';
 import { TDataGridRequestParams } from '@/components';
 import React from 'react';
-
-export interface Maintenance {
-  id: string;
-  date: Date;
-  vehicle: Vehicle | null;
-  type: string;
-  supplier: string;
-  price: number;
-  status: string;
-}
 
 export interface MaintenanceModel {
   id: string;

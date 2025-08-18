@@ -38,12 +38,13 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
   const payDetails = useMemo(() => {
     if (!reservation) return null;
 
-    const items = [];
+    const items: { name: string; amount: number; price: number }[] = [];
 
     // Daily Rate
     items.push({
       name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.DAILY_PRICE' }),
-      amount: reservation.dailyRate
+      amount: reservation.numberOfDays,
+      price: reservation.dailyRate
     });
 
     // Additional Services
@@ -54,7 +55,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
       .forEach((service) => {
         items.push({
           name: service.name,
-          amount: service.total
+          amount: service.quantity,
+          price: service.price
         });
       });
 
@@ -62,7 +64,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     if (reservation.discount) {
       items.push({
         name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.DISCOUNT' }),
-        amount: -reservation.discount
+        amount: 1,
+        price: -reservation.discount
       });
     }
 
@@ -70,7 +73,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     if (reservation.fuelPrice) {
       items.push({
         name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.FUEL_PRICE' }),
-        amount: reservation.fuelPrice
+        amount: 1,
+        price: reservation.fuelPrice
       });
     }
 
@@ -78,7 +82,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     if (reservation.hgsFees) {
       items.push({
         name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.HGS_FEES' }),
-        amount: reservation.hgsFees
+        amount: 1,
+        price: reservation.hgsFees
       });
     }
 
@@ -86,7 +91,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     if (reservation.additionalMileagePrice) {
       items.push({
         name: intl.formatMessage({ id: 'RESERVATION.PAY_DETAILS.ADDITIONAL_MILEAGE' }),
-        amount: reservation.additionalMileagePrice
+        amount: 1,
+        price: reservation.additionalMileagePrice
       });
     }
 
@@ -111,7 +117,11 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
           {payDetails.items.map((item, index) => (
             <div key={index} className="flex justify-between items-center">
               <span className="">{item.name}</span>
-              <span className="font-medium">${item.amount.toFixed(2)}</span>
+              <span className="font-medium">
+                {item.amount > 1
+                  ? `$${item.price.toFixed(2)} × ${item.amount} = $${(item.price * item.amount).toFixed(2)}`
+                  : `$${(item.price * item.amount).toFixed(2)}`}
+              </span>
             </div>
           ))}
           <div className="border-t pt-3 mt-3">
@@ -132,8 +142,9 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
         <h2 className="font-semibold mb-4 text-dark dark:text-white/70">
           <FormattedMessage id="RESERVATION.DAY_DETAILS.TITLE" />
         </h2>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
+        <div className="flex flex-col items-center space-y-2">
+          {/* Basic Period */}
+          <div className="flex justify-between items-center w-full">
             <span className="text-gray-600">
               <FormattedMessage id="RESERVATION.DAY_DETAILS.BASIC_PERIOD" />
             </span>
@@ -142,20 +153,26 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
+          {/* Used Period with Minus Sign */}
+          <div className="flex justify-between items-center w-full">
             <span className="text-gray-600">
               <FormattedMessage id="RESERVATION.DAY_DETAILS.USED_PERIOD" />
             </span>
-            <span className="font-bold text-lg">
+            <span className="font-bold text-lg flex items-center">
+              <span className="mr-1 text-xl">−</span>
               {dayDetails.usedPeriod} <FormattedMessage id="COMMON.DAY" />
             </span>
           </div>
 
-          <div className="flex justify-between items-center">
-            <span className="text-gray-600">
+          {/* Divider Line */}
+          <div className="w-full border-t-2 border-gray-400 my-2"></div>
+
+          {/* Remaining Period (Result) */}
+          <div className="flex justify-between items-center w-full">
+            <span className="text-indigo-600 font-semibold">
               <FormattedMessage id="RESERVATION.DAY_DETAILS.REMAINING_PERIOD" />
             </span>
-            <span className="font-bold text-lg">
+            <span className="font-bold text-lg text-indigo-600">
               {dayDetails.remainingPeriod} <FormattedMessage id="COMMON.DAY" />
             </span>
           </div>

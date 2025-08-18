@@ -53,8 +53,12 @@ import { Reservations } from '@/pages/reservation';
 import ReservationDetailsPage from '@/pages/reservation/customer-details/ReservationDetailsPage';
 import { AddReservation } from '@/pages/reservation/add-reservation';
 import { HandOver } from '@/pages/reservation/handover';
-import { AdditionalServicesPage } from '@/pages/additional-services';
-import { InsurancePage } from '@/pages/insurance';
+import { AdditionalServicePage } from '@/pages/additional-services';
+import { AddViolationType } from '@/pages/violation-types/add-violation-type/AddViolationType';
+import { ViolationTypeDetailsPage, ViolationTypePage } from '@/pages/violation-types';
+import { AddViolation } from '@/pages/violation/add-violation/AddViolation';
+import ViolationDetailsPage from '@/pages/violation/view-violation/ViolationDetailsPage';
+import { ViolationPage } from '@/pages/violation';
 
 const AppRoutingSetup = (): ReactElement => {
   return (
@@ -108,9 +112,17 @@ const AppRoutingSetup = (): ReactElement => {
           {isAppRentACar && <Route path="/reservations/edit/:id" element={<AddReservation />} />}
           {isAppRentACar && <Route path="/reservations/handover/:id" element={<HandOver />} />}
           {isAppRentACar && (
-            <Route path="/reservations/additional-services" element={<AdditionalServicesPage />} />
+            <Route
+              path="/reservations/additional-services"
+              element={<AdditionalServicePage type="service" />}
+            />
           )}
-          {isAppRentACar && <Route path="/reservations/insurance" element={<InsurancePage />} />}
+          {isAppRentACar && (
+            <Route
+              path="/reservations/insurance"
+              element={<AdditionalServicePage type="insurance" />}
+            />
+          )}
           <Route path="/vehicles/edit-scratches/:id" element={<AddVehicleScratches />} />
           <Route path="/working-hours/list" element={<WorkingHours />} />
           <Route path="/working-hours/create" element={<AddWorkingHours />} />
@@ -125,6 +137,19 @@ const AppRoutingSetup = (): ReactElement => {
             <Route
               path="/maintenance/maintenance-type/view/:id"
               element={<MaintenanceTypeDetailsPage />}
+            />
+          </Route>
+          <Route path="/violation/violation" element={<ViolationPage />} />
+          <Route path="/violation/add" element={<AddViolation />} />
+          <Route path="/violation/edit/:id" element={<AddViolation />} />
+          <Route path="/violation/view/:id" element={<ViolationDetailsPage />} />
+          <Route element={<RequireRole role={['ADMIN', 'SUPER_ADMIN', 'MANAGER']} />}>
+            <Route path="/violation/violation-type/list" element={<ViolationTypePage />} />
+            <Route path="/violation/violation-type/add" element={<AddViolationType />} />
+            <Route path="/violation/violation-type/edit/:id" element={<AddViolationType />} />
+            <Route
+              path="/violation/violation-type/view/:id"
+              element={<ViolationTypeDetailsPage />}
             />
           </Route>
           <Route element={<RequireRole role={['ADMIN', 'SUPER_ADMIN']} />}>

@@ -281,7 +281,7 @@ const VehicleInfo = () => {
         </div>
         <TripList vehicleId={vehicle?.vehicleId} ident={vehicle?.deviceIdent} />
         <div className="flex flex-grow mb-4 flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
-          <div className="w-1/3">
+          <div className="w-1/3 shrink-0">
             <h2 className="text-xl font-semibold mb-4 ps-4">
               <FormattedMessage id="VEHICLE.DETAILS.DOCUMENTS" />
             </h2>

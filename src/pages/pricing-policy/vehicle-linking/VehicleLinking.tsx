@@ -220,7 +220,7 @@ const VehicleLinking = ({ rentalPolicyId, onClose, onSuccess }: VehicleLinkingPr
       return (
         <div
           key={vehicle.vehicleId}
-          className="flex items-center justify-between p-3 border-b hover:bg-gray-50"
+          className="flex items-center justify-between p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-100"
         >
           <div className="flex items-center gap-3 flex-1">
             <div className="flex flex-col">

@@ -3,7 +3,10 @@ import { CheckIcon } from 'lucide-react';
 
 const AdditionalFeatures = ({ reservation }: { reservation: ReservationDetails }) => {
   const additionalServices =
-    reservation?.reservationItems?.filter((item) => item.additionalServiceType === 'service') || [];
+    reservation?.reservationItems?.filter(
+      (item) =>
+        item.additionalServiceType === 'service' || item.additionalServiceType === 'insurance'
+    ) || [];
 
   return (
     <div className="additional-features">
@@ -17,17 +20,24 @@ const AdditionalFeatures = ({ reservation }: { reservation: ReservationDetails }
         </div>
       )}
 
-      {/* Additional Services */}
-      {additionalServices.map((service) => (
-        <div key={service.id} className="flex items-center gap-2 text-sm">
-          <div className="w-5 h-5 bg-indigo-600 rounded flex items-center justify-center">
-            <CheckIcon className="w-3 h-3 text-white" />
+      <div className="flex flex-col gap-3">
+        {/* Additional Services */}
+        {additionalServices.map((service) => (
+          <div key={service.id} className="flex items-center gap-2 text-sm">
+            <div className="w-5 h-5 bg-indigo-600 rounded flex items-center justify-center">
+              <CheckIcon className="w-3 h-3 text-white" />
+            </div>
+            <span className="flex flex-1 justify-between">
+              <span>{service.name}</span>
+              <span className="text-indigo-600 font-medium">
+                {service.quantity > 1
+                  ? `$${service.price.toFixed(2)} × ${service.quantity} = $${(service.price * service.quantity).toFixed(2)}`
+                  : `$${service.price.toFixed(2)}`}
+              </span>
+            </span>
           </div>
-          <span>
-            {service.name} <span className="text-indigo-600"> +({service.price}$)</span>
-          </span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 };

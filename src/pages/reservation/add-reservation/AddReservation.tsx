@@ -45,6 +45,7 @@ interface AddReservationForm {
   pickUpUserId?: string;
   dropOffUserId?: string;
   dailyRate?: number;
+  discount?: number;
   selectedInsurance?: string;
   additionalMileageRate?: number;
   dailyAllowedMileage?: number;
@@ -91,8 +92,8 @@ const reservationPropsToReservationDetails = (props: AddReservationForm): Reserv
   vehicleId: props.vehicleId || '',
   vehiclePlate: props.vehiclePlate || '',
   dailyRate: props.dailyRate || 0,
+  discount: props.discount || 0,
   numberOfDays: props.numberOfDays || 1,
-  discount: null,
   totalAmount: 0,
   additionalMileageRate: props.additionalMileageRate || 0,
   dailyAllowedMileage: props.dailyAllowedMileage || 0,
@@ -309,6 +310,7 @@ const AddReservation = () => {
       typeOfRent: 'DAILY',
       numberOfDays: 4,
       dailyRate: 0,
+      discount: 0,
       pickUpFullAddress: '',
       dropOffFullAddress: '',
       pickUpUserId: currentUser?.id,
@@ -360,6 +362,7 @@ const AddReservation = () => {
       typeOfRent: reservation?.typeOfRent || initialValues.typeOfRent,
       numberOfDays: reservation?.numberOfDays || initialValues.numberOfDays,
       dailyRate: reservation?.dailyRate || initialValues.dailyRate,
+      discount: reservation?.discount || initialValues.discount,
       pickUpFullAddress: reservation?.pickUpFullAddress || initialValues.pickUpFullAddress,
       dropOffFullAddress: reservation?.dropOffFullAddress || initialValues.dropOffFullAddress,
       pickUpUserId: reservation?.pickUpUserId || initialValues.pickUpUserId,

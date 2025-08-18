@@ -137,7 +137,7 @@ export interface ReservationRequest {
 
 export interface ReservationItem {
   id: string;
-  additionalServiceType: string;
+  additionalServiceType: 'service' | 'insurance' | 'vehicle_rental';
   reservationId: string;
   itemType: string; // e.g., 'vehicle_rental', 'CHILD_SEAT'
   itemId?: string | null; // Optional, can be null if not applicable
@@ -294,8 +294,8 @@ export const getRentalPolicies = async (
   };
 };
 
-export const getRentalPolicyById = async (id: string): Promise<RentalPolicy> => {
-  const response = await axios.get<ResponseModel<RentalPolicy>>(
+export const getRentalPolicyById = async (id: string): Promise<RentalPolicy | null> => {
+  const response = await axios.get<ResponseModel<RentalPolicy | null>>(
     `/api/vehicles/rental-policies/show/${id}`
   );
 

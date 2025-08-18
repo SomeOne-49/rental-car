@@ -11,6 +11,7 @@ import {
   UpdateRentalPolicyRequest
 } from '@/api/reservations';
 import { SaveIcon } from 'lucide-react';
+import clsx from 'clsx';
 
 interface PricingData {
   dailyMinimumPrice: number;
@@ -206,10 +207,6 @@ const AddPricingPolicyPage = () => {
     }
   };
 
-  const handleDiscard = () => {
-    navigate('/vehicles/pricing-policy');
-  };
-
   if (isLoading) {
     return (
       <Container>
@@ -265,18 +262,20 @@ const AddPricingPolicyPage = () => {
               </div>
               <button
                 type="button"
-                onClick={handleDiscard}
-                className="bg-red-100 text-red-600 border border-red-600 px-4 py-2 rounded-lg font-medium text-sm hover:bg-red-500 hover:text-white"
+                onClick={() => navigate(-1)}
+                className="text-red-700 hover:text-white border bg-red-100 border-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900"
               >
                 <FormattedMessage id="COMMON.DISCARD" defaultMessage="Discard" />
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 disabled:opacity-50"
+                className={clsx(
+                  'px-4 py-2 bg-success text-white rounded-lg transition-all duration-300 ease-in-out flex items-center justify-center gap-3',
+                  { 'w-32': isSaving, 'w-auto': !isSaving }
+                )}
               >
                 {isSaving && <KeenIcon icon="loading" className="animate-spin w-4 h-4" />}
-                <SaveIcon />
                 <FormattedMessage id="COMMON.SAVE" defaultMessage="Save" />
               </button>
             </div>
