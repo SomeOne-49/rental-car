@@ -4,6 +4,7 @@ import { useDataGrid } from '@/components';
 import { IMaintenanceTableData, updateMaintenanceStatus } from '@/api/maintenance.ts';
 import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown.tsx';
 import { useIntl } from 'react-intl';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const MaintenanceStatusDropdown = (
   info: CellContext<IMaintenanceTableData, unknown> & {
@@ -12,14 +13,14 @@ export const MaintenanceStatusDropdown = (
 ) => {
   const { settings } = useSettings();
   const intl = useIntl();
-  const reload = useDataGrid().fetchServerSideData;
+  const queryClient = useQueryClient();
 
   return (
     <StatusDropdown
       selected={info.row.original.status.toString()}
       setSelected={async (status) => {
         await updateMaintenanceStatus(info.row.original.id, status);
-        reload();
+        queryClient.invalidateQueries({ queryKey: ['maintenance'] });
         info.refetch();
       }}
       options={{
