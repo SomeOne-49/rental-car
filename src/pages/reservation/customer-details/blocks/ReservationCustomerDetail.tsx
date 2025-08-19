@@ -203,11 +203,23 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
             {reservation.customerFullName || customer?.fullName}
           </h2>
           {getNationalityDisplay()}
+        </div>
+        <div className="flex items-start xl:justify-end gap-4 flex-wrap">
+          <CarPlate plate={reservation.vehiclePlate || 'NA'} />
+          {getBrandChip()}
+          {getCustomerTypeChip()}
+          {getRentTypeChip()}
+        </div>
+      </div>
 
+      <div className="grid grid-cols-12 gap-4 pb-6 px-6">
+        <div className="col-span-12 min-[1750px]:col-span-6">
           {/* First line: email, phone1, phone2 */}
           <div className="grid grid-cols-3 gap-4 my-4">
             <div className="flex items-center space-x-1 text-gray-600">
-              <MailIcon />
+              <span className="shrink-0">
+                <MailIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -220,7 +232,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
               </span>
             </div>
             <div className="flex items-center space-x-1 text-gray-600">
-              <PhoneIcon />
+              <span className="shrink-0">
+                <PhoneIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -233,7 +247,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
               </span>
             </div>
             <div className="flex items-center space-x-1 text-gray-600">
-              <PhoneIcon />
+              <span className="shrink-0">
+                <PhoneIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -250,7 +266,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
           {/* Second line: address country, address city, address text */}
           <div className="grid grid-cols-3 gap-4 mb-4">
             <div className="flex items-center space-x-1 text-gray-600">
-              <MapIcon />
+              <span className="shrink-0">
+                <MapIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -263,7 +281,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
               </span>
             </div>
             <div className="flex items-center space-x-1 text-gray-600">
-              <MapIcon />
+              <span className="shrink-0">
+                <MapIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -276,7 +296,9 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
               </span>
             </div>
             <div className="flex items-center space-x-1 text-gray-600">
-              <MapIcon />
+              <span className="shrink-0">
+                <MapIcon />
+              </span>
               <span
                 style={{
                   fontWeight: 500,
@@ -290,41 +312,33 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
             </div>
           </div>
         </div>
-
-        <div className="flex items-start xl:justify-end gap-4 flex-wrap">
-          <CarPlate plate="34 JYT 456" />
-          {getBrandChip()}
-          {getCustomerTypeChip()}
-          {getRentTypeChip()}
-        </div>
-      </div>
-
-      {/* Date Cards Section */}
-      <div className="card-body pt-0 px-6 pb-6">
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:max-w-fit">
-          <DateCard
-            date={reservation.createdAt}
-            time={formatTime(reservation.createdAt)}
-            typeKey="RESERVATION.DATE_TYPE.RENTAL"
-            color="#B5B5C3"
-          />
-          <DateCard
-            date={reservation.pickUpDate}
-            time={reservation.pickUpTime}
-            typeKey="RESERVATION.DATE_TYPE.PICKUP"
-            color="#50CD89"
-          />
-          <DateCard
-            date={reservation.dropOffDate}
-            time={reservation.dropOffTime}
-            typeKey="RESERVATION.DATE_TYPE.DROPOFF"
-            color="#FF0000"
-          />
-          <DurationCard
-            duration={reservation.numberOfDays}
-            typeOfRent={reservation.typeOfRent}
-            color="#B5B5C3"
-          />
+        {/* Date Cards Section */}
+        <div className="card-body p-0 col-span-12 min-[1750px]:col-span-6">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:max-w-fit">
+            <DateCard
+              date={reservation.createdAt}
+              time={formatTime(reservation.createdAt)}
+              typeKey="RESERVATION.DATE_TYPE.RENTAL"
+              color="#B5B5C3"
+            />
+            <DateCard
+              date={reservation.pickUpDate}
+              time={reservation.pickUpTime}
+              typeKey="RESERVATION.DATE_TYPE.PICKUP"
+              color="#50CD89"
+            />
+            <DateCard
+              date={reservation.dropOffDate}
+              time={reservation.dropOffTime}
+              typeKey="RESERVATION.DATE_TYPE.DROPOFF"
+              color="#FF0000"
+            />
+            <DurationCard
+              duration={reservation.numberOfDays}
+              typeOfRent={reservation.typeOfRent}
+              color="#B5B5C3"
+            />
+          </div>
         </div>
       </div>
     </div>

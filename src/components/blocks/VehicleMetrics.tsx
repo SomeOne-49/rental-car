@@ -159,8 +159,10 @@ const VehicleMetrics: React.FC<VehicleMetricsProps> = ({
     return null;
   }
 
+  const gridCols = `xl:grid-cols-${activeConfigs.length}`;
+
   return (
-    <div className={`grid gap-4 sm:grid-cols-2 grow xl:grid-cols-${activeConfigs.length}`}>
+    <div className={`grid gap-4 sm:grid-cols-2 grow ${gridCols}`}>
       {activeConfigs.map((config, index) => (
         <MetricCard key={index} {...config} />
       ))}

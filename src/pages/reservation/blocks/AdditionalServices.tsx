@@ -36,7 +36,7 @@ const InsuranceSection = () => {
   };
 
   return (
-    <div className="card grid gap-2.5">
+    <div className="card grid gap-2.5 border border-indigo-500 border-dashed">
       <label className="card-header">
         <FormattedMessage id="RESERVATION.ADD.INSURANCE.TITLE" defaultMessage="Insurance" />
       </label>
@@ -277,7 +277,7 @@ const AdditionalServicesSection = () => {
   };
 
   return (
-    <div className="card grid gap-2.5">
+    <div className="card grid gap-2.5 border border-indigo-500 border-dashed">
       <label className="card-header">
         <FormattedMessage
           id="RESERVATION.ADD.ADDITIONAL_SERVICES.TITLE"
@@ -561,6 +561,8 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
     const dailyRate = parseFloat(form.values.dailyRate) || 0;
     const numberOfDays = parseFloat(form.values.numberOfDays) || 0;
     const additionalServices: ReservationRequestItem[] = form.values.reservationItems || [];
+    const violations: any[] = form.values.selectedViolations || [];
+    const maintenance: any[] = form.values.selectedMaintenance || [];
 
     // Calculate rental cost
     const rentalCost = dailyRate * numberOfDays;
@@ -572,7 +574,15 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
       return total + quantity * price;
     }, 0);
 
-    return rentalCost + servicesCost;
+    // Calculate violations and maintenance costs
+    const violationsCost = violations.reduce((total, violation) => {
+      return total + (violation.amount || 0);
+    }, 0);
+    const maintenanceCost = maintenance.reduce((total, item) => {
+      return total + (item.amount || 0);
+    }, 0);
+
+    return rentalCost + servicesCost + violationsCost + maintenanceCost;
   };
 
   const totalAmount = calculateTotalPrice();

@@ -1,21 +1,16 @@
 import { toAbsoluteUrl } from '@/utils/Assets';
 import React from 'react';
 
-
 interface CarBrandProps {
   brandName: string;
   size?: 'small' | 'medium' | 'large';
   className?: string;
 }
 
-const CarBrandImage = ({ 
-  brandName, 
-  size = 'medium',
-  className = ''
-}: CarBrandProps) => {
+const CarBrandImage = ({ brandName, size = 'medium', className = '' }: CarBrandProps) => {
   const sizeClasses = {
     small: 'w-8 h-8',
-    medium: 'w-12 h-12',
+    medium: 'w-10 h-10',
     large: 'w-16 h-16'
   };
 
@@ -25,7 +20,7 @@ const CarBrandImage = ({
 
   return (
     <div className={`inline-block ${className}`}>
-      <img 
+      <img
         src={toAbsoluteUrl('/media/car-brands/toyota.png')}
         onError={handleImageError}
         alt={`${brandName} logo`}

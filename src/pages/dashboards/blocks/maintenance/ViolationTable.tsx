@@ -48,9 +48,15 @@ const ViolationStatusDropdown = (info: CellContext<Violation, unknown>) => {
 interface ViolationTableProps extends MaintenanceViolationTableProps {
   searchQuery: string;
   context?: 'vehicle' | 'reservation';
+  tableRefreshKey?: number;
 }
 
-const ViolationTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTableProps) => {
+const ViolationTable = ({
+  searchQuery,
+  id,
+  context = 'vehicle',
+  tableRefreshKey = 0
+}: ViolationTableProps) => {
   const intl = useIntl();
   const columns = useMemo<ColumnDef<Violation>[]>(
     () => [
@@ -173,6 +179,7 @@ const ViolationTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTable
 
   return (
     <DataGrid
+      key={tableRefreshKey}
       columns={columns}
       filters={filters}
       serverSide={true}

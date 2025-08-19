@@ -8,9 +8,14 @@ import { ViolationTable } from './ViolationTable';
 export interface MaintenanceViolationTableProps {
   id?: string;
   context?: 'vehicle' | 'reservation';
+  tableRefreshKey?: number;
 }
 
-const MaintenanceViolationTable = ({ id, context = 'vehicle' }: MaintenanceViolationTableProps) => {
+const MaintenanceViolationTable = ({
+  id,
+  context = 'vehicle',
+  tableRefreshKey = 0
+}: MaintenanceViolationTableProps) => {
   const intl = useIntl();
   const [selection, setSelection] = useState('Maintenance');
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,10 +51,20 @@ const MaintenanceViolationTable = ({ id, context = 'vehicle' }: MaintenanceViola
       </div>
       <div className="card-body h-full">
         {selection === 'Violation' && (
-          <ViolationTable searchQuery={searchQuery} id={id} context={context} />
+          <ViolationTable
+            tableRefreshKey={tableRefreshKey}
+            searchQuery={searchQuery}
+            id={id}
+            context={context}
+          />
         )}
         {selection === 'Maintenance' && (
-          <MaintenanceTable searchQuery={searchQuery} id={id} context={context} />
+          <MaintenanceTable
+            tableRefreshKey={tableRefreshKey}
+            searchQuery={searchQuery}
+            id={id}
+            context={context}
+          />
         )}
       </div>
     </div>

@@ -43,9 +43,15 @@ const MaintenanceStatusDropdown = (info: CellContext<IMaintenanceTableData, unkn
 interface ViolationTableProps extends MaintenanceViolationTableProps {
   searchQuery: string;
   context?: 'vehicle' | 'reservation';
+  tableRefreshKey?: number;
 }
 
-const MaintenanceTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTableProps) => {
+const MaintenanceTable = ({
+  searchQuery,
+  id,
+  context = 'vehicle',
+  tableRefreshKey = 0
+}: ViolationTableProps) => {
   const intl = useIntl();
   const columns = useMemo<ColumnDef<IMaintenanceTableData>[]>(
     () => [
@@ -170,6 +176,7 @@ const MaintenanceTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTab
 
   return (
     <DataGrid
+      key={tableRefreshKey}
       columns={columns}
       filters={filters}
       serverSide={true}

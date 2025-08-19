@@ -159,7 +159,6 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
               <FormattedMessage id="RESERVATION.DAY_DETAILS.USED_PERIOD" />
             </span>
             <span className="font-bold text-lg flex items-center">
-              <span className="mr-1 text-xl">−</span>
               {dayDetails.usedPeriod} <FormattedMessage id="COMMON.DAY" />
             </span>
           </div>
