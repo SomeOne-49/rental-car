@@ -13,16 +13,17 @@ import { Link } from 'react-router';
 import { CarView } from '../CarView';
 import { StatusDropdown } from '../StatusDropdown';
 import { MaintenanceViolationTableProps } from './MaintenanceViolation';
+import { useQueryClient } from '@tanstack/react-query';
 
 const MaintenanceStatusDropdown = (info: CellContext<IMaintenanceTableData, unknown>) => {
   const intl = useIntl();
-  const reload = useDataGrid().fetchServerSideData;
+  const queryClient = useQueryClient();
   return (
     <StatusDropdown
       selected={info.row.original.status}
       setSelected={async (value) => {
         await updateMaintenanceStatus(info.row.original.id, value);
-        reload();
+        queryClient.invalidateQueries({ queryKey: ['maintenance'] });
       }}
       options={{
         ongoing: {
@@ -43,15 +44,9 @@ const MaintenanceStatusDropdown = (info: CellContext<IMaintenanceTableData, unkn
 interface ViolationTableProps extends MaintenanceViolationTableProps {
   searchQuery: string;
   context?: 'vehicle' | 'reservation';
-  tableRefreshKey?: number;
 }
 
-const MaintenanceTable = ({
-  searchQuery,
-  id,
-  context = 'vehicle',
-  tableRefreshKey = 0
-}: ViolationTableProps) => {
+const MaintenanceTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTableProps) => {
   const intl = useIntl();
   const columns = useMemo<ColumnDef<IMaintenanceTableData>[]>(
     () => [
@@ -176,7 +171,6 @@ const MaintenanceTable = ({
 
   return (
     <DataGrid
-      key={tableRefreshKey}
       columns={columns}
       filters={filters}
       serverSide={true}

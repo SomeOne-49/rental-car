@@ -15,6 +15,7 @@ import AdditionalFeatures from './blocks/AdditionalFeatures';
 import PayAndDayDetails from './blocks/PayAndDayDetails';
 import ReservationCustomerDetail from './blocks/ReservationCustomerDetail';
 import Toolbar from './blocks/Toolbar';
+import { useQueryClient } from '@tanstack/react-query';
 
 const ReservationDetailsPage = () => {
   const intl = useIntl();
@@ -22,7 +23,7 @@ const ReservationDetailsPage = () => {
   const navigate = useAppRouting();
   const [reservation, setReservation] = useState<ReservationDetails | null>(null);
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
-  const [tableRefreshKey, setTableRefreshKey] = useState(0);
+  const queryClient = useQueryClient();
 
   const refetchReservation = useCallback(() => {
     if (!id) return;
@@ -47,6 +48,14 @@ const ReservationDetailsPage = () => {
   useEffect(() => {
     refetchReservation();
   }, [refetchReservation]);
+
+  const handleMaintenanceSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['maintenance'] });
+  };
+
+  const handleViolationSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['violations'] });
+  };
 
   const files = useMemo(() => {
     if (!reservation) return [];
@@ -193,8 +202,8 @@ const ReservationDetailsPage = () => {
       <Toolbar
         reservation={reservation}
         customer={customer}
-        onMaintenanceSuccess={() => setTableRefreshKey((prevKey) => prevKey + 1)}
-        onViolationSuccess={() => setTableRefreshKey((prevKey) => prevKey + 1)}
+        onMaintenanceSuccess={handleMaintenanceSuccess}
+        onViolationSuccess={handleViolationSuccess}
       />
       <ReservationCustomerDetail reservation={reservation} customer={customer} />
       {reservationMetrics && (
@@ -246,13 +255,7 @@ const ReservationDetailsPage = () => {
       </div>
       {/* MaintenanceViolationTable */}
       <div className="w-full mt-6  max-w-[95vw] overflow-hidden">
-        {reservation && (
-          <MaintenanceViolationTable
-            tableRefreshKey={tableRefreshKey}
-            id={reservation?.id}
-            context="reservation"
-          />
-        )}
+        {reservation && <MaintenanceViolationTable id={reservation?.id} context="reservation" />}
       </div>
     </Container>
   );
