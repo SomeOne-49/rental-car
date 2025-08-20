@@ -321,12 +321,12 @@ const AddReservation = () => {
       // HandOver fields - Pickup
       mileageAtPickup: '',
       fuelStatusAtPickup: '',
-      passportValidity: true,
-      licenceValidity: true,
-      fillInContractDetails: true,
-      receivingRentalAmount: true,
+      passportValidity: false,
+      licenceValidity: false,
+      fillInContractDetails: false,
+      receivingRentalAmount: false,
       deliveryOfContractToClient: false,
-      availabilityOfADriver: true,
+      availabilityOfADriver: false,
 
       // HandOver fields - Dropoff
       mileageAtDropOff: '',
@@ -372,7 +372,10 @@ const AddReservation = () => {
           ?.additionalServiceId || initialValues.selectedInsurance,
       reservationItems:
         reservation?.reservationItems
-          ?.filter((item) => item.additionalServiceType !== 'vehicle_rental')
+          ?.filter(
+            (item) =>
+              item.additionalServiceType === 'service' || item.additionalServiceType === 'insurance'
+          )
           .map((item) => ({
             itemId: item.id,
             additionalServiceId: item.additionalServiceId || '',
@@ -405,9 +408,7 @@ const AddReservation = () => {
         reservation?.additionalMileageAtDropOff?.toString() ||
         initialValues.additionalMileageAtDropOff,
       additionalMileagePrice:
-        reservation?.additionalMileagePrice?.toString() || initialValues.additionalMileagePrice,
-      selectedViolations: initialValues.selectedViolations,
-      selectedMaintenances: initialValues.selectedMaintenances
+        reservation?.additionalMileagePrice?.toString() || initialValues.additionalMileagePrice
     }),
     [reservation, initialValues]
   );

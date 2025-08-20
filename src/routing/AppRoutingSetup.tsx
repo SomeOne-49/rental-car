@@ -124,8 +124,8 @@ const AppRoutingSetup = (): ReactElement => {
             />
           )}
           <Route path="/vehicles/edit-scratches/:id" element={<AddVehicleScratches />} />
-          <Route path="/working-hours/list" element={<WorkingHours />} />
-          <Route path="/working-hours/create" element={<AddWorkingHours />} />
+          {!isAppRentACar && <Route path="/working-hours/list" element={<WorkingHours />} />}
+          {!isAppRentACar && <Route path="/working-hours/create" element={<AddWorkingHours />} />}
           <Route path="/maintenance/maintenance" element={<MaintenancePage />} />
           <Route path="/maintenance/add" element={<AddMaintenance />} />
           <Route path="/maintenance/edit/:id" element={<AddMaintenance />} />

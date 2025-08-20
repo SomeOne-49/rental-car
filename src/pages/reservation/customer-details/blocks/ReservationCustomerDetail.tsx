@@ -113,7 +113,7 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
   );
 
   const getBrandChip = () => {
-    return <CarBrandImage brandName="generic" className="w-10 h-10" />;
+    return <CarBrandImage brandName={reservation.vehicleBrand || ''} className="w-10 h-10" />;
   };
 
   const getCustomerTypeChip = () => {
@@ -207,6 +207,20 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
         <div className="flex items-start xl:justify-end gap-4 flex-wrap">
           <CarPlate plate={reservation.vehiclePlate || 'NA'} />
           {getBrandChip()}
+          {(reservation.vehicleBrand || reservation.vehicleModel) && (
+            <span
+              className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold border"
+              style={{
+                backgroundColor: '#A1A5B70D',
+                borderColor: '#A1A5B7',
+                color: '#A1A5B7',
+                minWidth: '88px',
+                height: '42px'
+              }}
+            >
+              {[reservation.vehicleBrand, reservation.vehicleModel].filter(Boolean).join(' / ')}
+            </span>
+          )}
           {getCustomerTypeChip()}
           {getRentTypeChip()}
         </div>

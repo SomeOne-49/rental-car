@@ -121,20 +121,22 @@ export let MENU_SIDEBAR: TMenuConfig = [
         ]
       }
     : {},
-  {
-    title: 'SIDEBAR.MENU.WORKING_HOURS',
-    externalIcon: 'reports',
-    children: [
-      {
-        title: 'SIDEBAR.MENU.WORKING_HOURS.LIST',
-        path: '/working-hours/list'
-      },
-      {
-        title: 'SIDEBAR.MENU.WORKING_HOURS.CREATE',
-        path: '/working-hours/create'
+  !isAppRentACar
+    ? {
+        title: 'SIDEBAR.MENU.WORKING_HOURS',
+        externalIcon: 'reports',
+        children: [
+          {
+            title: 'SIDEBAR.MENU.WORKING_HOURS.LIST',
+            path: '/working-hours/list'
+          },
+          {
+            title: 'SIDEBAR.MENU.WORKING_HOURS.CREATE',
+            path: '/working-hours/create'
+          }
+        ]
       }
-    ]
-  },
+    : {},
   {
     title: 'SIDEBAR.MENU.MAINTENANCE',
     externalIcon: 'maintenance',

@@ -15,6 +15,7 @@ import AdditionalFeatures from './blocks/AdditionalFeatures';
 import PayAndDayDetails from './blocks/PayAndDayDetails';
 import ReservationCustomerDetail from './blocks/ReservationCustomerDetail';
 import Toolbar from './blocks/Toolbar';
+import { getVehicleDetails, VehicleDTO } from '@/api/cars';
 
 const ReservationDetailsPage = () => {
   const intl = useIntl();
@@ -23,6 +24,7 @@ const ReservationDetailsPage = () => {
   const [reservation, setReservation] = useState<ReservationDetails | null>(null);
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
   const [tableRefreshKey, setTableRefreshKey] = useState(0);
+  const [vehicle, setVehicle] = useState<VehicleDTO | null>();
 
   const refetchReservation = useCallback(() => {
     if (!id) return;
@@ -47,6 +49,19 @@ const ReservationDetailsPage = () => {
   useEffect(() => {
     refetchReservation();
   }, [refetchReservation]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (reservation?.vehicleId) {
+          const res = await getVehicleDetails(reservation?.vehicleId);
+          setVehicle(res);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    })();
+  }, [reservation?.vehicleId]);
 
   const files = useMemo(() => {
     if (!reservation) return [];
@@ -213,7 +228,7 @@ const ReservationDetailsPage = () => {
               <div className="flex items-center space-x-2">
                 <div className="bg-blue-100 p-4 rounded-full"></div>
                 <div>
-                  <span className="text-lg font-medium">{reservation?.deviceIdent || 'NA'}</span>
+                  <span className="text-lg font-medium">{vehicle?.deviceIdent || 'NA'}</span>
                   <p className="text-sm text-gray-500">
                     <FormattedMessage id="VEHICLE.DETAILS.DEVICE" />
                   </p>

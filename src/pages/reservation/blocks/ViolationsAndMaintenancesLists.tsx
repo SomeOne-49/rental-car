@@ -179,7 +179,6 @@ export const MaintenancesSection: React.FC<MaintenancesSectionProps> = ({ reserv
             }
           }
         );
-        console.log('Fetched maintenances:', response.data);
 
         const mappedMaintenances: MaintenanceDTO[] = response.data.result.content.map(
           (item: any) => ({

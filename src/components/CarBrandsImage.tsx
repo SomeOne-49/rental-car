@@ -21,7 +21,7 @@ const CarBrandImage = ({ brandName, size = 'medium', className = '' }: CarBrandP
   return (
     <div className={`inline-block ${className}`}>
       <img
-        src={toAbsoluteUrl('/media/car-brands/toyota.png')}
+        src={toAbsoluteUrl(`/media/car-brands/${brandName.toLowerCase()}.png`)}
         onError={handleImageError}
         alt={`${brandName} logo`}
         className={`${sizeClasses[size]} rounded-full bg-gray-50 object-cover`}

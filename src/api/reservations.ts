@@ -54,6 +54,8 @@ export interface ReservationDetails {
   virtualInsurance?: string | null;
   vehicleId: string;
   vehiclePlate: string | null;
+  vehicleBrand: string | null;
+  vehicleModel: string | null;
   deviceIdent?: string;
   dailyRate: number;
   numberOfDays: number;

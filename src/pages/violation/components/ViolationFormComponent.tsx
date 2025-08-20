@@ -97,8 +97,8 @@ const ViolationFormComponent = ({
   cancelCallback,
   showReservationSearch = true
 }: ViolationFormComponentProps) => {
-  const [selectedStatus, setSelectedStatus] = useState<'ongoing' | 'finished'>(
-    (violation?.status as 'ongoing' | 'finished') || 'ongoing'
+  const [selectedStatus, setSelectedStatus] = useState<'unpaid' | 'paid'>(
+    (violation?.status as 'unpaid' | 'paid') || 'unpaid'
   );
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>(
     customerId || violation?.customerId || ''
@@ -263,14 +263,18 @@ const ViolationFormComponent = ({
             ) : (
               <VehicleSearch
                 initialSearch={
-                  (violation && {
-                    id: violation.vehicleId,
-                    plate: violation.vehiclePlate
-                  }) ||
+                  (violation &&
+                    violation.vehicleId &&
+                    violation.vehiclePlate && {
+                      id: violation.vehicleId,
+                      plate: violation.vehiclePlate
+                    }) ||
                   (searchParams.get('vehicleId') &&
-                    searchParams.get('plate') && {
-                      id: searchParams.get('vehicleId') || '',
-                      plate: searchParams.get('plate') || ''
+                    searchParams.get('plate') &&
+                    searchParams.get('vehicleId') !== '' &&
+                    searchParams.get('plate') !== '' && {
+                      id: searchParams.get('vehicleId')!,
+                      plate: searchParams.get('plate')!
                     }) ||
                   undefined
                 }
@@ -329,70 +333,61 @@ const ViolationFormComponent = ({
             />
           </div>
         </div>
-
         <div className="w-full grid gap-2.5">
-          <div className="grid gap-2.5">
-            <label className="form-label">
-              <FormattedMessage id="VIOLATION.FORM.DESCRIPTION" />
+          <label className="form-label col-span-6">
+            <FormattedMessage id="VIOLATION.FORM.STATUS" />
+          </label>
+
+          {/* Unpaid Option */}
+          <div
+            className={`flex items-center gap-2 p-2 rounded-md border border-dashed hover:bg-gray-100 transition-colors cursor-pointer 
+              ${selectedStatus === 'unpaid' ? 'border-blue-500' : 'border-gray-300'}`}
+            onClick={() => setSelectedStatus('unpaid')}
+          >
+            <input
+              type="radio"
+              id="unpaid"
+              name="status"
+              value="unpaid"
+              checked={selectedStatus === 'unpaid'}
+              onChange={() => setSelectedStatus('unpaid')}
+              className="hidden"
+            />
+            <label htmlFor="unpaid" className="flex items-center gap-2 cursor-pointer w-full">
+              <div
+                className={`w-4 h-4 rounded-full bg-gray-200
+          ${selectedStatus === 'unpaid' ? 'border-4 border-blue-500' : 'border-2 border-gray-300'}`}
+              />
+              <span className="text-yellow-500">
+                <FormattedMessage id="VIOLATION.STATUS.UNPAID" />
+              </span>
             </label>
-            <textarea
-              id="description"
-              name="description"
-              className="input p-2 max-h-[100px] min-h-[50px]"
-              placeholder={intl.formatMessage({ id: 'VIOLATION.FORM.DESCRIPTION.PLACEHOLDER' })}
-              rows={4}
-              defaultValue={violation?.description}
-            ></textarea>
           </div>
 
-          <div className="w-full grid gap-2.5">
-            <label className="form-label col-span-6">
-              <FormattedMessage id="VIOLATION.FORM.STATUS" />
+          {/* Paid Option */}
+          <div
+            className={`flex items-center gap-2 p-2 rounded-md border border-dashed hover:bg-gray-100 transition-colors cursor-pointer
+              ${selectedStatus === 'paid' ? 'border-blue-500' : 'border-gray-300'}`}
+            onClick={() => setSelectedStatus('paid')}
+          >
+            <input
+              type="radio"
+              id="paid"
+              name="status"
+              value="paid"
+              checked={selectedStatus === 'paid'}
+              onChange={() => setSelectedStatus('paid')}
+              className="hidden"
+            />
+            <label htmlFor="paid" className="flex items-center gap-2 cursor-pointer w-full">
+              <div
+                className={`w-4 h-4 rounded-full bg-gray-200
+                  ${selectedStatus === 'paid' ? 'border-4 border-blue-500' : 'border-2 border-gray-300'}`}
+              />
+              <span className="text-green-500">
+                <FormattedMessage id="VIOLATION.STATUS.PAID" />
+              </span>
             </label>
-            <div
-              className={`flex items-center gap-2 p-2 rounded-md border border-dashed hover:bg-gray-100 transition-colors
-                ${selectedStatus === 'ongoing' ? 'border-blue-500' : 'border-gray-300'}`}
-            >
-              <input
-                type="radio"
-                name="status"
-                value="ongoing"
-                checked={selectedStatus === 'ongoing'}
-                onChange={() => setSelectedStatus('ongoing')}
-                className="hidden"
-              />
-              <label htmlFor="ongoing" className="flex items-center gap-2 cursor-pointer w-full">
-                <div
-                  className={`w-4 h-4 rounded-full bg-gray-200
-                    ${selectedStatus === 'ongoing' ? 'border-4 border-blue-500' : 'border-2 border-gray-300'}`}
-                />
-                <span className="text-yellow-500">
-                  <FormattedMessage id="VIOLATION.STATUS.ONGOING" />
-                </span>
-              </label>
-            </div>
-            <div
-              className={`flex items-center gap-2 p-2 rounded-md border border-dashed hover:bg-gray-100 transition-colors
-                ${selectedStatus === 'finished' ? 'border-blue-500' : 'border-gray-300'}`}
-            >
-              <input
-                type="radio"
-                name="status"
-                value="finished"
-                checked={selectedStatus === 'finished'}
-                onChange={() => setSelectedStatus('finished')}
-                className="hidden"
-              />
-              <label htmlFor="finished" className="flex items-center gap-2 cursor-pointer w-full">
-                <div
-                  className={`w-4 h-4 rounded-full bg-gray-200
-                    ${selectedStatus === 'finished' ? 'border-4 border-blue-500' : 'border-2 border-gray-300'}`}
-                />
-                <span className="text-green-500">
-                  <FormattedMessage id="VIOLATION.STATUS.FINISHED" />
-                </span>
-              </label>
-            </div>
           </div>
         </div>
       </form>

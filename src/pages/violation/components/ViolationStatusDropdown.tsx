@@ -23,15 +23,15 @@ export const ViolationStatusDropdown = (
         info.refetch();
       }}
       options={{
-        ongoing: {
+        unpaid: {
           color: '#F1416C',
           backgroundColor: settings.themeMode == 'dark' ? '#15171c' : '#ffffff',
-          name: intl.formatMessage({ id: 'VIOLATION.STATUS.ONGOING' })
+          name: intl.formatMessage({ id: 'VIOLATION.STATUS.UNPAID' })
         },
-        finished: {
+        paid: {
           color: '#50CD89',
           backgroundColor: settings.themeMode == 'dark' ? '#15171c' : '#ffffff',
-          name: intl.formatMessage({ id: 'VIOLATION.STATUS.FINISHED' })
+          name: intl.formatMessage({ id: 'VIOLATION.STATUS.PAID' })
         }
       }}
     />

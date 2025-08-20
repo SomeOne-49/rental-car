@@ -10,6 +10,7 @@ import {
 } from '@/api/violation-type.ts';
 import { useIntl } from 'react-intl';
 import { useCurrentLanguage } from '@/providers';
+import { AddViolationTypeModal } from './AddViolationTypeModal';
 
 interface ViolationTypeSearchProps {
   initialSearch?: {
@@ -25,6 +26,7 @@ export const ViolationTypeDropdownSearch = ({ initialSearch }: ViolationTypeSear
   const [violationTypes, setViolationTypes] = useState<Paginated<IViolationTypeTableData>>();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
   const remoteRowCount = useMemo(() => violationTypes?.totalCount ?? 0, [violationTypes]);
   const language = useCurrentLanguage();
 
@@ -62,84 +64,123 @@ export const ViolationTypeDropdownSearch = ({ initialSearch }: ViolationTypeSear
     }
   }, [initialSearch]);
 
+  const handleAddSuccess = (newType: { title: string; code: string }) => {
+    // Set the newly created type as selected
+    setSelectedViolationTypeId(newType.code);
+    setFocused(false);
+    setHovered(false);
+
+    // Clear search first to trigger fresh load of all data
+    setPrivateSearch('');
+
+    // Then set the new type title after a brief moment to allow data refresh
+    setTimeout(() => {
+      setPrivateSearch(newType.title);
+    }, 200);
+  };
+
   return (
-    <div className="input shrink-0 relative">
-      <input
-        type="text"
-        placeholder={intl.formatMessage({ id: 'VIOLATION_TYPE.SEARCH.PLACEHOLDER' })}
-        value={privateSearch}
-        onChange={(e) => setPrivateSearch(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-      />
-      <button
-        className="btn btn-icon"
-        type="button"
-        onClick={() => {
-          setPrivateSearch('');
-          setSelectedViolationTypeId(undefined);
-        }}
-      >
-        <KeenIcon icon="cross" />
-      </button>
-      {(focused || hovered) && (
-        <div
-          className="absolute top-[calc(100%+4px)] left-0 w-full max-h-96 card dark:border-gray-200 mt-1 z-50 scrollable-y px-2"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+    <>
+      <div className="input shrink-0 relative">
+        <input
+          type="text"
+          placeholder={intl.formatMessage({ id: 'VIOLATION_TYPE.SEARCH.PLACEHOLDER' })}
+          value={privateSearch}
+          onChange={(e) => setPrivateSearch(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        />
+        <button
+          className="btn btn-icon"
+          type="button"
+          onClick={() => {
+            setPrivateSearch('');
+            setSelectedViolationTypeId(undefined);
+          }}
         >
-          {!violationTypes && (
-            <div className="p-2">{intl.formatMessage({ id: 'COMMON.LOADING' })}</div>
-          )}
-          <AutoSizer disableHeight>
-            {({ width }) => (
-              <InfiniteLoader
-                isRowLoaded={isRowLoaded}
-                loadMoreRows={loadMoreRows}
-                rowCount={remoteRowCount}
-              >
-                {({ onRowsRendered, registerChild }) => (
-                  <List
-                    ref={registerChild}
-                    className="scrollable-y !overflow-x-hidden"
-                    height={384}
-                    width={width}
-                    rowCount={remoteRowCount}
-                    rowHeight={44}
-                    rowRenderer={({ key, index, style }) => {
-                      const violationType = violationTypes?.data[index];
+          <KeenIcon icon="cross" />
+        </button>
 
-                      if (!violationType) {
-                        return <Skeleton key={key} style={style} />;
-                      }
-
-                      const title = getViolationTypeTitle(violationType, language.code);
-
-                      return (
-                        <div key={key} style={style}>
-                          <div
-                            key={violationType.code}
-                            className="p-2 hover:bg-gray-100 flex justify-between items-center gap-2 cursor-pointer"
-                            onClick={() => {
-                              setPrivateSearch(title);
-                              setSelectedViolationTypeId(violationType.code);
-                              setHovered(false);
-                            }}
-                          >
-                            <span>{title}</span>
-                          </div>
-                        </div>
-                      );
-                    }}
-                    onRowsRendered={onRowsRendered}
-                  />
-                )}
-              </InfiniteLoader>
+        {(focused || hovered) && (
+          <div
+            className="absolute top-[calc(100%+4px)] left-0 w-full max-h-96 card dark:border-gray-200 mt-1 z-50 scrollable-y px-2"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+          >
+            {!violationTypes && (
+              <div className="p-2">{intl.formatMessage({ id: 'COMMON.LOADING' })}</div>
             )}
-          </AutoSizer>
-        </div>
-      )}
-      <input type="hidden" name="type" value={selectedViolationTypeId} />
-    </div>
+            <AutoSizer disableHeight>
+              {({ width }) => (
+                <InfiniteLoader
+                  isRowLoaded={isRowLoaded}
+                  loadMoreRows={loadMoreRows}
+                  rowCount={remoteRowCount}
+                >
+                  {({ onRowsRendered, registerChild }) => (
+                    <List
+                      ref={registerChild}
+                      className="scrollable-y !overflow-x-hidden"
+                      height={325}
+                      width={width}
+                      rowCount={remoteRowCount}
+                      rowHeight={44}
+                      rowRenderer={({ key, index, style }) => {
+                        const violationType = violationTypes?.data[index];
+
+                        if (!violationType) {
+                          return <Skeleton key={key} style={style} />;
+                        }
+
+                        const title = getViolationTypeTitle(violationType, language.code);
+
+                        return (
+                          <div key={key} style={style}>
+                            <div
+                              key={violationType.code}
+                              className="p-2 hover:bg-gray-100 flex justify-between items-center gap-2 cursor-pointer"
+                              onClick={() => {
+                                setPrivateSearch(title);
+                                setSelectedViolationTypeId(violationType.code);
+                                setHovered(false);
+                              }}
+                            >
+                              <span>{title}</span>
+                            </div>
+                          </div>
+                        );
+                      }}
+                      onRowsRendered={onRowsRendered}
+                    />
+                  )}
+                </InfiniteLoader>
+              )}
+            </AutoSizer>
+            {/* Add Type Button */}
+            <div className="p-2 border-b border-gray-200">
+              <button
+                type="button"
+                className="w-full p-2 text-left hover:bg-blue-50 flex items-center gap-2 cursor-pointer rounded text-blue-600 font-medium"
+                onClick={() => {
+                  setShowAddModal(true);
+                  setFocused(false);
+                  setHovered(false);
+                }}
+              >
+                <KeenIcon icon="plus" className="text-sm" />
+                <span>Add New Type</span>
+              </button>
+            </div>
+          </div>
+        )}
+        <input type="hidden" name="type" value={selectedViolationTypeId} />
+      </div>
+
+      <AddViolationTypeModal
+        open={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSuccess={handleAddSuccess}
+      />
+    </>
   );
 };
