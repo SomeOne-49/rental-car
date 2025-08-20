@@ -82,7 +82,7 @@ export const getMaintenanceStats = async (): Promise<IMaintenanceStats> => {
 
 export const getMaintenance = async (
   params: TDataGridRequestParams,
-  context: 'vehicle' | 'reservation' = 'vehicle'
+  context: 'vehicle' | 'reservation' | 'customer' = 'vehicle'
 ): Promise<Paginated<IMaintenanceTableData>> => {
   const filters =
     params.filters?.reduce(
@@ -99,6 +99,8 @@ export const getMaintenance = async (
     endpoint = `/api/maintenances/get-by-reservation-id/${filters['reservationId']}`;
   } else if (context === 'vehicle' && filters['vehicleId']) {
     endpoint = `/api/maintenances/get-by-vehicle-id/${filters['vehicleId']}`;
+  } else if (context === 'customer' && filters['customerId']) {
+    endpoint = `/api/maintenances/get-by-customer-id/${filters['customerId']}`;
   }
 
   const maintenances = await axios.get<PaginatedResponseModel<MaintenanceModel>>(endpoint, {

@@ -1,4 +1,4 @@
-import { toAbsoluteUrl } from '@/utils/Assets';
+import { carBrandImageURL } from '@/api/cars';
 import React from 'react';
 
 interface CarBrandProps {
@@ -14,15 +14,10 @@ const CarBrandImage = ({ brandName, size = 'medium', className = '' }: CarBrandP
     large: 'w-16 h-16'
   };
 
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    e.currentTarget.src = '/api/placeholder/48/48';
-  };
-
   return (
     <div className={`inline-block ${className}`}>
       <img
-        src={toAbsoluteUrl(`/media/car-brands/${brandName.toLowerCase()}.png`)}
-        onError={handleImageError}
+        src={`${carBrandImageURL}/images/logos/${brandName.toLowerCase()}.png`}
         alt={`${brandName} logo`}
         className={`${sizeClasses[size]} rounded-full bg-gray-50 object-cover`}
       />

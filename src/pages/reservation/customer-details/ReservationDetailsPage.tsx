@@ -252,7 +252,7 @@ const ReservationDetailsPage = () => {
       <TripList vehicleId={reservation?.vehicleId} ident={reservation?.deviceIdent} />
 
       <div className="grid md:grid-cols-3 gap-6">
-        <div className="">
+        <div>
           <h2 className="text-xl font-semibold mb-4 ps-4">
             <FormattedMessage id="VEHICLE.DETAILS.DOCUMENTS" />
           </h2>

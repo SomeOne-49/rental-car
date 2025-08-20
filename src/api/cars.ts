@@ -8,6 +8,9 @@ import { Driver } from './drivers';
 import { PaginatedResponseModel, ResponseModel, ResponseModelOrNull } from './response';
 import { getUser, User } from './user';
 
+const urlObj = new URL(import.meta.env.VITE_APP_API_URL);
+export const carBrandImageURL = `${urlObj.protocol}//${urlObj.hostname}`;
+
 export interface CarCountsDTO {
   total: number;
   offline?: number;
@@ -267,7 +270,7 @@ export interface VehicleLinkingParams {
 
 export const getViolations = async (
   params: TDataGridRequestParams,
-  context: 'vehicle' | 'reservation' = 'vehicle'
+  context: 'vehicle' | 'reservation' | 'customer' = 'vehicle'
 ): Promise<Paginated<Violation>> => {
   // Convert filters to map
   const filters =
@@ -285,6 +288,8 @@ export const getViolations = async (
     endpoint = `/api/violations/get-by-reservation-id/${filters['reservationId']}`;
   } else if (context === 'vehicle' && filters['vehicleId']) {
     endpoint = `/api/violations/get-by-vehicle-id/${filters['vehicleId']}`;
+  } else if (context === 'customer' && filters['customerId']) {
+    endpoint = `/api/violations/get-by-customer-id/${filters['customerId']}`;
   }
 
   const violations = await axios.get<PaginatedResponseModel<ViolationDTO>>(endpoint, {
