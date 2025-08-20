@@ -92,7 +92,12 @@ const DropoffFormSection = ({
               <label className="form-label card-title">
                 <FormattedMessage id="RESERVATION.DROPOFF.IMAGE" defaultMessage="Dropoff Image" />
               </label>
-              <FormikFileUpload name="imageAtDropOff" />
+              <FormikFileUpload name="imageAtDropOffFile" />
+              <ErrorMessage
+                name="imageAtDropOffFile"
+                component="div"
+                className="text-red-500 text-sm mt-1"
+              />
             </div>
 
             {/* Video Upload */}
@@ -100,7 +105,12 @@ const DropoffFormSection = ({
               <label className="form-label card-title">
                 <FormattedMessage id="RESERVATION.DROPOFF.VIDEO" defaultMessage="Dropoff Video" />
               </label>
-              <FormikFileUpload name="videoAtDropOff" />
+              <FormikFileUpload name="videoAtDropOffFile" />
+              <ErrorMessage
+                name="videoAtDropOffFile"
+                component="div"
+                className="text-red-500 text-sm mt-1"
+              />
             </div>
           </div>
         </div>

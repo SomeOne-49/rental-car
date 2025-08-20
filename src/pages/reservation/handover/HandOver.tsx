@@ -28,8 +28,8 @@ interface HandOverForm {
   fuelStatusAtPickup?: string;
   pickUpDate?: string;
   pickUpTime?: string;
-  imageAtPickUpFile?: File[];
-  videoAtPickUpFile?: File[];
+  imageAtPickUpFile?: File | null;
+  videoAtPickUpFile?: File | null;
   passportValidity?: boolean;
   licenceValidity?: boolean;
   fillInContractDetails?: boolean;
@@ -43,8 +43,8 @@ interface HandOverForm {
   dropOffTime?: string;
   mileageAtDropOff?: string;
   fuelStatusAtDropOff?: string;
-  imageAtDropOff?: File[];
-  videoAtDropOff?: File[];
+  imageAtDropOffFile?: File | null;
+  videoAtDropOffFile?: File | null;
   fuelPrice?: string;
   hgsFees?: string;
   additionalMileageAtDropOff?: string;
@@ -129,6 +129,18 @@ const HandOver = () => {
         availabilityOfADriver: Yup.boolean().required(
           intl.formatMessage({ id: 'RESERVATION.VALIDATION.AVAILABILITY_DRIVER_REQUIRED' })
         ),
+        imageAtPickUpFile: Yup.mixed()
+          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.IMAGE_PICKUP_REQUIRED' }))
+          .test('fileSize', 'File too large', (value) => {
+            if (!value) return false;
+            return (value as File).size <= 5242880; // 5MB
+          }),
+        videoAtPickUpFile: Yup.mixed()
+          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.VIDEO_PICKUP_REQUIRED' }))
+          .test('fileSize', 'File too large', (value) => {
+            if (!value) return false;
+            return (value as File).size <= 52428800; // 50MB
+          }),
         reservationItems: Yup.array()
       }),
     [intl]
@@ -161,7 +173,19 @@ const HandOver = () => {
         ),
         hgsFees: Yup.string().required(
           intl.formatMessage({ id: 'RESERVATION.VALIDATION.HGS_FEES_REQUIRED' })
-        )
+        ),
+        imageAtDropOffFile: Yup.mixed()
+          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.IMAGE_DROPOFF_REQUIRED' }))
+          .test('fileSize', 'File too large', (value) => {
+            if (!value) return false;
+            return (value as File).size <= 5242880; // 5MB
+          }),
+        videoAtDropOffFile: Yup.mixed()
+          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.VIDEO_DROPOFF_REQUIRED' }))
+          .test('fileSize', 'File too large', (value) => {
+            if (!value) return false;
+            return (value as File).size <= 52428800; // 50MB
+          })
       }),
     [intl]
   );
@@ -219,8 +243,8 @@ const HandOver = () => {
       fuelStatusAtPickup: '',
       pickUpDate: new Date().toISOString().split('T')[0],
       pickUpTime: '12:00',
-      imageAtPickUpFile: [],
-      videoAtPickUpFile: [],
+      imageAtPickUpFile: undefined,
+      videoAtPickUpFile: undefined,
       passportValidity: false,
       licenceValidity: false,
       fillInContractDetails: false,
@@ -234,8 +258,8 @@ const HandOver = () => {
       dropOffTime: '12:00',
       mileageAtDropOff: '',
       fuelStatusAtDropOff: '',
-      imageAtDropOff: [],
-      videoAtDropOff: [],
+      imageAtDropOffFile: undefined,
+      videoAtDropOffFile: undefined,
       fuelPrice: '',
       hgsFees: '',
       additionalMileageAtDropOff: '',
@@ -283,8 +307,8 @@ const HandOver = () => {
       mileageAtDropOff: reservation?.mileageAtDropOff?.toString() || initialValues.mileageAtDropOff,
       fuelStatusAtDropOff:
         reservation?.fuelStatusAtDropOff?.toString() || initialValues.fuelStatusAtDropOff,
-      imageAtDropOff: initialValues.imageAtDropOff,
-      videoAtDropOff: initialValues.videoAtDropOff,
+      imageAtDropOffFile: initialValues.imageAtDropOffFile,
+      videoAtDropOffFile: initialValues.videoAtDropOffFile,
       fuelPrice: reservation?.fuelPrice?.toString() || initialValues.fuelPrice,
       hgsFees: reservation?.hgsFees?.toString() || initialValues.hgsFees,
       additionalMileageAtDropOff:
@@ -321,8 +345,8 @@ const HandOver = () => {
             const dropoffRequest: DropoffReservationRequest = {
               dropOffDate: formData.dropOffDate || '',
               dropOffTime: formData.dropOffTime || '',
-              imageAtDropOff: formData.imageAtDropOff || [],
-              videoAtDropOff: formData.videoAtDropOff || [],
+              imageAtDropOffFile: formData.imageAtDropOffFile || undefined,
+              videoAtDropOffFile: formData.videoAtDropOffFile || undefined,
               mileageAtDropOff: formData.mileageAtDropOff || '',
               additionalMileageAtDropOff: formData.additionalMileageAtDropOff || '',
               additionalMileagePrice: formData.additionalMileagePrice || '',
@@ -340,8 +364,8 @@ const HandOver = () => {
               fuelStatusAtPickup: formData.fuelStatusAtPickup || '',
               pickUpDate: formData.pickUpDate || '',
               pickUpTime: formData.pickUpTime || '',
-              imageAtPickUpFile: formData.imageAtPickUpFile || [],
-              videoAtPickUpFile: formData.videoAtPickUpFile || [],
+              imageAtPickUpFile: formData.imageAtPickUpFile || undefined,
+              videoAtPickUpFile: formData.videoAtPickUpFile || undefined,
               passportValidity: formData.passportValidity || false,
               licenceValidity: formData.licenceValidity || false,
               fillInContractDetails: formData.fillInContractDetails || false,

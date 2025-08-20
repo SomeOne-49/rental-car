@@ -76,8 +76,6 @@ export interface ReservationDetails {
   availabilityOfADriver?: boolean | null;
   imageAtDropOff?: string | null;
   videoAtDropOff?: string | null;
-  imageAtDropOffFile?: string | null; // Assuming this is a file path or URL
-  videoAtDropOffFile?: string | null; // Assuming this is a file path or URL
   fuelPrice?: number | null;
   dailyAllowedMileage?: number | null;
   additionalMileageRate: number;
@@ -607,8 +605,8 @@ export interface PickupReservationRequest {
   fuelStatusAtPickup: string;
   pickUpDate: string;
   pickUpTime: string;
-  imageAtPickUpFile?: File[];
-  videoAtPickUpFile?: File[];
+  imageAtPickUpFile?: File;
+  videoAtPickUpFile?: File;
   passportValidity: boolean;
   licenceValidity: boolean;
   fillInContractDetails: boolean;
@@ -621,8 +619,8 @@ export interface PickupReservationRequest {
 export interface DropoffReservationRequest {
   dropOffDate: string;
   dropOffTime: string;
-  imageAtDropOff?: File[];
-  videoAtDropOff?: File[];
+  imageAtDropOffFile?: File;
+  videoAtDropOffFile?: File;
   mileageAtDropOff: string;
   additionalMileageAtDropOff: string;
   additionalMileagePrice: string;
@@ -641,10 +639,8 @@ export const pickupReservation = async (
   // Add text fields
   Object.entries(pickupData).forEach(([key, value]) => {
     if (key === 'imageAtPickUpFile' || key === 'videoAtPickUpFile') {
-      if (value && Array.isArray(value)) {
-        value.forEach((file: File) => {
-          formData.append(key, file);
-        });
+      if (value && value instanceof File) {
+        formData.append(key, value);
       }
     } else if (key === 'reservationItems') {
       if (value && Array.isArray(value)) {
@@ -685,11 +681,9 @@ export const dropoffReservation = async (
 
   // Add text fields
   Object.entries(dropoffData).forEach(([key, value]) => {
-    if (key === 'imageAtDropOff' || key === 'videoAtDropOff') {
-      if (value && Array.isArray(value)) {
-        value.forEach((file: File) => {
-          formData.append(key, file);
-        });
+    if (key === 'imageAtDropOffFile' || key === 'videoAtDropOffFile') {
+      if (value && value instanceof File) {
+        formData.append(key, value);
       }
     } else {
       // Convert boolean values to string for API
