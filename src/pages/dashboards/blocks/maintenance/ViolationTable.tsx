@@ -8,17 +8,16 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { CarView } from '../CarView';
 import { StatusDropdown } from '../StatusDropdown';
 import { MaintenanceViolationTableProps } from './MaintenanceViolation';
-import { useQueryClient } from '@tanstack/react-query';
 
 const ViolationStatusDropdown = (info: CellContext<Violation, unknown>) => {
   const intl = useIntl();
-  const queryClient = useQueryClient();
+  const reload = useDataGrid().fetchServerSideData;
   return (
     <StatusDropdown
       selected={info.row.original.status}
       setSelected={async (value) => {
         await updateViolationStatus(info.row.original.id, value);
-        queryClient.invalidateQueries({ queryKey: ['violations'] });
+        reload();
       }}
       options={{
         unpaid: {
@@ -49,9 +48,15 @@ const ViolationStatusDropdown = (info: CellContext<Violation, unknown>) => {
 interface ViolationTableProps extends MaintenanceViolationTableProps {
   searchQuery: string;
   context?: 'vehicle' | 'reservation';
+  tableRefreshKey?: number;
 }
 
-const ViolationTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTableProps) => {
+const ViolationTable = ({
+  searchQuery,
+  id,
+  context = 'vehicle',
+  tableRefreshKey = 0
+}: ViolationTableProps) => {
   const intl = useIntl();
   const columns = useMemo<ColumnDef<Violation>[]>(
     () => [
@@ -174,6 +179,7 @@ const ViolationTable = ({ searchQuery, id, context = 'vehicle' }: ViolationTable
 
   return (
     <DataGrid
+      key={tableRefreshKey}
       columns={columns}
       filters={filters}
       serverSide={true}

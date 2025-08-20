@@ -302,52 +302,22 @@ const ViolationFormComponent = ({
         <div className="grid lg:grid-cols-2 gap-5">
           <div className="flex flex-col gap-2.5">
             <label className="form-label">
-              <FormattedMessage id="VIOLATION.FORM.START_DATE" />
+              <FormattedMessage id="VIOLATION.FORM.DATE" />
             </label>
             <input
               required
               type="date"
               className="input w-full dark:[color-scheme:dark]"
-              name="startDate"
+              name="date"
               placeholder={intl.formatMessage({ id: 'COMMON.DATE.FORMAT' })}
               defaultValue={
                 violation?.startDate && format(new Date(violation.startDate), 'yyyy-MM-dd')
               }
             />
           </div>
-          <div className="flex flex-col gap-2.5">
-            <label className="form-label">
-              <FormattedMessage id="VIOLATION.FORM.END_DATE" />
-            </label>
-            <input
-              required
-              type="date"
-              className="input w-full dark:[color-scheme:dark]"
-              name="endDate"
-              placeholder={intl.formatMessage({ id: 'COMMON.DATE.FORMAT' })}
-              defaultValue={violation?.endDate && format(new Date(violation.endDate), 'yyyy-MM-dd')}
-            />
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-5">
           <div className="grid gap-2.5">
             <label className="form-label">
-              <FormattedMessage id="VIOLATION.FORM.SUPPLIER" />
-            </label>
-            <input
-              required
-              type="text"
-              id="supplier"
-              name="supplier"
-              className="input"
-              placeholder={intl.formatMessage({ id: 'VIOLATION.FORM.SUPPLIER.PLACEHOLDER' })}
-              defaultValue={violation?.supplier}
-            />
-          </div>
-          <div className="grid gap-2.5">
-            <label className="form-label">
-              <FormattedMessage id="VIOLATION.FORM.PRICE" />
+              <FormattedMessage id="VIOLATION.FORM.AMOUNT" />
             </label>
             <input
               type="number"

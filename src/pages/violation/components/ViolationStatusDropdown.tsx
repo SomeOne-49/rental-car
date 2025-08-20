@@ -4,7 +4,6 @@ import { useDataGrid } from '@/components';
 import { IViolationTableData, updateViolationStatus } from '@/api/violation.ts';
 import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown.tsx';
 import { useIntl } from 'react-intl';
-import { useQueryClient } from '@tanstack/react-query';
 
 export const ViolationStatusDropdown = (
   info: CellContext<IViolationTableData, unknown> & {
@@ -13,14 +12,14 @@ export const ViolationStatusDropdown = (
 ) => {
   const { settings } = useSettings();
   const intl = useIntl();
-  const queryClient = useQueryClient();
+  const reload = useDataGrid().fetchServerSideData;
 
   return (
     <StatusDropdown
       selected={info.row.original.status.toString()}
       setSelected={async (status) => {
         await updateViolationStatus(info.row.original.id, status);
-        queryClient.invalidateQueries({ queryKey: ['violations'] });
+        reload();
         info.refetch();
       }}
       options={{
