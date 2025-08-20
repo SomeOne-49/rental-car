@@ -30,7 +30,7 @@ const CarScratches: React.FC = () => {
   const handleRefresh = () => {
     if (id) {
       setScratches(undefined);
-      getScratches(id, { start: 0, end: 10000 }).then((res) => {
+      getScratches(id, 'vehicle', { start: 0, end: 10000 }).then((res) => {
         setScratches(res);
       });
     }
@@ -38,7 +38,7 @@ const CarScratches: React.FC = () => {
 
   useEffect(() => {
     if (id) {
-      getScratches(id, { start: 0, end: 10000 }).then((res) => {
+      getScratches(id, 'vehicle', { start: 0, end: 10000 }).then((res) => {
         setScratches(res);
       });
     }

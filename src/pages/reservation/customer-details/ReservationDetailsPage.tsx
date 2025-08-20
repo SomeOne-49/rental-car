@@ -236,7 +236,7 @@ const ReservationDetailsPage = () => {
               </div>
             </div>
             {/* Image Section */}
-            <VehicleScratchesDisplay vehicleId={reservation?.vehicleId} />
+            <VehicleScratchesDisplay id={reservation?.vehicleId} context="reservation" />
           </div>
           <div className="card p-6 col-span-2">
             <div className="border border-dashed border-gray-300 rounded-lg p-4">

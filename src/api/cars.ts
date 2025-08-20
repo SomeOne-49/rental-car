@@ -530,11 +530,13 @@ export const updateScratch = async (
 };
 
 export const getScratches = async (
-  vehicleId: string,
+  id: string,
+  context: 'reservation' | 'vehicle',
   params: OffsetBounds
 ): Promise<ScratchDTO[]> => {
+  const url = context === 'reservation' ? 'get-by-reservation-id' : 'get-by-vehicle-id';
   const scratches = await axios.get<PaginatedResponseModel<ScratchDTO>>(
-    `/api/vehicles/scratches/get-by-vehicle-id/${vehicleId}`,
+    `/api/vehicles/scratches/${url}/${id}`,
     {
       params: {
         offset: params.start,

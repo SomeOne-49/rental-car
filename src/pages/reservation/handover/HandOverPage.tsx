@@ -28,7 +28,10 @@ const HandOverPage = ({ reservation }: HandOverPageProps) => {
           isPickupFlow={!isDropoffFlow}
           isDropoffFlow={isDropoffFlow}
         />
-        <CarScratches vehicleId={reservation?.vehicleId || ''} />
+        <CarScratches
+          vehicleId={reservation?.vehicleId || ''}
+          reservationId={reservation?.id || ''}
+        />
       </div>
     </div>
   );

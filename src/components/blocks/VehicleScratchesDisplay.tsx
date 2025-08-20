@@ -3,7 +3,13 @@ import { toAbsoluteUrl } from '@/utils';
 import { useEffect, useState } from 'react';
 import ScratchesPopover from './ScratchesPopover';
 
-export default function VehicleScratchesDisplay({ vehicleId }: { vehicleId?: string }) {
+export default function VehicleScratchesDisplay({
+  id,
+  context
+}: {
+  id?: string;
+  context: 'vehicle' | 'reservation';
+}) {
   const [scratches, setScratches] = useState<Record<string, ScratchDTO[]> | undefined>(undefined);
   const [offSet] = useState([0, 100]);
 
@@ -20,14 +26,14 @@ export default function VehicleScratchesDisplay({ vehicleId }: { vehicleId?: str
 
   useEffect(() => {
     (async () => {
-      if (!vehicleId) return;
-      const res = await getScratches(vehicleId, {
+      if (!id) return;
+      const res = await getScratches(id, context, {
         start: offSet[0],
         end: offSet[1]
       });
       setScratches(groupScratchesByPlace(res));
     })();
-  }, [vehicleId]);
+  }, [id]);
 
   return (
     <div className="relative flex p-4 justify-center items-center col-span-full mb-4">

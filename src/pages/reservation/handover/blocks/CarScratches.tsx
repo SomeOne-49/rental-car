@@ -11,6 +11,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 interface CarScratchesProps {
   vehicleId: string;
+  reservationId: string;
 }
 
 const ScratchesBox = ({
@@ -108,7 +109,7 @@ const ScratchesBox = ({
   );
 };
 
-const CarScratches: React.FC<CarScratchesProps> = ({ vehicleId }) => {
+const CarScratches: React.FC<CarScratchesProps> = ({ vehicleId, reservationId }) => {
   const [scratches, setScratches] = useState<ScratchDTO[]>();
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -121,7 +122,7 @@ const CarScratches: React.FC<CarScratchesProps> = ({ vehicleId }) => {
     }
 
     try {
-      const res = await getScratches(vehicleId, { start: 0, end: 10000 });
+      const res = await getScratches(reservationId, 'reservation', { start: 0, end: 10000 });
       setScratches(res);
     } catch (error) {
       console.error('Error fetching scratches:', error);
@@ -134,7 +135,7 @@ const CarScratches: React.FC<CarScratchesProps> = ({ vehicleId }) => {
 
   useEffect(() => {
     handleRefresh();
-  }, [vehicleId]);
+  }, [reservationId]);
 
   if (isInitialLoading && !scratches) {
     return <CircularProgress />;
