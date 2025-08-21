@@ -2,13 +2,13 @@ import { getCustomerDetails, CustomerDetails, identityTypeKey } from '@/api/cust
 import { Container } from '@/components';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
-import FileList, { FileInfo } from '@/components/FileList';
+import FileList from '@/components/FileList';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAppRouting } from '@/routing/useAppRouting';
 import Toolbar from './blocks/Toolbar';
 import { CalendarIcon, MailIcon, MapIcon, PhoneIcon } from '@/assets/svg';
 import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
-import ReservationsGridView from '@/pages/reservation/components/ReservationsGridView';
+import CustomerStatsCards from './blocks/CustomerStatsCards';
 
 const CustomerDetailsPage = () => {
   const intl = useIntl();
@@ -81,7 +81,7 @@ const CustomerDetailsPage = () => {
 
   return (
     <Container className="mb-10 flex flex-col gap-6">
-      <Toolbar />
+      <Toolbar customerName={customer.fullName} />
 
       <div className="card shadow-md rounded-lg overflow-hidden">
         <div className="card-body p-6 flex items-center justify-between">
@@ -131,7 +131,7 @@ const CustomerDetailsPage = () => {
         </div>
       </div>
 
-      <ReservationsGridView customerId={customer.id} searchQuery="" />
+      <CustomerStatsCards customerId={customer.id} />
 
       <div className="grid md:grid-cols-3 gap-6">
         <div>

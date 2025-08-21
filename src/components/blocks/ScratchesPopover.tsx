@@ -111,7 +111,7 @@ function ScratchDetailCard({
           <DownloadableImage
             src={image}
             alt={intl.formatMessage({ id: 'VEHICLE.SCRATCHES.POPOVER.IMAGE_ALT' })}
-            className="object-cover"
+            className="object-cover size-full"
           />
         )}
         {showImage && (

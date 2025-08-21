@@ -549,7 +549,8 @@ export const getScratches = async (
       }
     }
   );
-  return scratches.data.result.content;
+
+  return scratches.data.result.content || scratches.data.result;
 };
 
 export const deleteScratch = async (id: string): Promise<PaginatedResponseModel<ScratchDTO>> => {

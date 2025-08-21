@@ -20,7 +20,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { HandOverPage } from '.';
-import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
+import { createScratch, MaintenanceDTO, ViolationDTO } from '@/api/cars';
 
 interface HandOverForm {
   // Pickup fields
@@ -38,6 +38,7 @@ interface HandOverForm {
   availabilityOfADriver?: boolean;
   selectedInsurance?: string;
   reservationItems?: ReservationRequestItem[];
+  scratchImages?: Record<number, File>;
   // Dropoff fields
   dropOffDate?: string;
   dropOffTime?: string;
@@ -52,6 +53,26 @@ interface HandOverForm {
   selectedViolations?: ViolationDTO[];
   selectedMaintenances?: MaintenanceDTO[];
 }
+
+// Helper function to upload all scratches
+const uploadAllScratches = async (
+  scratchImages: Record<number, File>,
+  vehicleId: string,
+  reservationId: string
+): Promise<void> => {
+  const uploadPromises = Object.entries(scratchImages).map(async ([position, file]) => {
+    const formData = new FormData();
+    formData.append('scratches[0].place', position);
+    formData.append('scratches[0].vehicleId', vehicleId);
+    formData.append('scratches[0].imageFile', file);
+    formData.append('scratches[0].explanationOf', '');
+    formData.append('scratches[0].reservationId', reservationId);
+
+    return createScratch(formData);
+  });
+
+  await Promise.all(uploadPromises);
+};
 
 // Helper function to convert selected items to separate fields
 const convertToReservationItemFields = (
@@ -141,12 +162,23 @@ const HandOver = () => {
             if (!value) return false;
             return (value as File).size <= 52428800; // 50MB
           }),
+        scratchImages: Yup.mixed().test(
+          'all-scratches',
+          intl.formatMessage({ id: 'RESERVATION.VALIDATION.ALL_SCRATCHES_REQUIRED' }),
+          (value) => {
+            if (!value) return false;
+            const images = value as Record<number, File>;
+            for (let i = 1; i <= 12; i++) {
+              if (!images[i]) return false;
+            }
+            return true;
+          }
+        ),
         reservationItems: Yup.array()
       }),
     [intl]
   );
 
-  // Dropoff validation schema
   const dropoffValidationSchema = useMemo(
     () =>
       Yup.object({
@@ -185,7 +217,19 @@ const HandOver = () => {
           .test('fileSize', 'File too large', (value) => {
             if (!value) return false;
             return (value as File).size <= 52428800; // 50MB
-          })
+          }),
+        scratchImages: Yup.mixed().test(
+          'all-scratches',
+          intl.formatMessage({ id: 'RESERVATION.VALIDATION.ALL_SCRATCHES_REQUIRED' }),
+          (value) => {
+            if (!value) return false;
+            const images = value as Record<number, File>;
+            for (let i = 1; i <= 12; i++) {
+              if (!images[i]) return false;
+            }
+            return true;
+          }
+        )
       }),
     [intl]
   );
@@ -253,6 +297,7 @@ const HandOver = () => {
       availabilityOfADriver: false,
       selectedInsurance: '',
       reservationItems: [],
+      scratchImages: {},
       // Dropoff fields
       dropOffDate: new Date().toISOString().split('T')[0],
       dropOffTime: '12:00',
@@ -301,6 +346,7 @@ const HandOver = () => {
             quantity: item.quantity,
             price: item.price
           })) || initialValues.reservationItems,
+      scratchImages: initialValues.scratchImages,
       // Dropoff fields from reservation
       dropOffDate: reservation?.dropOffDate || initialValues.dropOffDate,
       dropOffTime: reservation?.dropOffTime || initialValues.dropOffTime,
@@ -329,7 +375,7 @@ const HandOver = () => {
       initialValues={id ? currentReservationInitialValues : initialValues}
       validationSchema={validationSchema}
       onSubmit={async (values) => {
-        const { selectedViolations, selectedMaintenances, ...formData } = values;
+        const { selectedViolations, selectedMaintenances, scratchImages, ...formData } = values;
 
         try {
           let response;
@@ -357,6 +403,10 @@ const HandOver = () => {
             };
 
             response = await dropoffReservation(id, dropoffRequest);
+
+            if (scratchImages && reservation?.vehicleId && reservation.id) {
+              await uploadAllScratches(scratchImages, reservation.vehicleId, reservation.id);
+            }
           } else if (id && !isDropoffFlow) {
             // Handle pickup operation
             const pickupRequest: PickupReservationRequest = {
@@ -376,6 +426,10 @@ const HandOver = () => {
             };
 
             response = await pickupReservation(id, pickupRequest);
+
+            if (scratchImages && reservation?.vehicleId && reservation.id) {
+              await uploadAllScratches(scratchImages, reservation.vehicleId, reservation.id);
+            }
           } else {
             // No reservation ID provided - this shouldn't happen in handover flow
             enqueueSnackbar('No reservation found for handover', {
