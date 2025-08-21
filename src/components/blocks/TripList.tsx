@@ -22,10 +22,9 @@ import { Marker, Polyline } from 'react-leaflet';
 interface TripListProps {
   vehicleId?: string;
   ident?: string;
-  context?: string;
 }
 
-const TripList: React.FC<TripListProps> = ({ vehicleId, ident, context }) => {
+const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
   const [selectedTrip, setSelectedTrip] = useState<TripGroup | Trip>();
   const [path, setPath] = useState<TripPath[]>();
   const map = useRef<L.Map>(null);
@@ -66,14 +65,10 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident, context }) => {
       try {
         const trips = await searchTrips({
           query: ident || '',
-          vehicleId: vehicleId,
           startDate: key,
           endDate: key,
           intervalType
         });
-
-        console.log('trips', trips);
-
         setPerDateTrips((prev) => ({ ...prev, [key]: trips[0] || { id: key, date, trips: [] } }));
       } catch {
         setPerDateTrips((prev) => ({ ...prev, [key]: { id: key, date, trips: [] } }));

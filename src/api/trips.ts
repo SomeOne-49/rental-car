@@ -72,7 +72,6 @@ export enum IntervalType {
 
 export interface SearchTripsParams {
   query: string;
-  vehicleId?: string;
   startDate?: string;
   endDate?: string;
   startTime?: string;
@@ -85,7 +84,6 @@ export const TRIPS_PAGE_SIZE = 20;
 
 export const searchTrips = async ({
   query,
-  vehicleId,
   startDate,
   endDate,
   startTime,
@@ -93,15 +91,9 @@ export const searchTrips = async ({
   offset,
   intervalType = IntervalType.Trip
 }: SearchTripsParams): Promise<TripGroup[]> => {
-  if (startDate || vehicleId) {
-    console.log(startDate, endDate, vehicleId);
-
-    return [];
-  }
   const trips = await axios.get<ResponseModel<TripGroupsDTO>>('/api/intervals/search', {
     params: {
       ident: query,
-      vehicleId,
       startDate: startDate,
       endDate: endDate,
       startTime: startTime,

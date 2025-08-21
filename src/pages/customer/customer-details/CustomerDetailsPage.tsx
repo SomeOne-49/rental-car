@@ -10,6 +10,7 @@ import { CalendarIcon, MailIcon, MapIcon, PhoneIcon } from '@/assets/svg';
 import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
 import CustomerStatsCards from './blocks/CustomerStatsCards';
 import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
+import { CustomerReservations } from './blocks/CustomerResrvations';
 
 const CustomerDetailsPage = () => {
   const intl = useIntl();
@@ -133,6 +134,7 @@ const CustomerDetailsPage = () => {
       </div>
 
       <CustomerStatsCards customerId={customer.id} />
+      <CustomerReservations id={customer.id} name={customer.fullName} />
 
       {/* MaintenanceViolationTable */}
       <div className="w-full mt-6  max-w-[95vw] overflow-hidden">

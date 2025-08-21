@@ -87,6 +87,7 @@
   "ROLES.PERMISSIONS.BACK_TO_ROLES": "Back to Roles",
   "COMMON.SAVING": "Saving...",
   "COMMON.DAYS": "{count, plural, one {# day} other {# days}}",
+  "COMMON.RESERVATIONS_COUNT": "You have {count} reservations",
   "SIDEBAR.MENU.RESERVATIONS": "Reservations",
   "SIDEBAR.MENU.RESERVATIONS.ADD_RESERVATIONS": "Add Reservations",
   "SIDEBAR.MENU.RESERVATIONS.RESERVATIONS": "Reservations",

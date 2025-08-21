@@ -552,6 +552,7 @@
   "RESERVATION.DAY_DETAILS.REMAINING_PERIOD": "Kalan Dönem",
   "COMMON.DAY": "Gün",
   "COMMON.ENDED": "Bitti",
+  "COMMON.RESERVATIONS_COUNT": "{count} rezervasyonunuz var",
   "RESERVATION.METRICS.ENGINE_HOURS": "Motor Çalışma Saati",
   "RESERVATION.METRICS.FUEL_CONSUMPTION_RATE": "Yakıt Tüketimi (TL/KM)",
   "RESERVATION.METRICS.RESERVATION_MILEAGE": "Rezervasyon Kilometresi",
