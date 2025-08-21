@@ -3,7 +3,7 @@ import { ApexOptions } from 'apexcharts';
 import { useEffect, useMemo, useState } from 'react';
 import { getCarCount } from '@/api/cars';
 import { CircularProgress } from '@mui/material';
-import { ButtonRadioGroup } from '../ButtonRadioGroup';
+import { ButtonRadioGroup } from '@/components/blocks/ButtonRadioGroup';
 import { toAbsoluteUrl } from '@/utils';
 import { FormattedMessage, useIntl } from 'react-intl';
 import './style.css';

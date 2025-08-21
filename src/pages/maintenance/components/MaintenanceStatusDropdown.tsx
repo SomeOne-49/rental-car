@@ -2,7 +2,7 @@ import { CellContext } from '@tanstack/react-table';
 import { useSettings } from '@/providers';
 import { useDataGrid } from '@/components';
 import { IMaintenanceTableData, updateMaintenanceStatus } from '@/api/maintenance.ts';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown.tsx';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { useIntl } from 'react-intl';
 
 export const MaintenanceStatusDropdown = (

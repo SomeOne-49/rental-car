@@ -122,6 +122,7 @@ const PickupFormSection = () => {
             <FormattedMessage id="RESERVATION.PICKUP.IMAGE" defaultMessage="Pickup Image" />
           </label>
           <FormikFileUpload name="imageAtPickUpFile" />
+          <ErrorMessage name="imageAtPickUpFile" />
         </div>
 
         {/* Video Upload */}
@@ -130,6 +131,7 @@ const PickupFormSection = () => {
             <FormattedMessage id="RESERVATION.PICKUP.VIDEO" defaultMessage="Pickup Video" />
           </label>
           <FormikFileUpload name="videoAtPickUpFile" />
+          <ErrorMessage name="videoAtPickUpFile" />
         </div>
       </div>
 

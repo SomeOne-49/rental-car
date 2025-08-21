@@ -6,7 +6,7 @@ import { Download, Filter } from 'lucide-react';
 import clsx from 'clsx';
 import VehiclesGridView from '../components/VehiclesGridView.tsx';
 import VehiclesCardsView from '../components/VehiclesCardsView.tsx';
-import DebouncedSearchInput from '../../../components/DebouncedInputField.tsx';
+import DebouncedSearchInput from '@/components/DebouncedInputField.tsx';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 type ViewMode = 'grid' | 'card';

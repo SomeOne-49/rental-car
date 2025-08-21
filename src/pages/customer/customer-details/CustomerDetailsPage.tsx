@@ -9,6 +9,7 @@ import Toolbar from './blocks/Toolbar';
 import { CalendarIcon, MailIcon, MapIcon, PhoneIcon } from '@/assets/svg';
 import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
 import CustomerStatsCards from './blocks/CustomerStatsCards';
+import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
 
 const CustomerDetailsPage = () => {
   const intl = useIntl();
@@ -81,7 +82,7 @@ const CustomerDetailsPage = () => {
 
   return (
     <Container className="mb-10 flex flex-col gap-6">
-      <Toolbar customerName={customer.fullName} />
+      <Toolbar />
 
       <div className="card shadow-md rounded-lg overflow-hidden">
         <div className="card-body p-6 flex items-center justify-between">
@@ -133,6 +134,10 @@ const CustomerDetailsPage = () => {
 
       <CustomerStatsCards customerId={customer.id} />
 
+      {/* MaintenanceViolationTable */}
+      <div className="w-full mt-6  max-w-[95vw] overflow-hidden">
+        {customer && <MaintenanceViolationTable id={customer?.id} context="customer" />}
+      </div>
       <div className="grid md:grid-cols-3 gap-6">
         <div>
           <h2 className="text-xl font-semibold mb-4 text-dark dark:text-white/70">

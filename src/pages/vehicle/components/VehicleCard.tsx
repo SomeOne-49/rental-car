@@ -4,7 +4,7 @@ import { STATUS_OPTIONS } from '../constants';
 import Image from '@/components/image/Image';
 import { KeenIcon } from '@/components';
 import { toAbsoluteUrl } from '@/utils';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { Link } from 'react-router';
 import { useSnackbar } from 'notistack';
 import { useIntl } from 'react-intl';

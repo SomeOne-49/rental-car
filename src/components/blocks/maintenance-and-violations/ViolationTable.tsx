@@ -47,7 +47,7 @@ const ViolationStatusDropdown = (info: CellContext<Violation, unknown>) => {
 
 interface ViolationTableProps extends MaintenanceViolationTableProps {
   searchQuery: string;
-  context?: 'vehicle' | 'reservation';
+  context?: 'vehicle' | 'reservation' | 'customer';
   tableRefreshKey?: number;
 }
 
@@ -167,6 +167,8 @@ const ViolationTable = ({
     if (id) {
       if (context === 'reservation') {
         baseFilters.push({ id: 'reservationId', value: id });
+      } else if (context === 'customer') {
+        baseFilters.push({ id: 'customerId', value: id });
       } else {
         baseFilters.push({ id: 'vehicleId', value: id });
       }

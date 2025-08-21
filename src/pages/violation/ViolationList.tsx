@@ -22,7 +22,7 @@ import { format } from 'date-fns';
 import DebouncedSearchInput from '@/components/DebouncedInputField.tsx';
 import { ViolationStatusDropdown } from './components/ViolationStatusDropdown.tsx';
 import { useSnackbar } from 'notistack';
-import { CarView } from '../dashboards/blocks/CarView.tsx';
+import { CarView } from '@/components/blocks/CarView.tsx';
 import { getViolationTypes, getViolationTypeTitle } from '@/api/violation-type.ts';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';

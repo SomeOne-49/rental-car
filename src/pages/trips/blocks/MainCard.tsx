@@ -3,7 +3,7 @@ import 'react-resizable/css/styles.css';
 import TripCard from './TripCard';
 import { TripsSearch } from './TripsSearch';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { ButtonRadioGroup } from '@/pages/dashboards/blocks/ButtonRadioGroup';
+import { ButtonRadioGroup } from '@/components/blocks/ButtonRadioGroup';
 import { IntervalType } from '@/api/trips';
 import { useState } from 'react';
 import { CircularProgress } from '@mui/material';

@@ -135,6 +135,12 @@ export default function ReservationsGridView({
           const endsInDays = Math.ceil(
             (dropOffDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
           );
+
+          // If reservation has ended, show "ended" instead of negative days
+          if (endsInDays <= 0) {
+            return <FormattedMessage id="COMMON.ENDED" defaultMessage="Ended" />;
+          }
+
           return (
             <FormattedMessage
               id="COMMON.DAYS"

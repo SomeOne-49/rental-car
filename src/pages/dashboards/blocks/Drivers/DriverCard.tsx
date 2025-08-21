@@ -1,5 +1,5 @@
 import { DriverDetails, updateDriverStatus } from '@/api/drivers';
-import { StatusDropdown, StatusDropdownProps } from '../StatusDropdown';
+import { StatusDropdown, StatusDropdownProps } from '@/components/blocks/StatusDropdown';
 import { toAbsoluteUrl } from '@/utils';
 import { useIntl } from 'react-intl';
 import { useLanguage } from '@/i18n';

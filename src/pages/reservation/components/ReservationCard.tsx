@@ -4,13 +4,16 @@ import {
   reservationStatusKey,
   reservationTypeOfRentKey
 } from '@/api/reservations';
-import { toAbsoluteUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import ExtendIcon from '@/assets/svg/Extend';
+import CarBrandImage from '@/components/CarBrandsImage';
+import { CalendarIcon } from '@/assets/svg';
+import { KeenIcon } from '@/components';
+import { CalendarRange, DeleteIcon, EditIcon, TrashIcon } from 'lucide-react';
 
 type ReservationCardProps = {
   reservation?: ReservationDetails;
@@ -29,8 +32,10 @@ export default function ReservationCard({
 
   if (!reservation) {
     return (
-      <div className="m-2 flex hover:shadow-md h-full w-full flex-col flex-shrink-0 rounded-2xl border border-[#E7E8ED] dark:border-gray-200 overflow-hidden">
-        <div className="h-1 w-full" style={{ backgroundColor: '#212121' }} />
+      <div className="bg-gray-100 rounded-xl p-6 h-full animate-pulse">
+        <div className="h-4 bg-gray-200 rounded mb-4"></div>
+        <div className="h-4 bg-gray-200 rounded mb-2"></div>
+        <div className="h-4 bg-gray-200 rounded"></div>
       </div>
     );
   }
@@ -38,147 +43,216 @@ export default function ReservationCard({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'UNCONFIRMED':
-        return '#FFA800';
+        return 'bg-orange-500';
       case 'CONFIRMED':
-        return '#1BC5BD';
+        return 'bg-blue-500';
       case 'INPROGRESS':
-        return '#3699FF';
+        return 'bg-green-500';
       case 'CANCELED':
-        return '#F64E60';
+        return 'bg-red-500';
       case 'COMPLETED':
-        return '#8950FC';
+        return 'bg-purple-500';
       default:
-        return '#212121';
+        return 'bg-gray-500';
     }
   };
 
-  const pickUpDate = new Date(reservation.pickUpDate);
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'UNCONFIRMED':
+        return 'New';
+      case 'CONFIRMED':
+        return 'Confirmed';
+      case 'INPROGRESS':
+        return 'In Progress';
+      case 'CANCELED':
+        return 'Canceled';
+      case 'COMPLETED':
+        return 'Completed';
+      default:
+        return status;
+    }
+  };
+
+  // Calculate days remaining
+  const today = new Date();
   const dropOffDate = new Date(reservation.dropOffDate);
-  const now = new Date();
-  const endsInDays = Math.ceil((dropOffDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const daysRemaining = Math.ceil(
+    (dropOffDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const totalDays = reservation.numberOfDays;
+  const passedDays = totalDays - Math.max(daysRemaining, 0);
+  const progressPercentage = Math.min((passedDays / totalDays) * 100, 100);
+
+  // Format dates
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
+  const formatTime = (timeStr: string) => {
+    return timeStr.slice(0, 5); // "10:00:00" -> "10:00"
+  };
 
   return (
-    <div
-      key={reservation.id}
-      className="flex flex-col rounded-2xl border border-[#E7E8ED] overflow-hidden shadow-md"
-    >
-      <div className="h-1 w-full" style={{ backgroundColor: getStatusColor(reservation.status) }} />
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
+      {/* Header Section */}
+      <div className="p-6 pb-4">
+        <div className="flex items-start justify-between mb-4">
+          {/* Customer Name */}
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-gray-900 truncate">
+              {reservation.customerFullName || 'N/A'}
+            </h3>
+          </div>
 
-      <div className="flex flex-col gap-3 px-8 py-6">
-        <div className="flex justify-between items-center">
-          <div className="text-[#3F4254] font-bold text-[22px]">
-            {reservation.customerFullName || 'N/A'}
+          {/* Brand Logo */}
+          <div className="mx-4 h-10">
+            <CarBrandImage
+              brandName={reservation.vehicleBrand || 'default'}
+              className="w-12 h-12"
+            />
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium px-2 py-1 rounded-full bg-gray-100">
-              <FormattedMessage
-                id={reservationStatusKey(reservation.status)}
-                defaultMessage="Unknown"
-              />
-            </span>
-          </div>
-        </div>
-        <div className="text-[#B5B5C3] font-medium">
-          <FormattedMessage
-            id={reservationTypeOfRentKey(reservation.typeOfRent)}
-            defaultMessage="Unknown"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-4 font-medium text-sm text-[#B5B5C3] text-nowrap">
-          <div className="flex gap-1 w-36 items-center">
-            <img src={toAbsoluteUrl('/media/icons/calendar.svg')} className="w-4 h-4" />
-            <span className="overflow-hidden text-ellipsis">
-              {pickUpDate.toLocaleDateString(intl.locale, {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-              })}
-            </span>
-          </div>
-          <div className="flex gap-1 w-36 items-center">
-            <img src={toAbsoluteUrl('/media/icons/calendar.svg')} className="w-4 h-4" />
-            <span className="overflow-hidden text-ellipsis">
-              {dropOffDate.toLocaleDateString(intl.locale, {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-              })}
-            </span>
-          </div>
-          <div className="flex gap-1 w-36 items-center">
-            <img src={toAbsoluteUrl('/media/icons/total.svg')} className="w-4 h-4" />
-            <span className="overflow-hidden text-ellipsis">
-              {reservation.totalAmount.toFixed(2)}
-            </span>
-          </div>
-          <div className="flex gap-1 w-36 items-center">
-            <img src={toAbsoluteUrl('/media/icons/clock.svg')} className="w-4 h-4" />
-            <span className="overflow-hidden text-ellipsis">
-              <FormattedMessage
-                id="COMMON.DAYS"
-                defaultMessage="Ends in {count} days"
-                values={{ count: endsInDays }}
-              />
-            </span>
+
+          {/* Status Badge and Vehicle Plate */}
+          <div className="flex flex-col items-end gap-2">
+            <CarPlate plate={reservation.vehiclePlate || 'N/A'} />
           </div>
         </div>
-        <div className="mt-2">
-          <CarPlate plate={reservation.vehiclePlate || ''} />
+
+        {/* Details Row */}
+        <div className="grid grid-cols-4 gap-4 mb-4">
+          {/* Price */}
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-orange-400 rounded-lg flex items-center justify-center">
+              <KeenIcon icon="dollar" className="text-white text-lg" />
+            </div>
+            <div>
+              <p className="text-xs text-gray-500">Price</p>
+              <p className="font-semibold text-gray-900">
+                {intl.formatNumber(reservation.totalAmount || 0, {
+                  style: 'currency',
+                  currency: 'USD',
+                  minimumFractionDigits: 0
+                })}
+              </p>
+            </div>
+          </div>
+
+          {/* Pickup Date */}
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+              <CalendarRange className="text-white size-4" />
+            </div>
+            <div>
+              <p className="text-xs text-gray-500">Pickup Date</p>
+              <p className="font-semibold text-gray-900">{formatDate(reservation.pickUpDate)}</p>
+              <p className="text-xs text-gray-500">{formatTime(reservation.pickUpTime)}</p>
+            </div>
+          </div>
+
+          {/* Drop off Date */}
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+              <CalendarRange className="text-white size-4" />
+            </div>
+            <div>
+              <p className="text-xs text-gray-500">Drop off Date</p>
+              <p className="font-semibold text-gray-900">{formatDate(reservation.dropOffDate)}</p>
+              <p className="text-xs text-gray-500">{formatTime(reservation.dropOffTime)}</p>
+            </div>
+          </div>
+
+          {/* Receive Info */}
+          <div>
+            <h4 className="font-semibold text-gray-900 mb-1">Receive</h4>
+            <p className="text-xs text-gray-500 mb-1">
+              {reservation.numberOfDays} Day{reservation.numberOfDays !== 1 ? 's' : ''} /{' '}
+              {Math.ceil(reservation.numberOfDays / 30)} Month
+              {Math.ceil(reservation.numberOfDays / 30) !== 1 ? 's' : ''}
+            </p>
+            <div className="w-full my-2">
+              <div className="w-full bg-gray-200 rounded-full h-1">
+                <div
+                  className="bg-indigo-500 h-1 rounded-full transition-all duration-300"
+                  style={{ width: `${progressPercentage}%` }}
+                ></div>
+              </div>
+            </div>
+            <p className="text-xs text-gray-600 h-8">
+              {daysRemaining > 0
+                ? `Booking ends in ${daysRemaining} Days`
+                : daysRemaining === 0
+                  ? 'Booking ends today'
+                  : `Booking ended ${Math.abs(daysRemaining)} days ago`}
+            </p>
+          </div>
         </div>
       </div>
-      <div className="text-xs border-t flex justify-center">
-        <Link
-          to={'/reservations/reservation/' + reservation.id}
-          className="px-5 py-2 flex gap-2 hover:bg-gray-50"
-          title={intl.formatMessage({ id: 'COMMON.VIEW' })}
-        >
-          <img src={toAbsoluteUrl('/media/icons/view-light.svg')} />
-          <span>{intl.formatMessage({ id: 'COMMON.VIEW' })}</span>
-        </Link>
-        <Link
-          to={'/reservations/edit/' + reservation.id}
-          className="px-5 py-2 border-x flex gap-2 hover:bg-gray-50"
-          title={intl.formatMessage({ id: 'COMMON.EDIT' })}
-        >
-          <img src={toAbsoluteUrl('/media/icons/edit-light.svg')} />
-          <span>{intl.formatMessage({ id: 'COMMON.EDIT' })}</span>
-        </Link>
-        <Link
-          to={'/reservations/handover/' + reservation.id}
-          className="px-5 py-2 border-r flex gap-2 hover:bg-gray-50"
-          title={intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.HANDOVER' })}
-        >
-          <ExtendIcon className="size-4" />
-          <span>{intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.HANDOVER' })}</span>
-        </Link>
-        <button
-          onClick={async () => {
-            if (
-              !(await dialogs.confirm(
-                intl.formatMessage({
-                  id: 'DEVICE.DELETE.MODAL_MESSAGE'
-                }),
-                {
-                  title: intl.formatMessage({ id: 'DEVICE.DELETE.MODAL_TITLE' }),
-                  okText: intl.formatMessage({ id: 'COMMON.DELETE' }),
-                  cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
-                }
-              ))
-            )
-              return;
-            const delRes = await deleteReservation(reservation.id);
-            enqueueSnackbar(delRes.message, {
-              variant: 'success'
-            });
-            refetchReservations();
-            refetchStats?.();
-          }}
-          className="px-5 py-2 flex gap-2 hover:bg-gray-50"
-          title={intl.formatMessage({ id: 'COMMON.DELETE' })}
-        >
-          <img src={toAbsoluteUrl('/media/icons/delete-light.svg')} />
-          <span>{intl.formatMessage({ id: 'COMMON.DELETE' })}</span>
-        </button>
+
+      {/* Actions Row */}
+      <div className="border-t border-gray-100">
+        <div className="grid grid-cols-4">
+          {/* View Button */}
+          <Link
+            to={`/reservations/${reservation.id}`}
+            className="flex items-center justify-center gap-2 py-3 px-4 text-gray-600 hover:bg-gray-50 transition-colors"
+          >
+            <KeenIcon icon="eye" className="text-sm" />
+            <span className="text-sm font-medium">View</span>
+          </Link>
+          <Link
+            to={`/reservations/edit/${reservation.id}`}
+            className="flex items-center justify-center gap-2 py-3 px-4 text-green-600 hover:bg-green-50 transition-colors"
+          >
+            <EditIcon className="size-4" />
+            <span className="text-sm font-medium">{intl.formatMessage({ id: 'COMMON.EDIT' })}</span>
+          </Link>
+          <Link
+            to={'/reservations/handover/' + reservation.id}
+            className="flex items-center justify-center gap-2 py-3 px-4 text-amber-500 hover:bg-amber-50 transition-colors"
+          >
+            <ExtendIcon className="text-sm" />
+            <span className="text-sm font-medium">
+              {intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.HANDOVER' })}
+            </span>
+          </Link>
+
+          {/* Delete Button */}
+          <button
+            onClick={async () => {
+              if (
+                !(await dialogs.confirm(
+                  intl.formatMessage({
+                    id: 'DEVICE.DELETE.MODAL_MESSAGE'
+                  }),
+                  {
+                    title: intl.formatMessage({ id: 'DEVICE.DELETE.MODAL_TITLE' }),
+                    okText: intl.formatMessage({ id: 'COMMON.DELETE' }),
+                    cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
+                  }
+                ))
+              )
+                return;
+              const delRes = await deleteReservation(reservation.id);
+              enqueueSnackbar(delRes.message, {
+                variant: 'success'
+              });
+              refetchReservations();
+              refetchStats?.();
+            }}
+            className="flex items-center justify-center gap-2 py-3 px-4 text-orange-600 hover:bg-orange-50 transition-colors border-l border-gray-100"
+          >
+            <TrashIcon className="size-4" />
+            <span className="text-sm font-medium">
+              {intl.formatMessage({ id: 'COMMON.DELETE' })}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );

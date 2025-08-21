@@ -7,7 +7,7 @@ import { ViolationTable } from './ViolationTable';
 
 export interface MaintenanceViolationTableProps {
   id?: string;
-  context?: 'vehicle' | 'reservation';
+  context?: 'vehicle' | 'reservation' | 'customer';
   tableRefreshKey?: number;
 }
 

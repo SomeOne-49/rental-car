@@ -7,7 +7,7 @@ import { ChipRadioGroup } from '@/pages/dashboards/blocks/ChipRadioGroup';
 import { AutoSizer, List } from 'react-virtualized';
 import { toAbsoluteUrl } from '@/utils';
 import { useSearchParams } from 'react-router-dom';
-import { CarView } from '@/pages/dashboards/blocks/CarView';
+import { CarView } from '@/components/blocks/CarView';
 import { useIntl } from 'react-intl';
 import { useLanguage } from '@/i18n';
 import MonitoringStatusOnlineIcon from '@/assets/svg/monitoring-icons/MonitoringStatusOnlineIcon';

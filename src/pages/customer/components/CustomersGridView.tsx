@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { STATUS_OPTIONS } from '../constants';
 
 type CustomersGridViewProps = {

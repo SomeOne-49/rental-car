@@ -21,6 +21,7 @@ import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { HandOverPage } from '.';
 import { createScratch, MaintenanceDTO, ViolationDTO } from '@/api/cars';
+import { CircularProgress } from '@mui/material';
 
 interface HandOverForm {
   // Pickup fields
@@ -104,6 +105,8 @@ const HandOver = () => {
   const { id } = useParams();
   const navigate = useAppRouting();
   const [reservation, setReservation] = useState<ReservationDetails | undefined>(undefined);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const { enqueueSnackbar } = useSnackbar();
 
   useEffect(() => {
@@ -237,7 +240,7 @@ const HandOver = () => {
   // Choose validation schema based on flow
   const validationSchema = isDropoffFlow ? dropoffValidationSchema : pickupValidationSchema;
 
-  const Actions = () => {
+  const Actions = ({ isSubmitting }: { isSubmitting: boolean }) => {
     const { values } = useFormikContext<HandOverForm>();
     const rentalRequirementsChecked = useMemo(() => {
       return (
@@ -261,10 +264,15 @@ const HandOver = () => {
         </button>
         <button
           type="submit"
-          disabled={!rentalRequirementsChecked && !isDropoffFlow}
-          className="focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 disabled:bg-gray-600 disabled:cursor-not-allowed"
+          disabled={(!rentalRequirementsChecked && !isDropoffFlow) || isSubmitting}
+          className="flex gap-2 items-center focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 disabled:bg-gray-600 disabled:cursor-not-allowed"
         >
-          {isDropoffFlow ? (
+          {isSubmitting ? (
+            <>
+              <CircularProgress size={16} color="inherit" className="mr-2" />
+              <FormattedMessage id="COMMON.SAVING" defaultMessage="Saving..." />
+            </>
+          ) : isDropoffFlow ? (
             <FormattedMessage
               id="RESERVATION.HANDOVER.COMPLETE_DROPOFF"
               defaultMessage="Complete Dropoff"
@@ -376,7 +384,7 @@ const HandOver = () => {
       validationSchema={validationSchema}
       onSubmit={async (values) => {
         const { selectedViolations, selectedMaintenances, scratchImages, ...formData } = values;
-
+        setIsSubmitting(true);
         try {
           let response;
 
@@ -458,6 +466,8 @@ const HandOver = () => {
               variant: 'error'
             });
           }
+        } finally {
+          setIsSubmitting(false);
         }
       }}
     >
@@ -483,7 +493,7 @@ const HandOver = () => {
                     }
                   />
                 </ToolbarHeading>
-                <Actions />
+                <Actions isSubmitting={isSubmitting} />
               </Toolbar>
 
               <HandOverPage reservation={reservation} />

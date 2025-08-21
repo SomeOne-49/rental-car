@@ -1,8 +1,6 @@
-import { getScratches, ScratchDTO } from '@/api/cars';
 import CarDiagram from '@/pages/vehicle/add-vehicle/blocks/CarDiagram';
 import Dropzone from '@/pages/vehicle/add-vehicle/components/Dropzone';
 import { EditIcon } from '@/pages/vehicle/blocks/svg';
-import { CircularProgress } from '@mui/material';
 import { useFormikContext } from 'formik';
 import React, { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
@@ -81,42 +79,12 @@ const ScratchesBox = ({ idx, scratchImage }: { idx: number; scratchImage?: File 
   );
 };
 
-const CarScratches: React.FC<CarScratchesProps> = ({ reservationId }) => {
-  const [scratches, setScratches] = useState<ScratchDTO[]>();
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+const CarScratches: React.FC<CarScratchesProps> = () => {
   const { values } = useFormikContext<any>();
-
-  useEffect(() => {
-    const fetchScratches = async () => {
-      try {
-        const res = await getScratches(reservationId, 'reservation', { start: 0, end: 10000 });
-        setScratches(res);
-      } catch (error) {
-        console.error('Error fetching scratches:', error);
-        setScratches([]);
-      } finally {
-        setIsInitialLoading(false);
-      }
-    };
-
-    fetchScratches();
-  }, [reservationId]);
-
-  if (isInitialLoading && !scratches) {
-    return <CircularProgress />;
-  }
-
-  const scratchesByPlace = (scratches || []).reduce(
-    (acc, scratch) => {
-      acc[scratch.place] = scratch;
-      return acc;
-    },
-    {} as Record<number, ScratchDTO>
-  );
 
   const scratchImages = values.scratchImages || {};
   const allPositionsFilled = Array.from({ length: 12 }, (_, i) => i + 1).every(
-    (num) => scratchImages[num] || scratchesByPlace[num]
+    (num) => scratchImages[num]
   );
 
   return (

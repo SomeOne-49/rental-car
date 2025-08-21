@@ -18,7 +18,7 @@ import { Form, Formik } from 'formik';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { AddReservationPage } from '.';
 import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
@@ -151,14 +151,7 @@ const AddReservation = () => {
   const intl = useIntl();
   const { id } = useParams();
   const navigate = useAppRouting();
-  const [searchParams] = useSearchParams();
-  const customerId = searchParams.get('customerId');
-  const customerName = searchParams.get('customerName');
   const [reservation, setReservation] = useState<ReservationDetails>({} as ReservationDetails);
-  const [urlCustomer] = useState<{ id: string; name: string }>({
-    id: customerId || '',
-    name: customerName || ''
-  });
   const { enqueueSnackbar } = useSnackbar();
   const { data: currentUser } = useCurrentUser();
 
@@ -306,9 +299,9 @@ const AddReservation = () => {
     return {
       // Original fields
       id: '',
-      customerId: urlCustomer?.id || '',
-      customerFullName: urlCustomer?.name || '',
-      initialCustomer: urlCustomer || undefined,
+      customerId: '',
+      customerFullName: '',
+      initialCustomer: undefined,
       vehicleId: '',
       dropOffDate: fourDaysLater.toISOString().split('T')[0],
       pickUpDate: today.toISOString().split('T')[0],
@@ -345,7 +338,7 @@ const AddReservation = () => {
       selectedViolations: [],
       selectedMaintenances: []
     };
-  }, [currentUser?.id, urlCustomer]);
+  }, [currentUser?.id]);
 
   const currentReservationInitialValues: AddReservationForm = useMemo(
     () => ({

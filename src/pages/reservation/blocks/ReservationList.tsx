@@ -167,7 +167,11 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
           {viewMode === 'grid' ? (
             <ReservationsGridView searchQuery={searchQuery} />
           ) : (
-            <ReservationsCardsView searchQuery={searchQuery} refetchStats={fetchReservationStats} />
+            <ReservationsCardsView
+              columnCount={2}
+              searchQuery={searchQuery}
+              refetchStats={fetchReservationStats}
+            />
           )}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { VehicleList } from './blocks';
-import UserMiniCards, { MetricData } from '../../components/mini-cards/UserMiniCards.tsx';
+import UserMiniCards, { MetricData } from '@/components/mini-cards/UserMiniCards.tsx';
 import BlocksIcon from '../../assets/svg/BlocksIcon.tsx';
 import PeopleIcon from '../../assets/svg/PeopleIcon.tsx';
 import { useEffect, useState } from 'react';

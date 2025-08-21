@@ -22,7 +22,7 @@ import {
 } from '@/api/user';
 import { CellContext, ColumnDef } from '@tanstack/react-table';
 import { toAbsoluteUrl } from '@/utils';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import DebouncedSearchInput from '@/components/DebouncedInputField';
 import { useSettings } from '@/providers';
 import { useAuthContext } from '@/auth';

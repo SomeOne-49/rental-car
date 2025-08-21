@@ -18,7 +18,7 @@ import TripList from '@/components/blocks/TripList.tsx';
 import VehicleMetrics from '@/components/blocks/VehicleMetrics.tsx';
 import VehicleScratchesDisplay from '@/components/blocks/VehicleScratchesDisplay.tsx';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate.tsx';
-import { MaintenanceViolationTable } from '@/pages/dashboards/blocks/maintenance/MaintenanceViolation.tsx';
+import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations/MaintenanceViolation.tsx';
 import { Notifications } from '@/pages/dashboards/blocks/Notifications.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';

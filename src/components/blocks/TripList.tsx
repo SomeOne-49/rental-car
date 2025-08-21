@@ -7,7 +7,7 @@ import {
   TripPath
 } from '@/api/trips';
 import AppMap from '@/components/AppMap';
-import { ButtonRadioGroup } from '@/pages/dashboards/blocks/ButtonRadioGroup';
+import { ButtonRadioGroup } from '@/components/blocks/ButtonRadioGroup';
 import { getColor } from '@/pages/trips/blocks/PolylineColors';
 import TripCard from '@/pages/trips/blocks/TripCard';
 import { TripsContext } from '@/pages/trips/providers/TripsContext';
@@ -22,9 +22,10 @@ import { Marker, Polyline } from 'react-leaflet';
 interface TripListProps {
   vehicleId?: string;
   ident?: string;
+  context?: string;
 }
 
-const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
+const TripList: React.FC<TripListProps> = ({ vehicleId, ident, context }) => {
   const [selectedTrip, setSelectedTrip] = useState<TripGroup | Trip>();
   const [path, setPath] = useState<TripPath[]>();
   const map = useRef<L.Map>(null);
@@ -65,10 +66,14 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
       try {
         const trips = await searchTrips({
           query: ident || '',
+          vehicleId: vehicleId,
           startDate: key,
           endDate: key,
           intervalType
         });
+
+        console.log('trips', trips);
+
         setPerDateTrips((prev) => ({ ...prev, [key]: trips[0] || { id: key, date, trips: [] } }));
       } catch {
         setPerDateTrips((prev) => ({ ...prev, [key]: { id: key, date, trips: [] } }));

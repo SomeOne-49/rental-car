@@ -1,5 +1,5 @@
 import { CustomerDetails, updateCustomerStatus } from '@/api/customers';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { STATUS_OPTIONS } from '../constants';
 
 export const CustomerStatusDropdown = ({

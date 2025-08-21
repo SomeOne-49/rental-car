@@ -15,7 +15,7 @@ import { getDrivers, DriverDetails, updateDriverStatus, deleteDriver } from '@/a
 import { CellContext, ColumnDef } from '@tanstack/react-table';
 import { toAbsoluteUrl } from '@/utils';
 import { CarView } from '@/pages/vehicle/blocks/CarView';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';

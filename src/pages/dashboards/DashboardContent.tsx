@@ -1,5 +1,5 @@
 import { DriverList } from './blocks/Drivers';
-import { MaintenanceViolationTable } from './blocks/maintenance';
+import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
 import { MileageEngineGraph } from './blocks/MileageEngineGraph';
 import { MovingDeviceChart } from './blocks/MovingDeviceChart';
 import { Notifications } from './blocks/Notifications';

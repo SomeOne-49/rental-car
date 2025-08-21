@@ -15,7 +15,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { deleteVehicle, getVehicles, updateVehicleStatus, VehicleDetails } from '@/api/cars';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import { STATUS_OPTIONS } from '../constants';
-import { StatusDropdown } from '@/pages/dashboards/blocks/StatusDropdown';
+import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';

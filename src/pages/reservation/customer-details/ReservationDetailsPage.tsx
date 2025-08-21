@@ -6,7 +6,7 @@ import VehicleMetrics from '@/components/blocks/VehicleMetrics';
 import VehicleScratchesDisplay from '@/components/blocks/VehicleScratchesDisplay';
 import FileList from '@/components/FileList';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
-import { MaintenanceViolationTable } from '@/pages/dashboards/blocks/maintenance';
+import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
 import { useAppRouting } from '@/routing/useAppRouting';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';

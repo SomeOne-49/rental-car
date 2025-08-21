@@ -5,7 +5,7 @@ import ApexCharts from 'react-apexcharts';
 import { useSettings } from '@/providers';
 import { Modal } from '@mui/material';
 import { getStatistics, Statistics, StatisticsParams } from '@/api/statistics';
-import { ButtonRadioGroup } from '@/pages/dashboards/blocks/ButtonRadioGroup';
+import { ButtonRadioGroup } from '@/components/blocks/ButtonRadioGroup';
 
 type ReportProps = {
   ident: string;

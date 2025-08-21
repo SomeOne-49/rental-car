@@ -5,9 +5,8 @@ import { useDialogs } from '@toolpad/core/useDialogs';
 import { useAppRouting } from '@/routing/useAppRouting';
 import { DeleteIcon, EditIcon } from '@/assets/svg';
 import { deleteCustomer } from '@/api/customers';
-import ExtendIcon from '@/assets/svg/Extend';
 
-const Toolbar = ({ customerName }: { customerName: string }) => {
+const Toolbar = () => {
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
@@ -20,11 +19,6 @@ const Toolbar = ({ customerName }: { customerName: string }) => {
         <a href={`/customers/edit/${id}`}>
           <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-green-500 rounded-md">
             <EditIcon className="w-4 h-4" /> <FormattedMessage id="CUSTOMER.EDIT" />
-          </button>
-        </a>
-        <a href={`/reservations/add-reservation?customerId=${id}&customerName=${customerName}`}>
-          <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-orange-400 rounded-md">
-            <ExtendIcon className="w-4 h-4" /> <FormattedMessage id="SIDEBAR.MENU.RESERVATION" />
           </button>
         </a>
 

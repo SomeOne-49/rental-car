@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ButtonRadioGroup } from './ButtonRadioGroup';
+import { ButtonRadioGroup } from '@/components/blocks/ButtonRadioGroup';
 import { CarMileageAndEngine, getCarsMileageAndEngine } from '@/api/cars';
 import { CircularProgress, Skeleton } from '@mui/material';
 import { Paginated } from '@/api/common';
 import { AutoSizer, InfiniteLoader, List } from 'react-virtualized';
-import { CarView } from './CarView';
+import { CarView } from '@/components/blocks/CarView';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLanguage } from '@/i18n';
 import { KeenIcon } from '@/components';

@@ -19,7 +19,7 @@ const CarBrandImage = ({ brandName, size = 'medium', className = '' }: CarBrandP
       <img
         src={`${carBrandImageURL}/images/logos/${brandName.toLowerCase()}.png`}
         alt={`${brandName} logo`}
-        className={`${sizeClasses[size]} rounded-full bg-gray-50 object-cover`}
+        className={`${sizeClasses[size]} rounded-lg bg-gray-50 object-contain`}
       />
     </div>
   );
