@@ -59,20 +59,27 @@ interface HandOverForm {
 const uploadAllScratches = async (
   scratchImages: Record<number, File>,
   vehicleId: string,
-  reservationId: string
+  reservationId: string,
+  eventType: 'PICKUP' | 'DROPOFF' = 'PICKUP'
 ): Promise<void> => {
-  const uploadPromises = Object.entries(scratchImages).map(async ([position, file]) => {
-    const formData = new FormData();
-    formData.append('scratches[0].place', position);
-    formData.append('scratches[0].vehicleId', vehicleId);
-    formData.append('scratches[0].imageFile', file);
-    formData.append('scratches[0].explanationOf', '');
-    formData.append('scratches[0].reservationId', reservationId);
+  if (!scratchImages || Object.keys(scratchImages).length === 0) {
+    return;
+  }
 
-    return createScratch(formData);
+  const formData = new FormData();
+  let index = 0;
+
+  Object.entries(scratchImages).forEach(([position, file]) => {
+    formData.append(`scratches[${index}].place`, position);
+    formData.append(`scratches[${index}].vehicleId`, vehicleId);
+    formData.append(`scratches[${index}].imageFile`, file);
+    formData.append(`scratches[${index}].explanationOf`, '');
+    formData.append(`scratches[${index}].eventType`, eventType);
+    formData.append(`scratches[${index}].reservationId`, reservationId);
+    index++;
   });
 
-  await Promise.all(uploadPromises);
+  await createScratch(formData);
 };
 
 // Helper function to convert selected items to separate fields
@@ -154,29 +161,18 @@ const HandOver = () => {
           intl.formatMessage({ id: 'RESERVATION.VALIDATION.AVAILABILITY_DRIVER_REQUIRED' })
         ),
         imageAtPickUpFile: Yup.mixed()
-          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.IMAGE_PICKUP_REQUIRED' }))
+          .nullable()
           .test('fileSize', 'File too large', (value) => {
-            if (!value) return false;
-            return (value as File).size <= 5242880; // 5MB
+            if (!value) return true;
+            return (value as File).size <= 5242880; //5 MB
           }),
         videoAtPickUpFile: Yup.mixed()
-          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.VIDEO_PICKUP_REQUIRED' }))
+          .nullable()
           .test('fileSize', 'File too large', (value) => {
-            if (!value) return false;
-            return (value as File).size <= 52428800; // 50MB
+            if (!value) return true;
+            return (value as File).size <= 52428800; //50 MB
           }),
-        scratchImages: Yup.mixed().test(
-          'all-scratches',
-          intl.formatMessage({ id: 'RESERVATION.VALIDATION.ALL_SCRATCHES_REQUIRED' }),
-          (value) => {
-            if (!value) return false;
-            const images = value as Record<number, File>;
-            for (let i = 1; i <= 12; i++) {
-              if (!images[i]) return false;
-            }
-            return true;
-          }
-        ),
+        scratchImages: Yup.mixed().nullable(),
         reservationItems: Yup.array()
       }),
     [intl]
@@ -210,29 +206,18 @@ const HandOver = () => {
           intl.formatMessage({ id: 'RESERVATION.VALIDATION.HGS_FEES_REQUIRED' })
         ),
         imageAtDropOffFile: Yup.mixed()
-          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.IMAGE_DROPOFF_REQUIRED' }))
+          .nullable()
           .test('fileSize', 'File too large', (value) => {
-            if (!value) return false;
+            if (!value) return true;
             return (value as File).size <= 5242880; // 5MB
           }),
         videoAtDropOffFile: Yup.mixed()
-          .required(intl.formatMessage({ id: 'RESERVATION.VALIDATION.VIDEO_DROPOFF_REQUIRED' }))
+          .nullable()
           .test('fileSize', 'File too large', (value) => {
-            if (!value) return false;
-            return (value as File).size <= 52428800; // 50MB
+            if (!value) return true;
+            return (value as File).size <= 52428800; //50 MB
           }),
-        scratchImages: Yup.mixed().test(
-          'all-scratches',
-          intl.formatMessage({ id: 'RESERVATION.VALIDATION.ALL_SCRATCHES_REQUIRED' }),
-          (value) => {
-            if (!value) return false;
-            const images = value as Record<number, File>;
-            for (let i = 1; i <= 12; i++) {
-              if (!images[i]) return false;
-            }
-            return true;
-          }
-        )
+        scratchImages: Yup.mixed().nullable()
       }),
     [intl]
   );
@@ -413,7 +398,12 @@ const HandOver = () => {
             response = await dropoffReservation(id, dropoffRequest);
 
             if (scratchImages && reservation?.vehicleId && reservation.id) {
-              await uploadAllScratches(scratchImages, reservation.vehicleId, reservation.id);
+              await uploadAllScratches(
+                scratchImages,
+                reservation.vehicleId,
+                reservation.id,
+                isDropoffFlow ? 'DROPOFF' : 'PICKUP'
+              );
             }
           } else if (id && !isDropoffFlow) {
             // Handle pickup operation
@@ -436,7 +426,12 @@ const HandOver = () => {
             response = await pickupReservation(id, pickupRequest);
 
             if (scratchImages && reservation?.vehicleId && reservation.id) {
-              await uploadAllScratches(scratchImages, reservation.vehicleId, reservation.id);
+              await uploadAllScratches(
+                scratchImages,
+                reservation.vehicleId,
+                reservation.id,
+                isDropoffFlow ? 'DROPOFF' : 'PICKUP'
+              );
             }
           } else {
             // No reservation ID provided - this shouldn't happen in handover flow

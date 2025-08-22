@@ -152,15 +152,7 @@ const DropoffFormSection = ({
                 defaultMessage="Fuel Status upon Receipt"
               />
             </label>
-            <Field
-              type="number"
-              name="fuelStatusAtDropOff"
-              className="input"
-              placeholder={intl.formatMessage({
-                id: 'RESERVATION.DROPOFF.FUEL_STATUS_UPON_RECEIPT.PLACEHOLDER',
-                defaultMessage: '10'
-              })}
-            />
+            <Field type="number" name="fuelStatusAtDropOff" className="input" />
             <ErrorMessage
               name="fuelStatusAtDropOff"
               component="div"
@@ -174,21 +166,13 @@ const DropoffFormSection = ({
                 defaultMessage="Fuel Price at Delivery Time"
               />
             </label>
-            <Field
-              type="number"
-              name="fuelPrice"
-              className="input"
-              placeholder={intl.formatMessage({
-                id: 'RESERVATION.DROPOFF.PRICE.PLACEHOLDER',
-                defaultMessage: '1'
-              })}
-            />
+            <Field type="number" name="fuelPrice" className="input" />
             <ErrorMessage name="fuelPrice" component="div" className="text-red-500 text-sm mt-1" />
           </div>
         </div>
         {/* Mileage & Price */}
-        <div className="grid lg:grid-cols-5 gap-3 mb-5">
-          <div className="flex gap-2 flex-col">
+        <div className="grid lg:grid-cols-4 gap-3 mb-5">
+          <div className="flex gap-2 flex-col col-span-2">
             <label className="form-label">
               <FormattedMessage
                 id="RESERVATION.DROPOFF.KM_DELIVERY_TIME"
@@ -212,22 +196,14 @@ const DropoffFormSection = ({
               className="text-red-500 text-sm mt-1"
             />
           </div>
-          <div className="flex gap-2 flex-col">
+          <div className="flex gap-2 flex-col col-span-2">
             <label className="form-label">
               <FormattedMessage
                 id="RESERVATION.DROPOFF.KM_RECEIPT_TIME"
                 defaultMessage="Mileage at Receipt Time"
               />
             </label>
-            <Field
-              type="number"
-              name="mileageAtDropOff"
-              className="input"
-              placeholder={intl.formatMessage({
-                id: 'RESERVATION.DROPOFF.KM_RECEIPT_TIME.PLACEHOLDER',
-                defaultMessage: '20'
-              })}
-            />
+            <Field type="number" name="mileageAtDropOff" className="input" />
             <ErrorMessage
               name="mileageAtDropOff"
               component="div"
@@ -275,6 +251,21 @@ const DropoffFormSection = ({
               name="additionalMileageAtDropOff"
               component="div"
               className="text-red-500 text-sm mt-1"
+            />
+          </div>
+          <div className="flex gap-2 flex-col">
+            <label className="form-label">
+              <FormattedMessage
+                id="RESERVATION.DROPOFF.ADDITIONAL_MILEAGE_RATE"
+                defaultMessage="Allowed Mileage"
+              />
+            </label>
+            <Field
+              type="number"
+              name="additionalMileageRate"
+              className="input"
+              disabled
+              value={reservation.additionalMileageRate || 0}
             />
           </div>
           <div className="flex gap-2 flex-col">

@@ -156,6 +156,8 @@ export interface ReservationRequestItem {
   additionalServiceId: string;
   quantity: number;
   price: number;
+  isDailyPrice?: boolean;
+  type?: string;
 }
 
 export interface AdditionalService {
@@ -177,6 +179,7 @@ export interface AdditionalService {
   userId: string | null;
   createdAt: string;
   updatedAt: string;
+  isDailyPrice: boolean;
 }
 
 export interface ReservationStats {
@@ -202,6 +205,7 @@ export interface CreateAdditionalServiceRequest {
   maxQuantity: number;
   status?: boolean;
   imageFile?: File;
+  isDailyPrice: boolean;
 }
 
 export interface UpdateAdditionalServiceRequest extends CreateAdditionalServiceRequest {

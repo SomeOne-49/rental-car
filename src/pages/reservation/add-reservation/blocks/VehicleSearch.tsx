@@ -159,7 +159,9 @@ export const VehicleSearch = ({
                             <CarPlate plate={vehicle.plate} className="flex-shrink-0" />
                             <div className="flex-1 min-w-0">
                               <div className="font-medium truncate">
-                                {vehicle.brand} | {vehicle.model} | {vehicle.modelSeries}
+                                {[vehicle.brand, vehicle.model, vehicle.modelSeries]
+                                  .filter((item) => Boolean(item))
+                                  .join(' | ')}
                               </div>
                               <div className="text-sm text-gray-500 truncate">
                                 <span className="font-medium">{vehicle.plate}</span>

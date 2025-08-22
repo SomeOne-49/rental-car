@@ -15,7 +15,7 @@ const InsuranceSection = () => {
   const intl = useIntl();
 
   const { data: servicesData } = useQuery({
-    queryKey: ['additional-services-insurace'],
+    queryKey: ['additional-services-insurance'],
     queryFn: () => getAdditionalServices({ type: 'insurance', size: 100 })
   });
 
@@ -60,7 +60,8 @@ const InsuranceSection = () => {
                   itemId: '',
                   additionalServiceId: serviceId,
                   quantity: 1,
-                  price: price || service.defaultPrice
+                  price: price || service.defaultPrice,
+                  type: 'insurance'
                 };
 
                 form.setFieldValue('selectedInsurance', serviceId);
@@ -109,19 +110,23 @@ const InsuranceSection = () => {
                     <div
                       key={service.id}
                       className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
-                        isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
+                        isSelected
+                          ? 'border-green-500 bg-green-50'
+                          : 'border-gray-200 bg-gray-50 dark:bg-[#15171c]'
                       }`}
                     >
                       {/* Service Name */}
                       <div className="col-span-4">
                         <label
                           className={`text-sm font-medium ${
-                            isSelected ? 'text-gray-900' : 'text-gray-500'
+                            isSelected ? 'text-black' : 'text-gray-500'
                           }`}
                         >
                           {getServiceName(service, intl.locale)}
                         </label>
-                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                        <p
+                          className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400 dark:text-gray-800'}`}
+                        >
                           {service.unit}
                         </p>
                       </div>
@@ -129,7 +134,7 @@ const InsuranceSection = () => {
                       {/* Price */}
                       <div className="col-span-3">
                         <label
-                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
+                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400 dark:text-gray-800'}`}
                         >
                           <FormattedMessage
                             id="RESERVATION.ADD.INSURANCE.PRICE"
@@ -145,7 +150,6 @@ const InsuranceSection = () => {
                           }`}
                           min={service.specialPrice}
                           max={service.defaultPrice}
-                          step="0.01"
                           value={currentPrice}
                           disabled={!isSelected}
                           onChange={(e) => {
@@ -175,7 +179,7 @@ const InsuranceSection = () => {
                         />
                         {service.specialPrice !== service.defaultPrice && (
                           <p
-                            className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}
+                            className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400 dark:text-gray-800'}`}
                           >
                             Min: {service.specialPrice} | Max: {service.defaultPrice}
                           </p>
@@ -186,7 +190,7 @@ const InsuranceSection = () => {
                       <div className="col-span-3">
                         <label
                           className={`text-xs text-center block ${
-                            isSelected ? 'text-gray-600' : 'text-gray-400'
+                            isSelected ? 'text-gray-600' : 'text-gray-400 dark:text-gray-800'
                           }`}
                         >
                           <FormattedMessage
@@ -309,7 +313,12 @@ const AdditionalServicesSection = () => {
                 };
               });
 
-            const updateServiceQuantity = (serviceId: string, quantity: number, price: number) => {
+            const updateServiceQuantity = (
+              serviceId: string,
+              quantity: number,
+              price: number,
+              isDailyPrice: boolean
+            ) => {
               const currentServices: ReservationRequestItem[] = form.values.reservationItems || [];
 
               if (quantity > 0) {
@@ -333,7 +342,8 @@ const AdditionalServicesSection = () => {
                     itemId: '',
                     additionalServiceId: serviceId,
                     quantity,
-                    price
+                    price,
+                    isDailyPrice
                   };
                   form.setFieldValue('reservationItems', [...currentServices, newService]);
                 }
@@ -363,19 +373,23 @@ const AdditionalServicesSection = () => {
                     <div
                       key={service.id}
                       className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
-                        isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-gray-50'
+                        isSelected
+                          ? 'border-green-500 bg-green-300'
+                          : 'border-gray-200 bg-gray-50 dark:bg-[#15171c]'
                       }`}
                     >
                       {/* Service Name */}
                       <div className="col-span-4">
                         <label
                           className={`text-sm font-medium ${
-                            isSelected ? 'text-gray-900' : 'text-gray-500'
+                            isSelected ? 'text-gray-900 dark:text-black' : 'text-gray-500'
                           }`}
                         >
                           {getServiceName(service, intl.locale)}
                         </label>
-                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                        <p
+                          className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400 dark:text-gray-800'}`}
+                        >
                           Max: {service.maxQuantity} {service.unit}(s)
                         </p>
                       </div>
@@ -383,12 +397,18 @@ const AdditionalServicesSection = () => {
                       {/* Price */}
                       <div className="col-span-3">
                         <label
-                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400'}`}
+                          className={`text-xs ${isSelected ? 'text-gray-600' : 'text-gray-400 dark:text-gray-800'}`}
                         >
                           <FormattedMessage
                             id="RESERVATION.ADD.ADDITIONAL_SERVICES.PRICE"
                             defaultMessage="Price"
                           />
+                          {service.isDailyPrice && (
+                            <span className="text-red-400 text-[10px]">
+                              {' '}
+                              / {intl.formatMessage({ id: 'RESERVATIONS.TYPE_OF_RENT.DAILY' })}
+                            </span>
+                          )}
                         </label>
                         <input
                           type="number"
@@ -399,31 +419,52 @@ const AdditionalServicesSection = () => {
                           }`}
                           min={service.specialPrice}
                           max={service.defaultPrice}
-                          step="0.01"
                           value={price}
                           disabled={!isSelected}
                           onChange={(e) => {
                             const value = parseFloat(e.target.value);
-                            updateServiceQuantity(service.id, quantity, value);
+                            updateServiceQuantity(
+                              service.id,
+                              quantity,
+                              value,
+                              service.isDailyPrice
+                            );
                           }}
                           onBlur={(e) => {
                             const value = parseFloat(e.target.value);
                             // If field is empty or NaN, set to minimum price
                             if (!value || isNaN(value)) {
-                              updateServiceQuantity(service.id, quantity, service.specialPrice);
+                              updateServiceQuantity(
+                                service.id,
+                                quantity,
+                                service.specialPrice,
+                                service.isDailyPrice
+                              );
                               return;
                             }
                             // Enforce minimum price validation
                             if (value < service.specialPrice) {
-                              updateServiceQuantity(service.id, quantity, service.specialPrice);
+                              updateServiceQuantity(
+                                service.id,
+                                quantity,
+                                service.specialPrice,
+                                service.isDailyPrice
+                              );
                             }
                             // Enforce maximum price validation
                             if (value > service.defaultPrice) {
-                              updateServiceQuantity(service.id, quantity, service.defaultPrice);
+                              updateServiceQuantity(
+                                service.id,
+                                quantity,
+                                service.defaultPrice,
+                                service.isDailyPrice
+                              );
                             }
                           }}
                         />
-                        <p className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400'}`}>
+                        <p
+                          className={`text-xs ${isSelected ? 'text-gray-500' : 'text-gray-400 dark:text-gray-800'}`}
+                        >
                           Min: {service.specialPrice} | Max: {service.defaultPrice}
                         </p>
                       </div>
@@ -432,7 +473,7 @@ const AdditionalServicesSection = () => {
                       <div className="col-span-3">
                         <label
                           className={`text-xs text-center block ${
-                            isSelected ? 'text-gray-600' : 'text-gray-400'
+                            isSelected ? 'text-gray-600' : 'text-gray-400 dark:text-gray-800'
                           }`}
                         >
                           <FormattedMessage
@@ -451,7 +492,12 @@ const AdditionalServicesSection = () => {
                             onClick={() => {
                               if (isSelected && quantity > 0) {
                                 const newQuantity = Math.max(0, quantity - 1);
-                                updateServiceQuantity(service.id, newQuantity, priceOrDefault);
+                                updateServiceQuantity(
+                                  service.id,
+                                  newQuantity,
+                                  priceOrDefault,
+                                  service.isDailyPrice
+                                );
                               }
                             }}
                             disabled={!isSelected || quantity <= 0}
@@ -473,14 +519,24 @@ const AdditionalServicesSection = () => {
                             onChange={(e) => {
                               const value = parseInt(e.target.value);
                               if (!isNaN(value) && value >= 1 && value <= service.maxQuantity) {
-                                updateServiceQuantity(service.id, value, priceOrDefault);
+                                updateServiceQuantity(
+                                  service.id,
+                                  value,
+                                  priceOrDefault,
+                                  service.isDailyPrice
+                                );
                               }
                             }}
                             onBlur={(e) => {
                               const value = parseInt(e.target.value);
                               // If field is empty or NaN, set to minimum quantity (1)
                               if (!value || isNaN(value) || value < 1) {
-                                updateServiceQuantity(service.id, 1, priceOrDefault);
+                                updateServiceQuantity(
+                                  service.id,
+                                  1,
+                                  priceOrDefault,
+                                  service.isDailyPrice
+                                );
                                 return;
                               }
                               // Enforce maximum quantity validation
@@ -488,7 +544,8 @@ const AdditionalServicesSection = () => {
                                 updateServiceQuantity(
                                   service.id,
                                   service.maxQuantity,
-                                  priceOrDefault
+                                  priceOrDefault,
+                                  service.isDailyPrice
                                 );
                               }
                             }}
@@ -505,10 +562,20 @@ const AdditionalServicesSection = () => {
                             onClick={() => {
                               if (quantity === 0) {
                                 // First click sets quantity to 1
-                                updateServiceQuantity(service.id, 1, priceOrDefault);
+                                updateServiceQuantity(
+                                  service.id,
+                                  1,
+                                  priceOrDefault,
+                                  service.isDailyPrice
+                                );
                               } else if (isSelected) {
                                 const newQuantity = Math.min(service.maxQuantity, quantity + 1);
-                                updateServiceQuantity(service.id, newQuantity, priceOrDefault);
+                                updateServiceQuantity(
+                                  service.id,
+                                  newQuantity,
+                                  priceOrDefault,
+                                  service.isDailyPrice
+                                );
                               }
                             }}
                             disabled={isSelected && quantity >= service.maxQuantity}
@@ -523,7 +590,14 @@ const AdditionalServicesSection = () => {
                         {isSelected && (
                           <button
                             type="button"
-                            onClick={() => updateServiceQuantity(service.id, 0, priceOrDefault)}
+                            onClick={() =>
+                              updateServiceQuantity(
+                                service.id,
+                                0,
+                                priceOrDefault,
+                                service.isDailyPrice
+                              )
+                            }
                             className="btn btn-sm btn-icon btn-danger"
                             title={intl.formatMessage({
                               id: 'COMMON.REMOVE',
@@ -560,6 +634,7 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
   const calculateTotalPrice = () => {
     const dailyRate = parseFloat(form.values.dailyRate) || 0;
     const numberOfDays = parseFloat(form.values.numberOfDays) || 0;
+    const discount = parseFloat(form.values.discount) || 0;
     const additionalServices: ReservationRequestItem[] = form.values.reservationItems || [];
     const violations: any[] = form.values.selectedViolations || [];
     const maintenance: any[] = form.values.selectedMaintenance || [];
@@ -570,7 +645,10 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
     // Calculate additional services cost
     const servicesCost = additionalServices.reduce((total, service) => {
       const quantity = service.quantity || 0;
-      const price = service.price || 0;
+      const price =
+        service.isDailyPrice || service.type === 'insurance'
+          ? service.price * numberOfDays
+          : service.price || 0;
       return total + quantity * price;
     }, 0);
 
@@ -582,7 +660,7 @@ const TotalPriceComponent = ({ form }: { form: any }) => {
       return total + (item.amount || 0);
     }, 0);
 
-    return rentalCost + servicesCost + violationsCost + maintenanceCost;
+    return rentalCost + servicesCost + violationsCost + maintenanceCost - discount;
   };
 
   const totalAmount = calculateTotalPrice();

@@ -1400,6 +1400,7 @@
   "RESERVATION.DROPOFF.KM_RECEIPT_TIME": "المسافة المقطوعة وقت الاستلام",
   "RESERVATION.DROPOFF.ADDITIONAL_KM": "كيلومترات إضافية",
   "RESERVATION.DROPOFF.ALLOWED_MILEAGE": "المسافة المسموحة",
+  "RESERVATION.DROPOFF.ADDITIONAL_MILEAGE_RATE": "سعر الكيلومتر الإضافي",
   "RESERVATION.VALIDATION.MILEAGE_PICKUP_REQUIRED": "عدد الكيلومترات عند الاستلام مطلوب",
   "RESERVATION.VALIDATION.FUEL_STATUS_PICKUP_REQUIRED": "حالة الوقود عند الاستلام مطلوبة",
   "RESERVATION.VALIDATION.PICKUP_DATE_REQUIRED": "تاريخ الاستلام مطلوب",

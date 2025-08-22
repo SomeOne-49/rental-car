@@ -376,7 +376,6 @@ const AddPricingPolicyPage = () => {
                         <input
                           type="number"
                           min="0"
-                          step="0.01"
                           className="input flex-1"
                           value={basePricing[`${period}MinimumPrice` as keyof PricingData]}
                           onChange={(e) =>
@@ -400,7 +399,6 @@ const AddPricingPolicyPage = () => {
                         <input
                           type="number"
                           min="0"
-                          step="0.01"
                           className="input flex-1"
                           value={basePricing[`${period}MaximumPrice` as keyof PricingData]}
                           onChange={(e) =>
@@ -447,7 +445,6 @@ const AddPricingPolicyPage = () => {
                         <input
                           type="number"
                           min="0"
-                          step="0.01"
                           className="input flex-1"
                           value={basePricing[`${period}ExtraKilometersPrice` as keyof PricingData]}
                           onChange={(e) =>
@@ -570,7 +567,6 @@ const AddPricingPolicyPage = () => {
                           <input
                             type="number"
                             min="0"
-                            step="0.01"
                             className="input flex-1"
                             value={event[`${period}MinimumPrice` as keyof CustomEvent] as number}
                             onChange={(e) =>
@@ -595,7 +591,6 @@ const AddPricingPolicyPage = () => {
                           <input
                             type="number"
                             min="0"
-                            step="0.01"
                             className="input flex-1"
                             value={event[`${period}MaximumPrice` as keyof CustomEvent] as number}
                             onChange={(e) =>
@@ -644,7 +639,6 @@ const AddPricingPolicyPage = () => {
                           <input
                             type="number"
                             min="0"
-                            step="0.01"
                             className="input flex-1"
                             value={
                               event[`${period}ExtraKilometersPrice` as keyof CustomEvent] as number

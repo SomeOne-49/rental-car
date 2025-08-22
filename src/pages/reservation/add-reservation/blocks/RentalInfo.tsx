@@ -874,7 +874,6 @@ const DailyRateField = () => {
                     className="input"
                     min={minPrice || 0}
                     max={maxPrice || undefined}
-                    step="0.01"
                     placeholder={placeholder}
                     value={field.value || ''}
                     onChange={(e) => {
@@ -946,7 +945,6 @@ const DiscountField = () => {
             type="number"
             className="input"
             min="0"
-            step="0.01"
             placeholder={intl.formatMessage({
               id: 'RESERVATION.ADD.RENTAL_INFO.DISCOUNT.PLACEHOLDER',
               defaultMessage: 'Enter discount amount'

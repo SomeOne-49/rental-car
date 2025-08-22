@@ -60,8 +60,9 @@ const AdditionalServiceModal = ({
     descriptionTr: editingAdditionalService?.descriptionTr || '',
     defaultPrice: editingAdditionalService?.defaultPrice || 0,
     specialPrice: editingAdditionalService?.specialPrice || 0,
-    maxQuantity: editingAdditionalService?.maxQuantity || 1,
-    image: null as File | null
+    maxQuantity: editingAdditionalService?.maxQuantity || 0,
+    image: null as File | null,
+    isDailyPrice: editingAdditionalService?.isDailyPrice || false
   });
   const [priceError, setPriceError] = useState<string | null>(null);
 
@@ -106,8 +107,9 @@ const AdditionalServiceModal = ({
         descriptionTr: editingAdditionalService.descriptionTr || '',
         defaultPrice: editingAdditionalService.defaultPrice || 0,
         specialPrice: editingAdditionalService.specialPrice || 0,
-        maxQuantity: editingAdditionalService.maxQuantity || 1,
-        image: null
+        maxQuantity: editingAdditionalService.maxQuantity || 0,
+        image: null,
+        isDailyPrice: editingAdditionalService.isDailyPrice || false
       });
     } else {
       setFormData({
@@ -120,7 +122,8 @@ const AdditionalServiceModal = ({
         defaultPrice: 0,
         specialPrice: 0,
         maxQuantity: 1,
-        image: null
+        image: null,
+        isDailyPrice: false
       });
     }
     setPriceError(null); // Reset price error when modal opens/closes
@@ -143,6 +146,7 @@ const AdditionalServiceModal = ({
         const updateRequest: UpdateAdditionalServiceRequest = {
           id: editingAdditionalService.id,
           type: type,
+          status: true,
           nameEn: formData.nameEn,
           nameAr: formData.nameAr || formData.nameEn,
           nameTr: formData.nameTr || formData.nameEn,
@@ -151,9 +155,10 @@ const AdditionalServiceModal = ({
           descriptionTr: formData.descriptionTr || formData.descriptionEn,
           unit: 'piece',
           defaultPrice: formData.defaultPrice,
-          specialPrice: formData.defaultPrice * 0.9,
+          specialPrice: formData.specialPrice,
           maxQuantity: formData.maxQuantity,
-          imageFile: formData.image || undefined
+          imageFile: formData.image || undefined,
+          isDailyPrice: type === 'insurance' ? true : formData.isDailyPrice
         };
 
         const response = await updateAdditionalService(updateRequest);
@@ -186,7 +191,8 @@ const AdditionalServiceModal = ({
           specialPrice: formData.specialPrice,
           maxQuantity: formData.maxQuantity,
           status: true,
-          imageFile: formData.image || undefined
+          imageFile: formData.image || undefined,
+          isDailyPrice: type === 'insurance' ? true : formData.isDailyPrice
         };
 
         const response = await createAdditionalService(createRequest);
@@ -215,7 +221,8 @@ const AdditionalServiceModal = ({
         defaultPrice: 0,
         specialPrice: 0,
         maxQuantity: 1,
-        image: null
+        image: null,
+        isDailyPrice: false
       });
 
       onSuccess();
@@ -453,7 +460,6 @@ const AdditionalServiceModal = ({
                       type="number"
                       required
                       min="0"
-                      step="0.01"
                       className={`input pl-8 ${priceError ? 'border-red-500' : ''}`}
                       value={formData.defaultPrice}
                       onChange={(e) => {
@@ -490,7 +496,6 @@ const AdditionalServiceModal = ({
                     <input
                       type="number"
                       min="0"
-                      step="0.01"
                       className={`input pl-8 ${priceError ? 'border-red-500' : ''}`}
                       value={formData.specialPrice}
                       onChange={(e) => {
@@ -544,6 +549,28 @@ const AdditionalServiceModal = ({
                   })}
                 />
               </div>
+              {type !== 'insurance' && (
+                <div className="">
+                  <label className="form-label mb-2 flex gap-2 items-center">
+                    <div className="switch switch-sm">
+                      <input
+                        type="checkbox"
+                        checked={formData.isDailyPrice}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            isDailyPrice: e.target.checked
+                          }))
+                        }
+                      />
+                    </div>
+                    <FormattedMessage
+                      id={'ADDITIONAL_SERVICES.FORM.IS_DAILY_PRICE'}
+                      defaultMessage={'Is Daily Price'}
+                    />
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">
