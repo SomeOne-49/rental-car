@@ -2,7 +2,6 @@ import { createViolation, ViolationModel, updateViolation } from '@/api/violatio
 import { ResponseModel } from '@/api/response';
 import { getCustomerDetails } from '@/api/customers';
 import { VehicleSearch } from '@/pages/driver/add-driver/blocks/VehicleSearch';
-import { ReservationSearch } from '@/pages/violation/add-violation/ReservationSearch';
 import { ViolationTypeDropdownSearch } from './ViolationTypeDropdownSearch';
 import { CustomerSearch } from '@/components';
 import axios, { AxiosError } from 'axios';
@@ -14,6 +13,7 @@ import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { CircularProgress } from '@mui/material';
+import { ReservationSearch } from '@/components/blocks/ReservationSearch';
 
 const SaveButtonPortal = ({
   formId,
@@ -100,27 +100,48 @@ const ViolationFormComponent = ({
   const [selectedStatus, setSelectedStatus] = useState<'unpaid' | 'paid'>(
     (violation?.status as 'unpaid' | 'paid') || 'unpaid'
   );
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>(
-    customerId || violation?.customerId || ''
-  );
-  const [isCustomerCleared, setIsCustomerCleared] = useState(false);
-  const [searchParams] = useSearchParams();
+  const [selectedCustomer, setSelectedCustomer] = useState<{
+    id: string;
+    name: string;
+  }>({ id: customerId || violation?.customerId || '', name: customerName || '' });
+  const [selectedVehicle, setSelectedVehicle] = useState<{
+    id: string;
+    plate: string;
+  }>({
+    id: vehicleId || violation?.vehicleId || '',
+    plate: vehiclePlate || violation?.vehiclePlate || ''
+  });
+
   const intl = useIntl();
   const { enqueueSnackbar } = useSnackbar();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formId = 'violation-form';
 
-  // Get customer details for reservation display
-  const { data: customerDetails } = useQuery({
-    queryKey: ['customer-details', customerId],
-    queryFn: () => getCustomerDetails(customerId!),
-    enabled: Boolean(customerId)
-  });
+  const handleSelectReservation = (reservation: {
+    customerId: string;
+    customerName: string;
+    vehiclePlate: string;
+    vehicleId: string;
+  }) => {
+    setSelectedCustomer({
+      id: reservation.customerId,
+      name: reservation.customerName
+    });
+    setSelectedVehicle({
+      id: reservation.vehicleId,
+      plate: reservation.vehiclePlate
+    });
+  };
+
+  const handleEmptyReservation = () => {
+    setSelectedCustomer({ id: '', name: '' });
+    setSelectedVehicle({ id: '', plate: '' });
+  };
 
   // Create reservation display text similar to ReservationSearch
   const reservationDisplayText =
-    reservationId && (customerName || customerDetails?.fullName) && vehiclePlate
-      ? `#${reservationId.slice(-12)} - ${customerName || customerDetails?.fullName} - ${vehiclePlate}`
+    reservationId && selectedCustomer.name && vehiclePlate
+      ? `${selectedCustomer.name} - ${vehiclePlate}`
       : reservationId;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -175,6 +196,8 @@ const ViolationFormComponent = ({
             }
             required={false}
             place="bottom"
+            onSelect={(val) => handleSelectReservation(val)}
+            onEmpty={handleEmptyReservation}
           />
         )}
 
@@ -203,85 +226,39 @@ const ViolationFormComponent = ({
             <label className="form-label">
               <FormattedMessage id="VIOLATION.FORM.CUSTOMER" />
             </label>
-            {reservationId ? (
-              <>
-                <input
-                  name="customerId"
-                  type="text"
-                  className="input"
-                  value={customerName || ''}
-                  disabled
-                  readOnly
-                />
-              </>
-            ) : (
-              <CustomerSearch
-                value={selectedCustomerId}
-                onChange={(newCustomerId) => {
-                  setSelectedCustomerId(newCustomerId);
-                  setIsCustomerCleared(!newCustomerId);
-                }}
-                initialCustomer={
-                  !isCustomerCleared && (customerId || violation?.customerId)
-                    ? {
-                        id: customerId || violation?.customerId || '',
-                        name: customerName || customerDetails?.fullName
-                      }
-                    : undefined
-                }
-                place="bottom"
-                name="customerId"
+            <>
+              <input
+                type="text"
+                className="input"
+                value={selectedCustomer.name || ''}
+                disabled
+                readOnly
               />
-            )}
+              <input
+                name="customerId"
+                type="text"
+                className="hidden"
+                value={selectedCustomer.id || ''}
+              />
+            </>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <label className="form-label">
               <FormattedMessage id="VIOLATION.FORM.VEHICLE" />
             </label>
-            {reservationId ? (
-              <>
-                <input
-                  type="text"
-                  className="input"
-                  value={vehiclePlate || violation?.vehiclePlate || ''}
-                  disabled
-                  readOnly
-                />
-                <input
-                  type="hidden"
-                  name="vehicleId"
-                  value={vehicleId || violation?.vehicleId || ''}
-                />
-                <input type="hidden" name="ident" value="" />
-                <input
-                  type="hidden"
-                  name="plate"
-                  value={vehiclePlate || violation?.vehiclePlate || ''}
-                />
-              </>
-            ) : (
-              <VehicleSearch
-                initialSearch={
-                  (violation &&
-                    violation.vehicleId &&
-                    violation.vehiclePlate && {
-                      id: violation.vehicleId,
-                      plate: violation.vehiclePlate
-                    }) ||
-                  (searchParams.get('vehicleId') &&
-                    searchParams.get('plate') &&
-                    searchParams.get('vehicleId') !== '' &&
-                    searchParams.get('plate') !== '' && {
-                      id: searchParams.get('vehicleId')!,
-                      plate: searchParams.get('plate')!
-                    }) ||
-                  undefined
-                }
-                place="bottom"
-                required
+            <>
+              <input
+                type="text"
+                className="input"
+                value={selectedVehicle.plate || ''}
+                disabled
+                readOnly
               />
-            )}
+              <input type="hidden" name="vehicleId" value={selectedVehicle.id || ''} />
+              <input type="hidden" name="ident" value="" />
+              <input type="hidden" name="plate" value={selectedVehicle.plate || ''} />
+            </>
           </div>
         </div>
 

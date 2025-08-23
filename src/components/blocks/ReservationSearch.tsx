@@ -11,16 +11,26 @@ interface ReservationSearchProps {
   initialSearch?: {
     id: string;
     customerId: string;
+    customerName?: string;
     vehiclePlate: string;
   };
   required?: boolean;
   place?: 'top' | 'bottom';
+  onSelect: (reservation: {
+    customerId: string;
+    customerName: string;
+    vehiclePlate: string;
+    vehicleId: string;
+  }) => void;
+  onEmpty: () => void;
 }
 
 export const ReservationSearch = ({
   initialSearch,
   required = false,
-  place = 'bottom'
+  place = 'bottom',
+  onSelect,
+  onEmpty
 }: ReservationSearchProps) => {
   const { formatMessage } = useIntl();
   const [privateSearch, setPrivateSearch] = useState('');
@@ -28,6 +38,7 @@ export const ReservationSearch = ({
     | {
         id: string;
         customerId: string;
+        customerName: string;
         vehiclePlate: string;
       }
     | undefined
@@ -56,12 +67,6 @@ export const ReservationSearch = ({
         sorting: [{ id: 'createdAt', desc: true }]
       }),
     enabled: true
-  });
-
-  const { data: customerDetails } = useQuery({
-    queryKey: ['customer-details', initialSearch?.customerId],
-    queryFn: () => getCustomerDetails(initialSearch?.customerId!),
-    enabled: Boolean(initialSearch?.customerId)
   });
 
   // Update reservations when new data arrives
@@ -115,23 +120,26 @@ export const ReservationSearch = ({
   // Update search display when reservation is selected
   useEffect(() => {
     if (selectedReservation) {
-      const displayText = `#${selectedReservation.id.slice(-12)} - ${customerDetails?.fullName} - ${selectedReservation.vehiclePlate}`;
+      const displayText = [selectedReservation?.customerName, selectedReservation.vehiclePlate]
+        .filter((item) => Boolean(item))
+        .join(' | ');
       setPrivateSearch(displayText);
     }
-  }, [selectedReservation, customerDetails]);
+  }, [selectedReservation]);
 
   // Set initial values from props in edit mode
   useEffect(() => {
-    if (initialSearch && customerDetails?.fullName) {
-      const displayText = `#${initialSearch.id.slice(-Math.min(12, initialSearch.id.length))} - ${customerDetails.fullName} - ${initialSearch.vehiclePlate}`;
+    if (initialSearch) {
+      const displayText = `${initialSearch.customerName} - ${initialSearch.vehiclePlate}`;
       setPrivateSearch(displayText);
       setSelectedReservation({
         id: initialSearch.id,
         customerId: initialSearch.customerId || '',
+        customerName: initialSearch.customerName || '',
         vehiclePlate: initialSearch.vehiclePlate
       });
     }
-  }, [initialSearch, customerDetails]);
+  }, [initialSearch]);
 
   // Calculate total row count for infinite loader
   const rowCount = hasNextPage ? allReservations.length + 1 : allReservations.length;
@@ -164,6 +172,7 @@ export const ReservationSearch = ({
             onClick={() => {
               setPrivateSearch('');
               setSelectedReservation(undefined);
+              onEmpty();
             }}
           >
             <KeenIcon icon="cross" />
@@ -233,15 +242,22 @@ export const ReservationSearch = ({
                                     const reservationData = {
                                       id: reservation.id,
                                       customerId: reservation.customerId,
+                                      customerName: reservation.customerFullName || '',
                                       vehiclePlate: reservation.vehiclePlate || 'No Plate'
                                     };
                                     setSelectedReservation(reservationData);
                                     setHovered(false);
+                                    onSelect({
+                                      customerId: reservation.customerId,
+                                      customerName: reservation.customerFullName || '',
+                                      vehiclePlate: reservation.vehiclePlate || 'No Plate',
+                                      vehicleId: reservation.vehicleId
+                                    });
                                   }}
                                 >
                                   <div className="flex justify-between items-center">
                                     <span className="font-semibold text-sm text-gray-800">
-                                      #{reservation.id.slice(-8)} - {reservation.customerFullName}
+                                      {reservation.customerFullName}
                                     </span>
                                     <span
                                       className={`text-xs font-medium ${getStatusColor(reservation.status)}`}
@@ -250,7 +266,15 @@ export const ReservationSearch = ({
                                     </span>
                                   </div>
                                   <div className="flex justify-between items-center text-xs text-gray-600">
-                                    <span className="font-mono">{reservation.vehiclePlate}</span>
+                                    <span className="font-mono">
+                                      {[
+                                        reservation.vehiclePlate,
+                                        reservation.vehicleBrand,
+                                        reservation.vehicleModel
+                                      ]
+                                        .filter((item) => Boolean(item))
+                                        .join(' | ')}
+                                    </span>
                                     <span>
                                       {reservation.pickUpDate} → {reservation.dropOffDate}
                                     </span>
