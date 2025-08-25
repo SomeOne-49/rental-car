@@ -9,21 +9,25 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
+import { CalendarRange } from 'lucide-react';
 import MaintenanceModal from './MaintenanceModal';
 import ViolationModal from './ViolationModal';
+import ExtendReservationModal from '../../components/ExtendReservationModal';
 
 interface ToolbarProps {
   reservation?: ReservationDetails | null;
   customer?: CustomerDetails | null;
   onMaintenanceSuccess?: () => void;
   onViolationSuccess?: () => void;
+  onReservationUpdate?: () => void;
 }
 
 const Toolbar = ({
   reservation,
   customer,
   onMaintenanceSuccess,
-  onViolationSuccess
+  onViolationSuccess,
+  onReservationUpdate
 }: ToolbarProps) => {
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
@@ -32,6 +36,7 @@ const Toolbar = ({
   const navigate = useAppRouting();
   const [isMaintenanceModalOpen, setIsMaintenanceModalOpen] = useState(false);
   const [isViolationModalOpen, setIsViolationModalOpen] = useState(false);
+  const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
 
   const handleOpenMaintenanceModal = () => {
     if (reservation) {
@@ -86,8 +91,17 @@ const Toolbar = ({
             <FormattedMessage id="VEHICLE.TOOLBAR.VIOLATIONS" />
           </button>
 
+          <button
+            onClick={() => setIsExtendModalOpen(true)}
+            disabled={!reservation}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-blue-500 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white transition-colors"
+          >
+            <CalendarRange className="w-4 h-4" />
+            <FormattedMessage id="RESERVATIONS.ACTIONS.EXTEND" />
+          </button>
+
           <a href={`/reservations/handover/${id}`}>
-            <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-blue-500 rounded-md">
+            <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-amber-500 rounded-md">
               <ExtendIcon className="w-4 h-4" /> <FormattedMessage id="RESERVATIONS.HANDOVER" />
             </button>
           </a>
@@ -121,6 +135,19 @@ const Toolbar = ({
           </button>
         </div>
       </div>
+
+      {/* Extend Reservation Modal */}
+      {reservation && (
+        <ExtendReservationModal
+          open={isExtendModalOpen}
+          onClose={() => setIsExtendModalOpen(false)}
+          reservation={reservation}
+          onSuccess={() => {
+            onReservationUpdate?.();
+            setIsExtendModalOpen(false);
+          }}
+        />
+      )}
 
       {/* Maintenance Modal */}
       {reservation && (

@@ -110,9 +110,11 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
     <div className="mt-5 grid xl:grid-cols-2 gap-5">
       {/* Pay Details */}
       <div className="border border-dashed border-gray-300 rounded-lg p-4">
-        <h2 className="font-semibold mb-4 text-dark dark:text-white/70">
-          <FormattedMessage id="RESERVATION.PAY_DETAILS.TITLE" />
-        </h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="font-semibold text-dark dark:text-white/70">
+            <FormattedMessage id="RESERVATION.PAY_DETAILS.TITLE" />
+          </h2>
+        </div>
         <div className="space-y-3">
           {payDetails.items.map((item, index) => (
             <div key={index} className="flex justify-between items-center">

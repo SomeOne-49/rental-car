@@ -10,7 +10,7 @@ import {
 } from '@/components/menu';
 import { toAbsoluteUrl } from '@/utils';
 import { ColumnDef } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -26,6 +26,8 @@ import {
 import React from 'react';
 import ExtendIcon from '@/assets/svg/Extend';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
+import { CalendarRange } from 'lucide-react';
+import ExtendReservationModal from './ExtendReservationModal';
 
 type ReservationsGridViewProps = {
   searchQuery: string;
@@ -41,10 +43,17 @@ export default function ReservationsGridView({
   const dialogs = useDialogs();
 
   const [dataGridKey, setDataGridKey] = useState(Date.now());
+  const [extendModalOpen, setExtendModalOpen] = useState(false);
+  const [selectedReservation, setSelectedReservation] = useState<ReservationDetails | null>(null);
 
-  const refetch = () => {
+  const refetch = useCallback(() => {
     setDataGridKey(Date.now());
-  };
+  }, []);
+
+  const handleExtendClick = useCallback((reservation: ReservationDetails) => {
+    setSelectedReservation(reservation);
+    setExtendModalOpen(true);
+  }, []);
 
   const reservationColumns = useMemo<ColumnDef<ReservationDetails>[]>(
     () => [
@@ -168,6 +177,13 @@ export default function ReservationsGridView({
                 className="size-7.5"
               />
             </Link>
+            <button
+              onClick={() => handleExtendClick(row.original)}
+              className="size-7.5 flex flex-col items-center justify-center hover:bg-blue-50 rounded transition-colors"
+              title={intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.EXTEND' })}
+            >
+              <CalendarRange className="size-5 text-blue-600" />
+            </button>
             <Link
               to={`/reservations/handover/${row.original.id}`}
               className="size-7.5 flex flex-col items-center justify-center"
@@ -220,19 +236,38 @@ export default function ReservationsGridView({
         )
       }
     ],
-    [intl]
+    [intl, dialogs, enqueueSnackbar, refetch, handleExtendClick]
   );
 
   return (
-    <DataGrid
-      key={`reservations-${dataGridKey}`}
-      columns={reservationColumns}
-      onFetchData={async (params) =>
-        customerId ? await getReservationsByCustomer(params, customerId) : getReservations(params)
-      }
-      serverSide={true}
-      pagination={{ size: 10 }}
-      filters={[...(searchQuery.length > 0 ? [{ id: '__any', value: searchQuery }] : [])]}
-    />
+    <>
+      <DataGrid
+        key={`reservations-${dataGridKey}`}
+        columns={reservationColumns}
+        onFetchData={async (params) =>
+          customerId ? await getReservationsByCustomer(params, customerId) : getReservations(params)
+        }
+        serverSide={true}
+        pagination={{ size: 10 }}
+        filters={[...(searchQuery.length > 0 ? [{ id: '__any', value: searchQuery }] : [])]}
+      />
+
+      {/* Extend Reservation Modal */}
+      {selectedReservation && (
+        <ExtendReservationModal
+          open={extendModalOpen}
+          onClose={() => {
+            setExtendModalOpen(false);
+            setSelectedReservation(null);
+          }}
+          reservation={selectedReservation}
+          onSuccess={() => {
+            refetch();
+            setExtendModalOpen(false);
+            setSelectedReservation(null);
+          }}
+        />
+      )}
+    </>
   );
 }

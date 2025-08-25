@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { KeenIcon } from '@/components';
-import { getCustomers, CustomerDetails, exportCustomerReport } from '@/api/customers.ts';
-import { Paginated } from '@/api/common.ts';
+import { exportCustomerReport } from '@/api/customers.ts';
 import { Download, Filter, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 // import CustomersGridView from '../components/CustomersGridView.tsx';
@@ -13,6 +12,7 @@ import CustomersCardsView from '../components/CustomersCardsView';
 import { useExportLoading } from '@/pages/reports/context/ExportLoadingHooks';
 import { downloadFile } from '@/utils';
 import { enqueueSnackbar } from 'notistack';
+import { useGetCustomerCount } from '@/api/hooks';
 
 type ViewMode = 'grid' | 'card';
 
@@ -23,25 +23,17 @@ type CustomerListProps = {
 function CustomerList({ fetchCustomerStats }: CustomerListProps) {
   const intl = useIntl();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [customers, setCustomers] = useState<Paginated<CustomerDetails>>();
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [refreshKey, setRefreshKey] = useState(0);
   const { isExporting, startExporting, stopExporting } = useExportLoading();
 
-  useEffect(() => {
-    (async () => {
-      const customers = await getCustomers({
-        pageIndex: 0,
-        pageSize: 1,
-        filters: [
-          {
-            id: '__any',
-            value: searchQuery
-          }
-        ]
-      });
-      setCustomers(customers);
-    })();
-  }, [searchQuery]);
+  // Use React Query for customer count
+  const { data: customerCount = 0 } = useGetCustomerCount(searchQuery);
+
+  // Function to refresh both views when a customer is deleted
+  const refreshViews = () => {
+    setRefreshKey(prev => prev + 1);
+  };
 
   const handleExport = async () => {
     try {
@@ -87,7 +79,7 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
           <h4 className="text-sm font-thin text-[#B5B5C3]">
             <FormattedMessage
               id="CUSTOMER.LIST.COUNT"
-              values={{ count: customers?.totalCount ?? 0 }}
+              values={{ count: customerCount }}
             />
           </h4>
         </div>
@@ -167,9 +159,19 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
       <div className="gap-cols responsive-card">
         <div className="card-body pt-2 px-2 sm:px-6 pb-7">
           {viewMode === 'grid' ? (
-            <CustomersGridView searchQuery={searchQuery} refetchStats={fetchCustomerStats} />
+            <CustomersGridView 
+              key={`grid-${refreshKey}`}
+              searchQuery={searchQuery} 
+              refetchStats={fetchCustomerStats}
+              onCustomerDeleted={refreshViews}
+            />
           ) : (
-            <CustomersCardsView searchQuery={searchQuery} refetchStats={fetchCustomerStats} />
+            <CustomersCardsView 
+              key={`cards-${refreshKey}`}
+              searchQuery={searchQuery} 
+              refetchStats={fetchCustomerStats}
+              onCustomerDeleted={refreshViews}
+            />
           )}
         </div>
       </div>

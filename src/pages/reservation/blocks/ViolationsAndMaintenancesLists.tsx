@@ -133,7 +133,7 @@ export const ViolationsSection: React.FC<ViolationsSectionProps> = ({ reservatio
         <div>
           <div className="text-center py-4">
             <FormattedMessage
-              id="COMMON.NO_VIOLATIONS"
+              id="RESERVATION.DROPOFF.NO_VIOLATIONS"
               defaultMessage="There are no violations related to this reservation to display."
             />
           </div>
@@ -244,7 +244,7 @@ export const MaintenancesSection: React.FC<MaintenancesSectionProps> = ({ reserv
       ) : maintenances.length === 0 ? (
         <div className="text-center py-4">
           <FormattedMessage
-            id="COMMON.NO_MAINTENANCE"
+            id="RESERVATION.DROPOFF.NO_MAINTENANCES"
             defaultMessage="There are no maintenance related to this reservation to display."
           />
         </div>

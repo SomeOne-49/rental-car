@@ -1,5 +1,7 @@
 import { ReservationDetails } from '@/api/reservations';
+import { PaymentDataGrid } from '@/components/payments';
 import React, { useRef } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { RentalInfoBlock } from './blocks';
 import { CarScratches } from './blocks/CarScratches';
 
@@ -32,6 +34,27 @@ const HandOverPage = ({ reservation }: HandOverPageProps) => {
           vehicleId={reservation?.vehicleId || ''}
           reservationId={reservation?.id || ''}
         />
+
+        {/* Payment Management Section */}
+        {reservation?.id && (
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">
+                <FormattedMessage id="RESERVATION.PAYMENTS.TITLE" defaultMessage="Payments" />
+              </h3>
+            </div>
+            <div className="card-body">
+              <PaymentDataGrid
+                mode="reservation"
+                reservationId={reservation.id}
+                customerId={reservation.customerId}
+                customerFullName={reservation.customerFullName || ''}
+                pickUpUserId={reservation.pickUpUserId}
+                dropOffUserId={reservation.dropOffUserId}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

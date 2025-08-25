@@ -1,18 +1,16 @@
 import { createMaintenance, MaintenanceModel, updateMaintenance } from '@/api/maintenance';
 import { ResponseModel } from '@/api/response';
-import { getCustomerDetails } from '@/api/customers';
 import { MaintenanceTypeDropdownSearch } from './MaintenanceTypeDropdownSearch';
-import { CustomerSearch } from '@/components';
+import { getCustomerDetails } from '@/api/customers';
 import axios, { AxiosError } from 'axios';
 import { format } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import React, { useState, useEffect } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { CircularProgress } from '@mui/material';
 import { ReservationSearch } from '@/components/blocks/ReservationSearch';
+import { useQuery } from '@tanstack/react-query';
 
 const SaveButtonPortal = ({
   formId,
@@ -117,6 +115,11 @@ const MaintenanceFormComponent = ({
   const formId = 'maintenance-form';
 
   // Get customer details for reservation display
+  const { data: customerDetails } = useQuery({
+    queryKey: ['customer-details', selectedCustomer.id],
+    queryFn: () => getCustomerDetails(selectedCustomer.id!),
+    enabled: Boolean(selectedCustomer.id)
+  });
 
   const handleSelectReservation = (reservation: {
     customerId: string;
@@ -138,6 +141,15 @@ const MaintenanceFormComponent = ({
     setSelectedCustomer({ id: '', name: '' });
     setSelectedVehicle({ id: '', plate: '' });
   };
+
+  useEffect(() => {
+    if (customerDetails?.fullName) {
+      setSelectedCustomer((prev) => ({
+        ...prev,
+        name: customerDetails.fullName
+      }));
+    }
+  }, [customerDetails]);
 
   // Create reservation display text similar to ReservationSearch
   const reservationDisplayText =

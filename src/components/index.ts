@@ -17,3 +17,4 @@ export * from './TimePicker';
 export * from './UserProfileData';
 export * from './UserProfileManager';
 export * from './CustomerSearch';
+export * from './payments';

@@ -16,6 +16,7 @@ import { useCurrentUser } from '../hooks/useCurrentUser';
 import { UserModel } from '@/api/user';
 
 export const LOGIN_URL = `/login`;
+export const EMPLOYEE_LOGIN_URL = `/login`;
 export const REGISTER_URL = `/register`;
 export const FORGOT_PASSWORD_URL = `/forgot-password`;
 export const RESET_PASSWORD_URL = `/reset-password`;
@@ -27,6 +28,7 @@ interface AuthContextProps {
   currentUser: UserModel | undefined;
   setCurrentUser: Dispatch<SetStateAction<UserModel | undefined>>;
   login: (email: string, password: string) => Promise<void>;
+  loginEmployee: (username: string, password: string, employeeName: string) => Promise<void>;
   loginWithGoogle?: () => Promise<void>;
   loginWithFacebook?: () => Promise<void>;
   loginWithGithub?: () => Promise<void>;
@@ -120,6 +122,25 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
+  const loginEmployee = async (username: string, password: string, employeeName: string) => {
+    try {
+      const { data: auth } = await axios.post<ResponseModel<AuthModel>>(EMPLOYEE_LOGIN_URL, {
+        username,
+        password,
+        employeeName
+      });
+      saveAuth(auth.result);
+      // Fetch user data after login
+      const result = await refetch();
+      if (result.data) {
+        setCurrentUser(result.data);
+      }
+    } catch (error) {
+      saveAuth(undefined);
+      throw new Error(`Error ${error}`);
+    }
+  };
+
   const register = async (email: string, password: string, password_confirmation: string) => {
     try {
       const { data: auth } = await axios.post(REGISTER_URL, {
@@ -173,6 +194,7 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
         currentUser,
         setCurrentUser,
         login,
+        loginEmployee,
         register,
         requestPasswordResetLink,
         changePassword,

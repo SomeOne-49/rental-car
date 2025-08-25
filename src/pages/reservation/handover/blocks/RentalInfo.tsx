@@ -1,10 +1,14 @@
 import FormikFileUpload from '@/pages/vehicle/add-vehicle/components/FormikFileUpload';
 import { ErrorMessage, Field, FieldProps } from 'formik';
 import { FormattedMessage, useIntl } from 'react-intl';
+import { useSnackbar } from 'notistack';
+import { useMemo } from 'react';
 
 import { AdditionalServicesSection, InsuranceSection } from '../../blocks/AdditionalServices';
 import { AddReservationPageProps } from '../HandOverPage';
 import { DropoffFormSection } from '../../blocks/DropoffForm';
+import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
+import { PaymentForm } from '@/components';
 
 const RentalInfo = (props: AddReservationPageProps) => {
   const { reservation: _reservation, isPickupFlow, isDropoffFlow } = props;
@@ -25,11 +29,12 @@ const RentalInfo = (props: AddReservationPageProps) => {
             />
           )}
         </h3>
+        {_reservation?.vehiclePlate && <CarPlate plate={_reservation?.vehiclePlate} />}
       </div>
       <div className="card-body grid gap-5">
         {_reservation && (
           <>
-            {isPickupFlow && <PickupFormSection />}
+            {isPickupFlow && <PickupFormSection reservation={_reservation} />}
             {isDropoffFlow && <DropoffFormSection reservation={_reservation} />}
           </>
         )}
@@ -39,8 +44,9 @@ const RentalInfo = (props: AddReservationPageProps) => {
 };
 
 // Pickup Form Section Component
-const PickupFormSection = () => {
+const PickupFormSection = ({ reservation }: { reservation?: any }) => {
   const intl = useIntl();
+  const { enqueueSnackbar } = useSnackbar();
 
   return (
     <div className="grid gap-5">
@@ -276,6 +282,23 @@ const PickupFormSection = () => {
 
       <InsuranceSection />
       <AdditionalServicesSection />
+
+      {/* Payment Form Section for Pickup */}
+      {reservation && (
+        <div className="mt-6">
+          <PaymentForm
+            reservationId={reservation.id}
+            customerId={reservation.customerId}
+            customerFullName={reservation.customerName}
+            pickUpUserId={reservation.pickUpUserId}
+            dropOffUserId={reservation.dropOffUserId}
+            onPaymentAdded={(payment) => {
+              // Show success message
+              console.log('Payment added successfully:', payment);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

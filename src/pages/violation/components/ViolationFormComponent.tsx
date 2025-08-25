@@ -1,19 +1,16 @@
 import { createViolation, ViolationModel, updateViolation } from '@/api/violation';
 import { ResponseModel } from '@/api/response';
-import { getCustomerDetails } from '@/api/customers';
-import { VehicleSearch } from '@/pages/driver/add-driver/blocks/VehicleSearch';
 import { ViolationTypeDropdownSearch } from './ViolationTypeDropdownSearch';
-import { CustomerSearch } from '@/components';
 import axios, { AxiosError } from 'axios';
 import { format } from 'date-fns';
 import { useSnackbar } from 'notistack';
 import React, { useState, useEffect } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { CircularProgress } from '@mui/material';
 import { ReservationSearch } from '@/components/blocks/ReservationSearch';
+import { getCustomerDetails } from '@/api/customers';
+import { useQuery } from '@tanstack/react-query';
 
 const SaveButtonPortal = ({
   formId,
@@ -117,6 +114,13 @@ const ViolationFormComponent = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formId = 'violation-form';
 
+  // Get customer details for reservation display
+  const { data: customerDetails } = useQuery({
+    queryKey: ['customer-details', selectedCustomer.id],
+    queryFn: () => getCustomerDetails(selectedCustomer.id!),
+    enabled: Boolean(selectedCustomer.id)
+  });
+
   const handleSelectReservation = (reservation: {
     customerId: string;
     customerName: string;
@@ -138,6 +142,15 @@ const ViolationFormComponent = ({
     setSelectedVehicle({ id: '', plate: '' });
   };
 
+  useEffect(() => {
+    if (customerDetails?.fullName) {
+      setSelectedCustomer((prev) => ({
+        ...prev,
+        name: customerDetails.fullName
+      }));
+    }
+  }, [customerDetails]);
+
   // Create reservation display text similar to ReservationSearch
   const reservationDisplayText =
     reservationId && selectedCustomer.name && vehiclePlate
@@ -149,7 +162,6 @@ const ViolationFormComponent = ({
     setIsSubmitting(true);
 
     const data = new FormData(e.target as HTMLFormElement);
-
     try {
       let res;
       if (violation?.id) {
@@ -217,7 +229,6 @@ const ViolationFormComponent = ({
               />
               <input type="hidden" name="reservationId" value={reservationId} />
             </div>
-            {customerId && <input type="hidden" name="customerId" value={customerId} />}
           </>
         )}
 

@@ -1,4 +1,3 @@
-import { getCustomerDetails } from '@/api/customers';
 import { getReservations, ReservationDetails } from '@/api/reservations';
 import { KeenIcon } from '@/components';
 import { Skeleton } from '@mui/material';

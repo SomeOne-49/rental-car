@@ -374,7 +374,7 @@ const AdditionalServicesSection = () => {
                       key={service.id}
                       className={`grid grid-cols-12 gap-3 p-3 border rounded-lg transition-all duration-200 ${
                         isSelected
-                          ? 'border-green-500 bg-green-300'
+                          ? 'border-green-500 bg-green-50'
                           : 'border-gray-200 bg-gray-50 dark:bg-[#15171c]'
                       }`}
                     >

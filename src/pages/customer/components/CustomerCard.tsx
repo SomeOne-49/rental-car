@@ -1,4 +1,4 @@
-import { deleteCustomer, CustomerDetails } from '@/api/customers';
+import { CustomerDetails } from '@/api/customers';
 import { toAbsoluteUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
@@ -6,21 +6,26 @@ import { useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { STATUS_OPTIONS } from '../constants';
 import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
+import { useDeleteCustomer } from '@/api/hooks';
 
 type CustomerCardProps = {
   customer?: CustomerDetails;
   refetchCustomers: () => void;
   refetchStats?: () => void;
+  onCustomerDeleted?: () => void;
 };
 
 export default function CustomerCard({
   customer,
   refetchStats,
-  refetchCustomers
+  refetchCustomers,
+  onCustomerDeleted
 }: CustomerCardProps) {
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
+  
+  const deleteCustomerMutation = useDeleteCustomer();
 
   if (!customer) {
     return (
@@ -102,12 +107,18 @@ export default function CustomerCard({
               ))
             )
               return;
-            const delRes = await deleteCustomer(customer.id);
-            enqueueSnackbar(delRes.message, {
-              variant: 'success'
-            });
-            refetchCustomers();
-            refetchStats?.();
+              
+            try {
+              const delRes = await deleteCustomerMutation.mutateAsync(customer.id);
+              enqueueSnackbar(delRes.message, {
+                variant: 'success'
+              });
+              onCustomerDeleted?.();
+            } catch (error) {
+              enqueueSnackbar('Failed to delete customer', {
+                variant: 'error'
+              });
+            }
           }}
           className="px-5 py-2 flex gap-2 hover:bg-gray-50"
           title={intl.formatMessage({ id: 'CUSTOMER.GRID.ACTION.DELETE' })}

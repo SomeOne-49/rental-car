@@ -71,6 +71,7 @@ export const MaintenanceTypeDropdownSearch = ({ initialSearch }: MaintenanceType
         onChange={(e) => setPrivateSearch(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
+        required
       />
       <button
         className="btn btn-icon"

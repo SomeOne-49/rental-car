@@ -1,8 +1,8 @@
 import { CustomerDetails, getCustomerDetails } from '@/api/customers';
 import { getReservationDetails, ReservationDetails } from '@/api/reservations';
 import { Container } from '@/components';
+import { PaymentDataGrid } from '@/components/payments';
 import TripList from '@/components/blocks/TripList';
-import VehicleMetrics from '@/components/blocks/VehicleMetrics';
 import VehicleScratchesDisplay from '@/components/blocks/VehicleScratchesDisplay';
 import FileList from '@/components/FileList';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
@@ -16,6 +16,7 @@ import PayAndDayDetails from './blocks/PayAndDayDetails';
 import ReservationCustomerDetail from './blocks/ReservationCustomerDetail';
 import Toolbar from './blocks/Toolbar';
 import { getVehicleDetails, VehicleDTO } from '@/api/cars';
+import ReservationMetrics from './blocks/ReservationMetrics';
 
 const ReservationDetailsPage = () => {
   const intl = useIntl();
@@ -86,114 +87,6 @@ const ReservationDetailsPage = () => {
     ];
   }, [reservation, intl]);
 
-  const reservationMetrics = useMemo(() => {
-    if (!reservation) return undefined;
-
-    // Helper function to extract numeric value from string
-    const extractNumericValue = (value: string | number): number => {
-      if (typeof value === 'number') return value;
-      const numericValue = parseFloat(value.toString().replace(/[^\d.]/g, ''));
-      return isNaN(numericValue) ? 0 : numericValue;
-    };
-
-    // Helper function to calculate realistic percentages
-    const calculateRealisticPercentage = (value: string | number, metricType: string): number => {
-      const numericValue = extractNumericValue(value);
-
-      switch (metricType) {
-        case 'engineHours': {
-          const maxReasonableHours = 72; // 3 days maximum for most reservations
-          return Math.min((numericValue / maxReasonableHours) * 100, 100);
-        }
-        case 'fuelConsumptionRate': {
-          const maxReasonableFuelRate = 3; // 3 TL/KM is high consumption
-          return Math.min((numericValue / maxReasonableFuelRate) * 100, 100);
-        }
-        case 'reservationMileage': {
-          const maxReasonableMileage = 1000; // 1000 KM for single reservation
-          return Math.min((numericValue / maxReasonableMileage) * 100, 100);
-        }
-        case 'fuelTankAtDelivery':
-          return Math.min(Math.max(numericValue, 0), 100);
-        case 'mileageAtDelivery': {
-          const maxCarMileage = 200000; // 200K KM car lifetime
-          return Math.min((numericValue / maxCarMileage) * 100, 100);
-        }
-
-        default:
-          return 0;
-      }
-    };
-
-    const metrics: any = {
-      engineHours: '0 Hr',
-      engineHoursPercentage: 0,
-      fuelConsumptionRate: '0 TL/KM',
-      fuelConsumptionRatePercentage: 0,
-      reservationMileage: '0 KM',
-      reservationMileagePercentage: 0,
-      fuelTankAtDelivery: '0%',
-      fuelTankAtDeliveryPercentage: 0,
-      mileageAtDelivery: '0 KM',
-      mileageAtDeliveryPercentage: 0
-    };
-
-    // Calculate engine hours
-    if (reservation.pickUpDate && reservation.dropOffDate) {
-      const pickupDate = new Date(reservation.pickUpDate + 'T' + reservation.pickUpTime);
-      const dropoffDate = new Date(reservation.dropOffDate + 'T' + reservation.dropOffTime);
-      const hoursDiff = Math.abs(dropoffDate.getTime() - pickupDate.getTime()) / (1000 * 60 * 60);
-      metrics.engineHours = `${Math.round(hoursDiff)} Hr`;
-      metrics.engineHoursPercentage = calculateRealisticPercentage(
-        Math.round(hoursDiff),
-        'engineHours'
-      );
-    }
-
-    // Calculate fuel consumption rate
-    if (reservation.fuelPrice && reservation.mileageAtDropOff && reservation.mileageAtPickup) {
-      const totalMileage = reservation.mileageAtDropOff - reservation.mileageAtPickup;
-      if (totalMileage > 0) {
-        const consumptionRate = reservation.fuelPrice / totalMileage;
-        metrics.fuelConsumptionRate = `${consumptionRate.toFixed(2)} TL/KM`;
-        metrics.fuelConsumptionRatePercentage = calculateRealisticPercentage(
-          consumptionRate,
-          'fuelConsumptionRate'
-        );
-      }
-    }
-
-    // Calculate reservation mileage
-    if (reservation.mileageAtDropOff && reservation.mileageAtPickup) {
-      const totalMileage = reservation.mileageAtDropOff - reservation.mileageAtPickup;
-      metrics.reservationMileage = `${totalMileage} KM`;
-      metrics.reservationMileagePercentage = calculateRealisticPercentage(
-        totalMileage,
-        'reservationMileage'
-      );
-    }
-
-    // Fuel tank at delivery (pickup)
-    if (reservation.fuelStatusAtPickup !== null && reservation.fuelStatusAtPickup !== undefined) {
-      metrics.fuelTankAtDelivery = `${reservation.fuelStatusAtPickup}%`;
-      metrics.fuelTankAtDeliveryPercentage = calculateRealisticPercentage(
-        reservation.fuelStatusAtPickup,
-        'fuelTankAtDelivery'
-      );
-    }
-
-    // Mileage at delivery (pickup)
-    if (reservation.mileageAtPickup !== null && reservation.mileageAtPickup !== undefined) {
-      metrics.mileageAtDelivery = `${reservation.mileageAtPickup} KM`;
-      metrics.mileageAtDeliveryPercentage = calculateRealisticPercentage(
-        reservation.mileageAtPickup,
-        'mileageAtDelivery'
-      );
-    }
-
-    return Object.keys(metrics).length > 0 ? metrics : undefined;
-  }, [reservation]);
-
   if (!id) {
     navigate('/error/404');
     return null;
@@ -210,11 +103,10 @@ const ReservationDetailsPage = () => {
         customer={customer}
         onMaintenanceSuccess={() => setTableRefreshKey((prevKey) => prevKey + 1)}
         onViolationSuccess={() => setTableRefreshKey((prevKey) => prevKey + 1)}
+        onReservationUpdate={refetchReservation}
       />
       <ReservationCustomerDetail reservation={reservation} customer={customer} />
-      {reservationMetrics && (
-        <VehicleMetrics reservationMetrics={reservationMetrics} mode="reservation" />
-      )}
+      <ReservationMetrics reservation={reservation} />
       <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="card p-4 col-span-1">
@@ -235,8 +127,10 @@ const ReservationDetailsPage = () => {
                 </div>
               </div>
             </div>
-            {/* Image Section */}
-            <VehicleScratchesDisplay id={reservation?.id} context="reservation" />
+            {/* Image Section - Vehicle Scratches Display */}
+            {reservation?.vehicleId && (
+              <VehicleScratchesDisplay id={reservation.vehicleId} context="vehicle" />
+            )}
           </div>
           <div className="card p-6 col-span-2">
             <div className="border border-dashed border-gray-300 rounded-lg p-4">
@@ -257,6 +151,16 @@ const ReservationDetailsPage = () => {
             <FormattedMessage id="VEHICLE.DETAILS.DOCUMENTS" />
           </h2>
           <FileList files={files} />
+        </div>
+        <div className="col-span-2 p-4 pb-12 card hover:shadow-md">
+          <PaymentDataGrid
+            mode="reservation"
+            reservationId={reservation.id}
+            customerId={reservation.customerId}
+            customerFullName={reservation.customerFullName || ''}
+            pickUpUserId={reservation.pickUpUserId}
+            dropOffUserId={reservation.dropOffUserId}
+          />
         </div>
       </div>
       {/* MaintenanceViolationTable */}

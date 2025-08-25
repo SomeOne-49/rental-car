@@ -1,19 +1,15 @@
-import {
-  deleteReservation,
-  ReservationDetails,
-  reservationStatusKey,
-  reservationTypeOfRentKey
-} from '@/api/reservations';
+import { deleteReservation, ReservationDetails } from '@/api/reservations';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import ExtendIcon from '@/assets/svg/Extend';
 import CarBrandImage from '@/components/CarBrandsImage';
-import { CalendarIcon } from '@/assets/svg';
 import { KeenIcon } from '@/components';
-import { CalendarRange, DeleteIcon, EditIcon, TrashIcon } from 'lucide-react';
+import { CalendarRange, EditIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import ExtendReservationModal from './ExtendReservationModal';
 
 type ReservationCardProps = {
   reservation?: ReservationDetails;
@@ -29,6 +25,7 @@ export default function ReservationCard({
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
+  const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
 
   if (!reservation) {
     return (
@@ -39,40 +36,6 @@ export default function ReservationCard({
       </div>
     );
   }
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'UNCONFIRMED':
-        return 'bg-orange-500';
-      case 'CONFIRMED':
-        return 'bg-blue-500';
-      case 'INPROGRESS':
-        return 'bg-green-500';
-      case 'CANCELED':
-        return 'bg-red-500';
-      case 'COMPLETED':
-        return 'bg-purple-500';
-      default:
-        return 'bg-gray-500';
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'UNCONFIRMED':
-        return 'New';
-      case 'CONFIRMED':
-        return 'Confirmed';
-      case 'INPROGRESS':
-        return 'In Progress';
-      case 'CANCELED':
-        return 'Canceled';
-      case 'COMPLETED':
-        return 'Completed';
-      default:
-        return status;
-    }
-  };
 
   // Calculate days remaining
   const today = new Date();
@@ -196,7 +159,7 @@ export default function ReservationCard({
 
       {/* Actions Row */}
       <div className="border-t border-gray-100">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {/* View Button */}
           <Link
             to={`/reservations/${reservation.id}`}
@@ -212,6 +175,18 @@ export default function ReservationCard({
             <EditIcon className="size-4" />
             <span className="text-sm font-medium">{intl.formatMessage({ id: 'COMMON.EDIT' })}</span>
           </Link>
+
+          {/* Extend Button */}
+          <button
+            onClick={() => setIsExtendModalOpen(true)}
+            className="flex items-center justify-center gap-2 py-3 px-4 text-blue-600 hover:bg-blue-50 transition-colors"
+          >
+            <CalendarRange className="size-4" />
+            <span className="text-sm font-medium">
+              {intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.EXTEND' })}
+            </span>
+          </button>
+
           <Link
             to={'/reservations/handover/' + reservation.id}
             className="flex items-center justify-center gap-2 py-3 px-4 text-amber-500 hover:bg-amber-50 transition-colors"
@@ -254,6 +229,19 @@ export default function ReservationCard({
           </button>
         </div>
       </div>
+
+      {/* Extend Modal */}
+      {reservation && (
+        <ExtendReservationModal
+          open={isExtendModalOpen}
+          onClose={() => setIsExtendModalOpen(false)}
+          reservation={reservation}
+          onSuccess={() => {
+            refetchReservations();
+            refetchStats?.();
+          }}
+        />
+      )}
     </div>
   );
 }

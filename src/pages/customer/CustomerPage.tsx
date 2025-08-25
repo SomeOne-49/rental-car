@@ -1,32 +1,20 @@
 import { CustomerList } from './blocks/index.ts';
 import BlocksIcon from '../../assets/svg/BlocksIcon.tsx';
 import PeopleIcon from '../../assets/svg/PeopleIcon.tsx';
-import { useEffect, useState } from 'react';
-import { getCustomersStats, CustomerStats } from '@/api/customers.ts';
+import { CustomerStats } from '@/api/customers.ts';
 import { Link } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import UserMiniCards, { MetricData } from '@/components/mini-cards/UserMiniCards.tsx';
+import { useGetCustomerStats } from '@/api/hooks';
 
 const CustomerPage = () => {
-  const [customersStats, setCustomersStats] = useState<CustomerStats>({
+  // Use React Query hook for automatic refresh when customers are deleted
+  const { data: customersStats = {
     total: 0,
     turkishCount: 0,
     foreignCount: 0,
     companyCount: 0
-  });
-
-  const handleGetCustomersStats = async () => {
-    try {
-      const data = await getCustomersStats();
-      setCustomersStats(data);
-    } catch (error) {
-      console.error('Failed to fetch customer stats:', error);
-    }
-  };
-
-  useEffect(() => {
-    handleGetCustomersStats();
-  }, []);
+  } } = useGetCustomerStats();
 
   return (
     <div className="grid gap-5 lg:gap-7.5">
@@ -43,7 +31,7 @@ const CustomerPage = () => {
       </div>
 
       <CustomersMiniCards stats={customersStats} />
-      <CustomerList fetchCustomerStats={handleGetCustomersStats} />
+      <CustomerList fetchCustomerStats={() => {}} />
     </div>
   );
 };

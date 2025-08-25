@@ -119,8 +119,8 @@ const AdditionalServiceModal = ({
         descriptionEn: '',
         descriptionAr: '',
         descriptionTr: '',
-        defaultPrice: 0,
-        specialPrice: 0,
+        defaultPrice: NaN,
+        specialPrice: NaN,
         maxQuantity: 1,
         image: null,
         isDailyPrice: false
@@ -218,8 +218,8 @@ const AdditionalServiceModal = ({
         descriptionEn: '',
         descriptionAr: '',
         descriptionTr: '',
-        defaultPrice: 0,
-        specialPrice: 0,
+        defaultPrice: NaN,
+        specialPrice: NaN,
         maxQuantity: 1,
         image: null,
         isDailyPrice: false
@@ -540,13 +540,6 @@ const AdditionalServiceModal = ({
                       maxQuantity: parseInt(e.target.value) || 1
                     }))
                   }
-                  placeholder={intl.formatMessage({
-                    id:
-                      type === 'insurance'
-                        ? 'INSURANCE.FORM.QUANTITY_PLACEHOLDER'
-                        : 'ADDITIONAL_SERVICES.FORM.QUANTITY_PLACEHOLDER',
-                    defaultMessage: '1'
-                  })}
                 />
               </div>
               {type !== 'insurance' && (

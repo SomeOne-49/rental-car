@@ -3,6 +3,7 @@ import { ErrorMessage, Field, useFormikContext } from 'formik';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { ReservationDetails } from '@/api/reservations';
+import { PaymentDataGrid } from '@/components/payments';
 import { useEffect } from 'react';
 import { MaintenancesSection, ViolationsSection } from './ViolationsAndMaintenancesLists';
 const DropoffFormSection = ({
@@ -60,7 +61,13 @@ const DropoffFormSection = ({
       'additionalMileagePrice',
       values.additionalMileageAtDropOff * reservation.additionalMileageRate || 0
     );
-  }, [result.additionalKM, result.additionalKMPrice, setFieldValue, values]);
+  }, [
+    result.additionalKM,
+    result.additionalKMPrice,
+    setFieldValue,
+    values,
+    reservation.additionalMileageRate
+  ]);
 
   return (
     <div>
@@ -330,6 +337,27 @@ const DropoffFormSection = ({
           </div>
         </div>
       )}
+
+      {/* Payment Management Section */}
+      <div className="mt-6">
+        <div className="card">
+          <div className="card-header">
+            <h3 className="card-title">
+              <FormattedMessage id="RESERVATION.PAYMENTS.TITLE" defaultMessage="Payments" />
+            </h3>
+          </div>
+          <div className="card-body">
+            <PaymentDataGrid
+              mode="reservation"
+              reservationId={reservation.id}
+              customerId={reservation.customerId}
+              customerFullName={reservation.customerFullName || ''}
+              pickUpUserId={reservation.pickUpUserId}
+              dropOffUserId={reservation.dropOffUserId}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

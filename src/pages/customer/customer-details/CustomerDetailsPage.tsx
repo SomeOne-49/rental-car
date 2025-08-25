@@ -1,5 +1,6 @@
 import { getCustomerDetails, CustomerDetails, identityTypeKey } from '@/api/customers';
 import { Container } from '@/components';
+import { PaymentDataGrid } from '@/components/payments/PaymentDataGrid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import FileList from '@/components/FileList';
@@ -140,6 +141,18 @@ const CustomerDetailsPage = () => {
       <div className="w-full mt-6  max-w-[95vw] overflow-hidden">
         {customer && <MaintenanceViolationTable id={customer?.id} context="customer" />}
       </div>
+
+      {/* PaymentDataGrid */}
+      <div className="card shadow-md rounded-lg overflow-hidden">
+        <div className="card-body p-6">
+          <PaymentDataGrid
+            mode="customer"
+            customerId={customer.id}
+            customerFullName={customer.fullName}
+          />
+        </div>
+      </div>
+
       <div className="grid md:grid-cols-3 gap-6">
         <div>
           <h2 className="text-xl font-semibold mb-4 text-dark dark:text-white/70">

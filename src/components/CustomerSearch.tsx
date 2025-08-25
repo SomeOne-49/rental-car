@@ -152,7 +152,11 @@ export const CustomerSearch = ({
                               setHovered(false);
                             }}
                           >
-                            <span>{customer.fullName}</span>
+                            <span>
+                              {[customer.fullName, customer.idNumber]
+                                .filter((item) => Boolean(item))
+                                .join(' | ')}
+                            </span>
                           </div>
                         </div>
                       );

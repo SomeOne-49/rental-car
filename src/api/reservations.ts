@@ -604,6 +604,22 @@ export const updateReservation = async (
   return response.data;
 };
 
+export interface ExtendReservationRequest {
+  id: string;
+  dropOffDate: string;
+  dropOffTime: string;
+}
+
+export const extendReservation = async (
+  request: ExtendReservationRequest
+): Promise<ResponseModelOrNull<ReservationDetails>> => {
+  const response = await axios.put<ResponseModelOrNull<ReservationDetails>>(
+    '/api/reservations/update-dropoff-date',
+    request
+  );
+  return response.data;
+};
+
 export interface PickupReservationRequest {
   mileageAtPickup: string;
   fuelStatusAtPickup: string;

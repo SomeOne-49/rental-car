@@ -12,9 +12,7 @@ import { toAbsoluteUrl } from '@/utils';
 import { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import {
-  deleteCustomer,
   getCustomers,
-  updateCustomerStatus,
   CustomerDetails
 } from '@/api/customers';
 import { Link } from 'react-router-dom';
@@ -23,13 +21,15 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { StatusDropdown } from '@/components/blocks/StatusDropdown';
 import { STATUS_OPTIONS } from '../constants';
+import { useDeleteCustomer, useUpdateCustomerStatus } from '@/api/hooks';
 
 type CustomersGridViewProps = {
   searchQuery: string;
   refetchStats: () => void;
+  onCustomerDeleted?: () => void;
 };
 
-export default function CustomersGridView({ searchQuery, refetchStats }: CustomersGridViewProps) {
+export default function CustomersGridView({ searchQuery, refetchStats, onCustomerDeleted }: CustomersGridViewProps) {
   const intl = useIntl();
 
   const handleGetCustomers = useCallback(async (params: TDataGridRequestParams) => {
@@ -96,10 +96,10 @@ export default function CustomersGridView({ searchQuery, refetchStats }: Custome
       {
         id: 'actions',
         header: intl.formatMessage({ id: 'CUSTOMER.GRID.HEADER.ACTIONS' }),
-        cell: ({ row }) => <ActionsDropdown customerId={row.original.id} />
+        cell: ({ row }) => <ActionsDropdown customerId={row.original.id} onCustomerDeleted={onCustomerDeleted} />
       }
     ],
-    [intl]
+    [intl, refetchStats, onCustomerDeleted]
   );
 
   const filters = useMemo(
@@ -115,14 +115,22 @@ export default function CustomersGridView({ searchQuery, refetchStats }: Custome
     [handleGetCustomers]
   );
 
-  return <DataGrid columns={columns} serverSide onFetchData={onFetchData} filters={filters} />;
+  return (
+    <DataGrid 
+      columns={columns} 
+      serverSide 
+      onFetchData={onFetchData} 
+      filters={filters}
+    />
+  );
 }
 
-const ActionsDropdown = ({ customerId }: { customerId: string }) => {
-  const reload = useDataGrid().fetchServerSideData;
+const ActionsDropdown = ({ customerId, onCustomerDeleted }: { customerId: string; onCustomerDeleted?: () => void }) => {
   const { enqueueSnackbar } = useSnackbar();
   const dialogs = useDialogs();
   const intl = useIntl();
+  
+  const deleteCustomerMutation = useDeleteCustomer();
 
   return (
     <div className="flex gap-3 items-center justify-center">
@@ -167,11 +175,18 @@ const ActionsDropdown = ({ customerId }: { customerId: string }) => {
                   ))
                 )
                   return;
-                const delRes = await deleteCustomer(customerId);
-                enqueueSnackbar(delRes.message, {
-                  variant: 'success'
-                });
-                reload();
+                  
+                try {
+                  const delRes = await deleteCustomerMutation.mutateAsync(customerId);
+                  enqueueSnackbar(delRes.message, {
+                    variant: 'success'
+                  });
+                  onCustomerDeleted?.();
+                } catch (error) {
+                  enqueueSnackbar('Failed to delete customer', {
+                    variant: 'error'
+                  });
+                }
               }}
             >
               <MenuLink>
@@ -197,14 +212,22 @@ type StatusDropdownProps = {
 
 function GridViewStatusDropdown({ customerDetails, refetchStats }: StatusDropdownProps) {
   const refetch = useDataGrid().fetchServerSideData;
+  const updateStatusMutation = useUpdateCustomerStatus();
 
   return (
     <StatusDropdown
       selected={customerDetails.status!.toString()}
       setSelected={async (value) => {
-        await updateCustomerStatus(customerDetails.id, value === 'true');
-        refetch();
-        refetchStats();
+        try {
+          await updateStatusMutation.mutateAsync({ 
+            id: customerDetails.id, 
+            status: value === 'true' 
+          });
+          refetch();
+          refetchStats();
+        } catch (error) {
+          console.error('Failed to update customer status:', error);
+        }
       }}
       options={STATUS_OPTIONS}
     />

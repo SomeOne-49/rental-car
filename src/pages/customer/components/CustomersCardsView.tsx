@@ -1,5 +1,5 @@
 import { getCustomers, CustomerDetails } from '@/api/customers';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { AutoSizer, Grid, InfiniteLoader } from 'react-virtualized';
 import { Paginated } from '@/api/common.ts';
 import CustomerCard from './CustomerCard';
@@ -12,17 +12,39 @@ type CustomersCardsViewProps = {
   searchQuery: string;
   refetchStats?: () => void;
   columnCount?: number;
+  onCustomerDeleted?: () => void;
 };
 
 export default function CustomersCardsView({
   searchQuery,
   refetchStats,
-  columnCount = COLUMN_COUNT
+  columnCount = COLUMN_COUNT,
+  onCustomerDeleted
 }: CustomersCardsViewProps) {
   const [customers, setCustomers] = useState<Paginated<CustomerDetails>>();
-
   const [maxLoadedIndex, setMaxLoadedIndex] = useState(0);
   const [allLoaded, setAllLoaded] = useState(false);
+
+  const refetchAllLoadedRows = useCallback(async () => {
+    if (maxLoadedIndex < 0) return;
+    const fetched = await getCustomers({
+      start: 0,
+      end: maxLoadedIndex + 1,
+      search: searchQuery
+    });
+    setCustomers(fetched);
+    
+    // Update maxLoadedIndex to match the actual data loaded
+    const actualLoadedCount = fetched.data.length;
+    if (actualLoadedCount > 0) {
+      setMaxLoadedIndex(actualLoadedCount - 1);
+    }
+    
+    // Update allLoaded status if we've loaded all available customers
+    if (actualLoadedCount >= fetched.totalCount) {
+      setAllLoaded(true);
+    }
+  }, [maxLoadedIndex, searchQuery]);
 
   const viewRowCount = useMemo(() => {
     return allLoaded
@@ -78,16 +100,6 @@ export default function CustomersCardsView({
     setMaxLoadedIndex((prevMax) => Math.max(prevMax, itemStop));
   };
 
-  async function refetchAllLoadedRows() {
-    if (maxLoadedIndex < 0) return;
-    const fetched = await getCustomers({
-      start: 0,
-      end: maxLoadedIndex + 1,
-      search: searchQuery
-    });
-    setCustomers(fetched);
-  }
-
   useEffect(() => {
     (async () => {
       const fetched = await getCustomers({
@@ -138,6 +150,7 @@ export default function CustomersCardsView({
                           customer={customer}
                           refetchCustomers={refetchAllLoadedRows}
                           refetchStats={refetchStats}
+                          onCustomerDeleted={onCustomerDeleted}
                         />
                       </div>
                     );

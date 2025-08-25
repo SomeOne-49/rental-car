@@ -1,8 +1,10 @@
 import { getVehicle, searchVehicles } from '@/api/cars';
 import { useCurrentUser } from '@/api/hooks/userHooks';
 import { getUsersByParentId, UserModel } from '@/api/user';
+import { ReservationDetails } from '@/api/reservations';
 import { CalendarIcon } from '@/assets/svg';
 import { KeenIcon, TimePicker } from '@/components';
+import { PaymentDataGrid } from '@/components/payments';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import FormRadioButton from '@/pages/vehicle/add-vehicle/components/FormRadioButton';
 import { Skeleton } from '@mui/material';
@@ -237,6 +239,13 @@ const RentalInfo = (props: AddReservationPageProps) => {
         {/* insurance and additional services */}
         <InsuranceSection />
         <AdditionalServicesSection />
+
+        {/* Payment Management Section - only shown in edit mode */}
+        {isEditMode && _reservation?.id && (
+          <div className="mt-6">
+            <PaymentManagementSection reservationId={_reservation.id} reservation={_reservation} />
+          </div>
+        )}
 
         {/* Total Price Component */}
         <TotalPriceComponent form={form} />
@@ -1254,6 +1263,32 @@ const PickupFieldsSection = () => {
             </label>
           </div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+// Payment Management Section Component
+const PaymentManagementSection: React.FC<{
+  reservationId: string;
+  reservation: ReservationDetails;
+}> = ({ reservationId, reservation }) => {
+  return (
+    <div className="card">
+      <div className="card-header">
+        <h3 className="card-title">
+          <FormattedMessage id="RESERVATION.PAYMENTS.TITLE" defaultMessage="Payments" />
+        </h3>
+      </div>
+      <div className="card-body">
+        <PaymentDataGrid
+          mode="reservation"
+          reservationId={reservationId}
+          customerId={reservation.customerId}
+          customerFullName={reservation.customerFullName || ''}
+          pickUpUserId={reservation.pickUpUserId}
+          dropOffUserId={reservation.dropOffUserId}
+        />
       </div>
     </div>
   );

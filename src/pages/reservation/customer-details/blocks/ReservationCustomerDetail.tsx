@@ -138,11 +138,8 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
 
     return (
       <span
-        className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold border"
+        className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold bg-black text-white"
         style={{
-          backgroundColor: '#A1A5B70D',
-          borderColor: '#A1A5B7',
-          color: '#A1A5B7',
           minWidth: '88px',
           height: '42px'
         }}
@@ -155,11 +152,8 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
   const getRentTypeChip = () => {
     return (
       <span
-        className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold border"
+        className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold bg-black text-white"
         style={{
-          backgroundColor: '#A1A5B70D',
-          borderColor: '#A1A5B7',
-          color: '#A1A5B7',
           minWidth: '88px',
           height: '42px'
         }}
@@ -209,11 +203,8 @@ const ReservationCustomerDetail = ({ reservation, customer }: ReservationCustome
           {getBrandChip()}
           {(reservation.vehicleBrand || reservation.vehicleModel) && (
             <span
-              className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold border"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-md text-xs font-bold bg-black text-white"
               style={{
-                backgroundColor: '#A1A5B70D',
-                borderColor: '#A1A5B7',
-                color: '#A1A5B7',
                 minWidth: '88px',
                 height: '42px'
               }}

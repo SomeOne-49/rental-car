@@ -89,6 +89,7 @@ export const ViolationTypeDropdownSearch = ({ initialSearch }: ViolationTypeSear
           onChange={(e) => setPrivateSearch(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          required
         />
         <button
           className="btn btn-icon"

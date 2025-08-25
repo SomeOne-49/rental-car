@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import {
   Login,
+  ManagerLogin,
   ResetPassword,
   ResetPasswordChange,
   ResetPasswordChanged,
@@ -18,6 +19,7 @@ const AuthPage = () => (
     <Route element={<AuthBrandedLayout />}>
       <Route index element={<Login />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/manager/login" element={<ManagerLogin />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/2fa" element={<TwoFactorAuth />} />
       <Route path="/check-email" element={<CheckEmail />} />
@@ -31,6 +33,7 @@ const AuthPage = () => (
 
     <Route element={<AuthLayout />}>
       <Route path="/classic/login" element={<Login />} />
+      <Route path="/classic/manager/login" element={<ManagerLogin />} />
       <Route path="/classic/signup" element={<Signup />} />
       <Route path="/classic/2fa" element={<TwoFactorAuth />} />
       <Route path="/classic/check-email" element={<CheckEmail />} />
