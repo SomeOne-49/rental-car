@@ -10,11 +10,8 @@ interface InformationBlockProps {
 export const InformationBlock: React.FC<InformationBlockProps> = ({ employee }) => {
   const intl = useIntl();
   const [selectedUserId, setSelectedUserId] = useState(employee?.userId || '');
-  const [selectedUserName, setSelectedUserName] = useState('');
-
-  const handleUserSelect = (userId: string, userName: string) => {
+  const handleUserSelect = (userId: string) => {
     setSelectedUserId(userId);
-    setSelectedUserName(userName);
   };
 
   return (
@@ -38,14 +35,6 @@ export const InformationBlock: React.FC<InformationBlockProps> = ({ employee }) 
             onUserSelect={handleUserSelect}
             fieldName="userId"
           />
-          {selectedUserName && (
-            <div className="text-sm text-green-600 mt-1">
-              <FormattedMessage
-                id="EMPLOYEE.ADD.INFORMATION.USER.SELECTED"
-                values={{ name: selectedUserName }}
-              />
-            </div>
-          )}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -58,7 +47,7 @@ export const InformationBlock: React.FC<InformationBlockProps> = ({ employee }) 
               type="text"
               className="input"
               name="name"
-              defaultValue={employee?.fullName || ''}
+              defaultValue={employee?.name || ''}
               placeholder={intl.formatMessage({
                 id: 'EMPLOYEE.ADD.INFORMATION.FULL_NAME.PLACEHOLDER'
               })}

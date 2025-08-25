@@ -24,7 +24,7 @@ function EmployeeList({ fetchEmployeeStats }: EmployeeListProps) {
 
   // Function to refresh both views when an employee is deleted
   const refreshViews = () => {
-    setRefreshKey(prev => prev + 1);
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleExport = async () => {
@@ -63,9 +63,6 @@ function EmployeeList({ fetchEmployeeStats }: EmployeeListProps) {
           <h3>
             <FormattedMessage id="EMPLOYEE.LIST.EMPLOYEE" />
           </h3>
-          <h4 className="text-sm font-thin text-[#B5B5C3]">
-            <FormattedMessage id="EMPLOYEE.LIST.COUNT" values={{ count: 0 }} />
-          </h4>
         </div>
         <div className="flex items-center gap-4">
           {/* View Mode Buttons */}
@@ -143,16 +140,16 @@ function EmployeeList({ fetchEmployeeStats }: EmployeeListProps) {
       <div className="gap-cols responsive-card">
         <div className="card-body pt-2 px-2 sm:px-6 pb-7">
           {viewMode === 'grid' ? (
-            <EmployeesGridView 
+            <EmployeesGridView
               key={`grid-${refreshKey}`}
-              searchQuery={searchQuery} 
+              searchQuery={searchQuery}
               refetchStats={fetchEmployeeStats}
               onEmployeeDeleted={refreshViews}
             />
           ) : (
-            <EmployeesCardsView 
+            <EmployeesCardsView
               key={`cards-${refreshKey}`}
-              searchQuery={searchQuery} 
+              searchQuery={searchQuery}
               refetchStats={fetchEmployeeStats}
               onEmployeeDeleted={refreshViews}
             />

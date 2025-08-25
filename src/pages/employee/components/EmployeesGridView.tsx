@@ -1,24 +1,12 @@
-import { DataGrid, KeenIcon, TDataGridRequestParams, useDataGrid } from '@/components';
-import {
-  Menu,
-  MenuIcon,
-  MenuItem,
-  MenuLink,
-  MenuSub,
-  MenuTitle,
-  MenuToggle
-} from '@/components/menu';
+import { DataGrid, KeenIcon, TDataGridRequestParams } from '@/components';
 import { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
-import {
-  getEmployees,
-  EmployeeDto
-} from '@/api/employees';
-import { Link } from 'react-router-dom';
-import { useSnackbar } from 'notistack';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { EmployeeDto, getEmployeesByUserId } from '@/api/employees';
+import { useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { useDeleteEmployee } from '@/api/hooks';
+import { useAuthContext } from '@/auth';
+import { Link } from 'react-router';
 
 type EmployeesGridViewProps = {
   searchQuery: string;
@@ -26,12 +14,26 @@ type EmployeesGridViewProps = {
   onEmployeeDeleted?: () => void;
 };
 
-export default function EmployeesGridView({ searchQuery, refetchStats, onEmployeeDeleted }: EmployeesGridViewProps) {
+export default function EmployeesGridView({
+  searchQuery,
+  refetchStats,
+  onEmployeeDeleted
+}: EmployeesGridViewProps) {
   const intl = useIntl();
 
-  const handleGetEmployees = useCallback(async (params: TDataGridRequestParams) => {
-    return await getEmployees(params);
-  }, []);
+  const { currentUser } = useAuthContext();
+  const userId = currentUser?.id;
+
+  const handleGetEmployees = useCallback(
+    async (params: TDataGridRequestParams) => {
+      const employees = await getEmployeesByUserId(userId || '');
+      return {
+        data: employees || [],
+        totalCount: employees?.length || 0
+      };
+    },
+    [userId]
+  );
 
   const columns = useMemo<ColumnDef<EmployeeDto>[]>(
     () => [
@@ -40,7 +42,7 @@ export default function EmployeesGridView({ searchQuery, refetchStats, onEmploye
         header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.NAME' }),
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="font-bold text-[#3F4254]">{row.original.fullName}</div>
+            <div className="font-bold text-[#3F4254]">{row.original.name}</div>
           </div>
         )
       },
@@ -54,47 +56,21 @@ export default function EmployeesGridView({ searchQuery, refetchStats, onEmploye
         accessorKey: 'phone',
         header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.PHONE' }),
         enableSorting: true,
-        cell: ({ row }) => <span>{row.original.phoneCode} {row.original.phone}</span>
-      },
-      {
-        accessorKey: 'position',
-        header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.POSITION' }),
-        enableSorting: true,
-        cell: ({ row }) => <span>{row.original.position || '-'}</span>
-      },
-      {
-        accessorKey: 'department',
-        header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.DEPARTMENT' }),
-        enableSorting: true,
-        cell: ({ row }) => <span>{row.original.department || '-'}</span>
-      },
-      {
-        accessorKey: 'hireDate',
-        header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.HIRE_DATE' }),
-        enableSorting: true,
-        cell: ({ row }) => <span>{row.original.hireDate || '-'}</span>
-      },
-      {
-        accessorKey: 'status',
-        header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.STATUS' }),
-        enableSorting: true,
         cell: ({ row }) => (
-          <span className={`px-2 py-1 text-xs rounded-full ${
-            row.original.status 
-              ? 'bg-green-100 text-green-800' 
-              : 'bg-red-100 text-red-800'
-          }`}>
-            {row.original.status 
-              ? intl.formatMessage({ id: 'COMMON.STATUS.ACTIVE' })
-              : intl.formatMessage({ id: 'COMMON.STATUS.INACTIVE' })
-            }
+          <span>
+            {row.original.phoneCode} {row.original.phone}
           </span>
         )
       },
       {
         id: 'actions',
         header: intl.formatMessage({ id: 'EMPLOYEE.GRID.HEADER.ACTIONS' }),
-        cell: ({ row }) => <ActionsDropdown employeeId={row.original.id || ''} onEmployeeDeleted={onEmployeeDeleted} />
+        cell: ({ row }) => (
+          <ActionsDropdown
+            employeeId={row.original.id || ''}
+            onEmployeeDeleted={onEmployeeDeleted}
+          />
+        )
       }
     ],
     [intl, onEmployeeDeleted]
@@ -113,14 +89,7 @@ export default function EmployeesGridView({ searchQuery, refetchStats, onEmploye
     [searchQuery]
   );
 
-  return (
-    <DataGrid 
-      columns={columns} 
-      serverSide 
-      onFetchData={onFetchData} 
-      filters={filters}
-    />
-  );
+  return <DataGrid columns={columns} serverSide onFetchData={onFetchData} filters={filters} />;
 }
 
 type ActionsDropdownProps = {
@@ -129,20 +98,16 @@ type ActionsDropdownProps = {
 };
 
 function ActionsDropdown({ employeeId, onEmployeeDeleted }: ActionsDropdownProps) {
-  const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
   const deleteEmployeeMutation = useDeleteEmployee();
 
   const handleDeleteEmployee = async () => {
-    const confirmed = await dialogs.confirm(
-      intl.formatMessage({ id: 'EMPLOYEE.DELETE.MESSAGE' }),
-      {
-        title: intl.formatMessage({ id: 'EMPLOYEE.DELETE.TITLE' }),
-        okText: intl.formatMessage({ id: 'EMPLOYEE.ACTIONS.DELETE' }),
-        cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
-      }
-    );
+    const confirmed = await dialogs.confirm(intl.formatMessage({ id: 'EMPLOYEE.DELETE.MESSAGE' }), {
+      title: intl.formatMessage({ id: 'EMPLOYEE.DELETE.TITLE' }),
+      okText: intl.formatMessage({ id: 'EMPLOYEE.ACTIONS.DELETE' }),
+      cancelText: intl.formatMessage({ id: 'COMMON.CANCEL' })
+    });
 
     if (confirmed) {
       try {
@@ -155,36 +120,22 @@ function ActionsDropdown({ employeeId, onEmployeeDeleted }: ActionsDropdownProps
   };
 
   return (
-    <Menu>
-      <MenuItem>
-        <MenuToggle className="btn btn-sm btn-icon btn-light btn-clear">
-          <MenuIcon>
-            <KeenIcon icon="dots-vertical" />
-          </MenuIcon>
-        </MenuToggle>
-        <MenuSub className="menu-default">
-          <MenuItem>
-            <MenuLink path={`/employees/edit/${employeeId}`}>
-              <MenuIcon>
-                <KeenIcon icon="notepad-edit" />
-              </MenuIcon>
-              <MenuTitle>
-                <FormattedMessage id="EMPLOYEE.ACTIONS.EDIT" />
-              </MenuTitle>
-            </MenuLink>
-          </MenuItem>
-          <MenuItem onClick={handleDeleteEmployee}>
-            <MenuLink>
-              <MenuIcon>
-                <KeenIcon icon="trash" />
-              </MenuIcon>
-              <MenuTitle>
-                <FormattedMessage id="EMPLOYEE.ACTIONS.DELETE" />
-              </MenuTitle>
-            </MenuLink>
-          </MenuItem>
-        </MenuSub>
-      </MenuItem>
-    </Menu>
+    <>
+      <div className="flex gap-2 items-center">
+        <Link
+          to={`/employees/edit/${employeeId}`}
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-[#50CD89]/10 text-green-500"
+          title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.EDIT' })}
+        >
+          <KeenIcon icon="notepad-edit" />
+        </Link>
+        <button
+          onClick={handleDeleteEmployee}
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-red-100 text-red-600"
+        >
+          <KeenIcon icon="trash" />
+        </button>
+      </div>
+    </>
   );
 }

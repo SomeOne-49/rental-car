@@ -1,58 +1,16 @@
-import { TDataGridRequestParams } from '@/components';
 import { axios } from './axios';
-import { PaginatedResponseModel, ResponseModel, ResponseModelOrNull } from './response';
-import { Paginated } from './common';
+import { ResponseModel, ResponseModelOrNull } from './response';
 
 export interface EmployeeDto {
   id?: string;
   userId: string;
-  fullName: string;
+  name: string;
   email: string;
   phone: string;
   phoneCode: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  position?: string;
-  department?: string;
-  hireDate?: string;
-  salary?: number;
-  status?: boolean;
-  emergencyContactName?: string;
-  emergencyContactPhone?: string;
-  emergencyContactPhoneCode?: string;
-  notes?: string;
   createdAt?: string;
   updatedAt?: string;
 }
-
-export interface EmployeeStats {
-  total: number;
-  activeCount: number;
-  inactiveCount: number;
-}
-
-export const getEmployees = async (
-  params: TDataGridRequestParams
-): Promise<Paginated<EmployeeDto>> => {
-  // Note: The provided API schema doesn't include a list endpoint
-  // This is a placeholder implementation - adjust to match actual API
-  const requestParams = {
-    page: params.pageIndex,
-    size: params.pageSize,
-    search: params.filters?.find((filter) => filter.id === 'search')?.value || '',
-    sort: params.sorting?.[0]
-      ? `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
-      : 'fullName,asc'
-  };
-
-  // For now, return empty data since the list endpoint isn't in the provided schema
-  // In a real implementation, this would be the actual list endpoint
-  return {
-    data: [],
-    totalCount: 0
-  };
-};
 
 export const getEmployeesByUserId = async (userId: string): Promise<EmployeeDto[]> => {
   const response = await axios.get<ResponseModel<EmployeeDto[]>>(
