@@ -23,9 +23,6 @@ export type AppRoute =
   | `${Prefix}customers/customer/${ID}`
   | `${Prefix}customers/add-customer`
   | `${Prefix}customers/edit/${ID}`
-  | `${Prefix}employees/employee`
-  | `${Prefix}employees/add-employee`
-  | `${Prefix}employees/edit/${ID}`
   | `${Prefix}reservations/reservation`
   | `${Prefix}reservations/reservation/${ID}`
   | `${Prefix}reservations/add-reservation`

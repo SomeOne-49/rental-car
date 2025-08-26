@@ -99,22 +99,6 @@ export let MENU_SIDEBAR: TMenuConfig = [
     : {},
   isAppRentACar
     ? {
-        title: 'SIDEBAR.MENU.EMPLOYEE',
-        externalIcon: 'user',
-        children: [
-          {
-            title: 'SIDEBAR.MENU.EMPLOYEE.EMPLOYEE',
-            path: '/employees/employee'
-          },
-          {
-            title: 'SIDEBAR.MENU.EMPLOYEE.ADD_EMPLOYEE',
-            path: '/employees/add-employee'
-          }
-        ]
-      }
-    : {},
-  isAppRentACar
-    ? {
         title: 'SIDEBAR.MENU.RESERVATION',
         externalIcon: 'customer',
         children: [
