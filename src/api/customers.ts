@@ -118,8 +118,14 @@ export const updateCustomer = async (
   return response.data;
 };
 
-export const getCustomersStats = async (): Promise<CustomerStats> => {
-  const stats = await axios.get<ResponseModel<CustomerStats>>('api/customers/stats');
+export const getCustomersStats = async (
+  params: {
+    dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+  } = {}
+): Promise<CustomerStats> => {
+  const stats = await axios.get<ResponseModel<CustomerStats>>('api/customers/stats', {
+    params
+  });
   return stats.data.result;
 };
 

@@ -74,19 +74,6 @@ const OrderMetrics: React.FC = () => {
         fontFamily: 'inherit'
       },
       colors: ['#5271FF'],
-      fill: {
-        type: 'gradient',
-        gradient: {
-          shade: 'light',
-          type: 'vertical',
-          shadeIntensity: 0.25,
-          gradientToColors: ['rgba(82, 113, 255, 0.1)'],
-          inverseColors: false,
-          opacityFrom: 0.4,
-          opacityTo: 0.1,
-          stops: [0, 100]
-        }
-      },
       stroke: {
         width: 3,
         curve: 'smooth'
@@ -210,7 +197,7 @@ const OrderMetrics: React.FC = () => {
                   <MoveVertical />
                 </div>
               </div>
-              <div className="text-3xl font-bold mb-5">{data?.averageRevenue || '0'}</div>
+              <div className="text-3xl font-bold mb-5">{Math.round(data?.averageRevenue || 0)}</div>
               <div className="text-white text-opacity-80 ">
                 <FormattedMessage id="DASHBOARD.ORDER_METRICS.AVG_ORDER_VAL" />
               </div>

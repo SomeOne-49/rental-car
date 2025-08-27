@@ -129,6 +129,7 @@ export interface ScratchDTO {
 export interface VehicleStats {
   total: number;
   available: number;
+  inRent: number;
   unavailable: number;
   inMaintenance: number;
 }
@@ -451,8 +452,12 @@ export interface VehicleLocation {
   status: VehicleStatus;
 }
 
-export const getVehiclesStats = async (): Promise<VehicleStats> => {
-  const stats = await axios.get<ResponseModel<VehicleStats>>('api/vehicles/cars/stats');
+export const getVehiclesStats = async (
+  params: {
+    dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+  } = {}
+): Promise<VehicleStats> => {
+  const stats = await axios.get<ResponseModel<VehicleStats>>('api/vehicles/cars/stats', { params });
   return stats.data.result;
 };
 

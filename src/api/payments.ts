@@ -21,26 +21,40 @@ export interface Payment {
   dropOffUserId: string;
 }
 
+export interface PaymentStats {
+  total: number;
+  totalRevenue: number;
+  totalRefund: number;
+  cashRevenue: number;
+  cardRevenue: number;
+  bankTransferRevenue: number;
+}
+
 // API service functions based on the provided endpoints
 export const paymentApi = {
   // GET /api/invoices/payments/index?page=0&offset=0&size={{page_limit}}&search=&sort=paymentDate,asc
-  getPayments: async (params: {
-    page?: number;
-    offset?: number;
-    size?: number;
-    search?: string;
-    sort?: string;
-  } = {}) => {
+  getPayments: async (
+    params: {
+      page?: number;
+      offset?: number;
+      size?: number;
+      search?: string;
+      sort?: string;
+    } = {}
+  ) => {
     const { page = 0, offset = 0, size = 20, search = '', sort = 'paymentDate,asc' } = params;
-    const response = await axios.get<PaginatedResponseModel<Payment>>('/api/invoices/payments/index', {
-      params: { page, offset, size, search, sort }
-    });
+    const response = await axios.get<PaginatedResponseModel<Payment>>(
+      '/api/invoices/payments/index',
+      {
+        params: { page, offset, size, search, sort }
+      }
+    );
     return {
       content: response.data.result?.content || [],
       totalElements: response.data.result?.totalElements || 0,
       totalPages: response.data.result?.totalPages || 0,
       size: response.data.result?.size || 0,
-      number: response.data.result?.number || 0,
+      number: response.data.result?.number || 0
     };
   },
 
@@ -68,7 +82,7 @@ export const paymentApi = {
     return {
       data: response.data.result?.content || [],
       totalCount: response.data.result?.totalElements || 0,
-      offset: response.data.result?.number || 0,
+      offset: response.data.result?.number || 0
     };
   },
 
@@ -94,13 +108,15 @@ export const paymentApi = {
       totalElements: response.data.result?.totalElements || 0,
       totalPages: response.data.result?.totalPages || 0,
       size: response.data.result?.size || 0,
-      number: response.data.result?.number || 0,
+      number: response.data.result?.number || 0
     };
   },
 
   // GET /api/invoices/payments/show/:paymentId
   getPaymentById: async (paymentId: string): Promise<Payment> => {
-    const response = await axios.get<ResponseModel<Payment>>(`/api/invoices/payments/show/${paymentId}`);
+    const response = await axios.get<ResponseModel<Payment>>(
+      `/api/invoices/payments/show/${paymentId}`
+    );
     return response.data.result;
   },
 
@@ -111,13 +127,32 @@ export const paymentApi = {
 
   // POST /api/invoices/payments/create
   createPayment: async (payment: Omit<Payment, 'id'>): Promise<Payment> => {
-    const response = await axios.post<ResponseModel<Payment>>('/api/invoices/payments/create', payment);
+    const response = await axios.post<ResponseModel<Payment>>(
+      '/api/invoices/payments/create',
+      payment
+    );
     return response.data.result;
   },
 
   // PUT /api/invoices/payments/update
   updatePayment: async (payment: Payment): Promise<Payment> => {
-    const response = await axios.put<ResponseModel<Payment>>('/api/invoices/payments/update', payment);
+    const response = await axios.put<ResponseModel<Payment>>(
+      '/api/invoices/payments/update',
+      payment
+    );
     return response.data.result;
+  },
+
+  getPaymentsStats: async (
+    params: {
+      dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+      customerId?: string;
+      reservationId?: string;
+    } = {}
+  ): Promise<PaymentStats> => {
+    const stats = await axios.get<ResponseModel<PaymentStats>>('api/invoices/payments/stats', {
+      params
+    });
+    return stats.data.result;
   }
 };

@@ -457,8 +457,16 @@ export const getReservations = async (
   return getReservationsBy(params);
 };
 
-export const getReservationsStats = async (): Promise<ReservationStats> => {
-  const stats = await axios.get<ResponseModel<ReservationStats>>('api/reservations/stats');
+export const getReservationsStats = async (
+  params: {
+    dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+    customerId?: string;
+    reservationId?: string;
+  } = {}
+): Promise<ReservationStats> => {
+  const stats = await axios.get<ResponseModel<ReservationStats>>('/api/reservations/stats', {
+    params
+  });
   return stats.data.result;
 };
 

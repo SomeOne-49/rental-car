@@ -1,23 +1,85 @@
 import { useEffect, useState } from 'react';
-import { getReservationsBy } from '@/api/reservations';
-import { getMaintenance } from '@/api/maintenance';
-import { getViolations } from '@/api/cars';
-import { StatsData } from '@/pages/customer/customer-details/blocks/CustomerStatsCards';
+import { getReservationsStats, ReservationStats } from '@/api/reservations';
+import { getMaintenanceStats, IMaintenanceStats } from '@/api/maintenance';
+import { getViolationStats, IViolationStats } from '@/api/violation';
+import { getVehiclesStats, VehicleStats } from '@/api/cars';
+import { CustomerStats, getCustomersStats } from '@/api/customers';
+import { paymentApi, PaymentStats } from '@/api';
+export interface StatsData {
+  reservations: ReservationStats;
+  maintenance: IMaintenanceStats;
+  violations: IViolationStats;
+  vehicles: VehicleStats;
+  customers: CustomerStats;
+  payments: PaymentStats;
+}
 
+// Date filter types
+export type DateFilter = 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+
+// Updated options interface
 interface UseStatsDataOptions {
   customerId?: string;
+  reservationId?: string;
+  dateFilter?: DateFilter;
   enabled?: boolean;
 }
 
+// Stats API parameters interface
+interface StatsApiParams {
+  dateFilter?: DateFilter;
+  customerId?: string;
+  reservationId?: string;
+}
+
 export const useStatsData = (options: UseStatsDataOptions = {}) => {
-  const { customerId, enabled = true } = options;
+  const { customerId, reservationId, dateFilter, enabled = true } = options;
+  console.log(dateFilter);
+
   const [stats, setStats] = useState<StatsData>({
-    reservations: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 },
-    maintenance: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 },
-    violations: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 }
+    reservations: {
+      total: 0,
+      unconfirmed: 0,
+      confirmed: 0,
+      inprogress: 0,
+      canceled: 0,
+      completed: 0
+    },
+    maintenance: { total: 0, lastMonth: 0, ongoing: 0, finished: 0 },
+    violations: { total: 0, paid: 0, unpaid: 0 },
+    vehicles: { total: 0, available: 0, inRent: 0, unavailable: 0, inMaintenance: 0 },
+    customers: { total: 0, turkishCount: 0, foreignCount: 0, companyCount: 0 },
+    payments: {
+      total: 0,
+      totalRevenue: 0,
+      totalRefund: 0,
+      cashRevenue: 0,
+      cardRevenue: 0,
+      bankTransferRevenue: 0
+    }
   });
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Helper function to build API params
+  const buildApiParams = (): StatsApiParams => {
+    const params: StatsApiParams = {};
+
+    if (dateFilter) {
+      params.dateFilter = dateFilter;
+    }
+
+    if (customerId) {
+      params.customerId = customerId;
+    }
+
+    if (reservationId) {
+      params.reservationId = reservationId;
+    }
+
+    return params;
+  };
 
   useEffect(() => {
     if (!enabled) return;
@@ -26,88 +88,33 @@ export const useStatsData = (options: UseStatsDataOptions = {}) => {
       try {
         setLoading(true);
         setError(null);
-        const today = new Date().toISOString().split('T')[0];
 
-        // Fetch reservations
-        const reservationsData = customerId
-          ? await getReservationsBy({ pageIndex: 0, pageSize: 100 }, customerId)
-          : await getReservationsBy({ pageIndex: 0, pageSize: 100 });
+        const apiParams = buildApiParams();
 
-        const todayReservations = reservationsData.data.filter((reservation) =>
-          reservation.createdAt?.startsWith(today)
-        );
-
-        const reservationStats = {
-          total: reservationsData.data.length,
-          todayCount: todayReservations.length,
-          unpaidAmount: reservationsData.data
-            .filter((r) => r.status !== 'COMPLETED')
-            .reduce((sum, r) => sum + (r.totalAmount || 0), 0),
-          paidAmount: reservationsData.data
-            .filter((r) => r.status === 'COMPLETED')
-            .reduce((sum, r) => sum + (r.totalAmount || 0), 0)
-        };
-
-        // Fetch maintenance data
-        const maintenanceFilters = customerId ? [{ id: 'customerId', value: customerId }] : [];
-
-        const maintenanceData = await getMaintenance(
-          {
-            pageIndex: 0,
-            pageSize: 100,
-            filters: maintenanceFilters
-          },
-          customerId ? 'customer' : 'vehicle'
-        );
-
-        const todayMaintenance = maintenanceData.data.filter((maintenance) => {
-          const maintenanceDate = maintenance.startDate.toISOString().split('T')[0];
-          return maintenanceDate === today;
-        });
-
-        const maintenanceStats = {
-          total: maintenanceData.data.length,
-          todayCount: todayMaintenance.length,
-          unpaidAmount: maintenanceData.data
-            .filter((m) => m.status !== 'finished')
-            .reduce((sum, m) => sum + (m.amount || 0), 0),
-          paidAmount: maintenanceData.data
-            .filter((m) => m.status === 'finished')
-            .reduce((sum, m) => sum + (m.amount || 0), 0)
-        };
-
-        // Fetch violations data
-        const violationFilters = customerId ? [{ id: 'customerId', value: customerId }] : [];
-
-        const violationsData = await getViolations(
-          {
-            pageIndex: 0,
-            pageSize: 100,
-            filters: violationFilters
-          },
-          customerId ? 'customer' : 'vehicle'
-        );
-
-        const todayViolations = violationsData.data.filter((violation) => {
-          const violationDate = violation.date.toISOString().split('T')[0];
-          return violationDate === today;
-        });
-
-        const violationStats = {
-          total: violationsData.data.length,
-          todayCount: todayViolations.length,
-          unpaidAmount: violationsData.data
-            .filter((v) => v.status !== 'paid')
-            .reduce((sum, v) => sum + (v.price || 0), 0),
-          paidAmount: violationsData.data
-            .filter((v) => v.status === 'paid')
-            .reduce((sum, v) => sum + (v.price || 0), 0)
-        };
+        // Fetch all stats in parallel using new APIs
+        const [
+          reservationsStats,
+          maintenanceStats,
+          violationsStats,
+          vehiclesStats,
+          customersStats,
+          paymentStats
+        ] = await Promise.all([
+          getReservationsStats(apiParams),
+          getMaintenanceStats(apiParams),
+          getViolationStats(apiParams),
+          getVehiclesStats(apiParams),
+          getCustomersStats(apiParams),
+          paymentApi.getPaymentsStats(apiParams)
+        ]);
 
         setStats({
-          reservations: reservationStats,
+          reservations: reservationsStats,
           maintenance: maintenanceStats,
-          violations: violationStats
+          violations: violationsStats,
+          vehicles: vehiclesStats,
+          customers: customersStats,
+          payments: paymentStats
         });
       } catch (err) {
         console.error('Failed to fetch stats:', err);
@@ -118,102 +125,47 @@ export const useStatsData = (options: UseStatsDataOptions = {}) => {
     };
 
     fetchStats();
-  }, [customerId, enabled]);
+  }, [customerId, reservationId, dateFilter, enabled]);
 
-  const refetch = () => {
-    if (enabled) {
+  const refetch = async () => {
+    if (!enabled) return;
+
+    try {
       setLoading(true);
-      const fetchStats = async () => {
-        // Same logic as above - could extract to separate function
-        try {
-          const today = new Date().toISOString().split('T')[0];
+      setError(null);
 
-          const reservationsData = customerId
-            ? await getReservationsBy({ pageIndex: 0, pageSize: 100 }, customerId)
-            : await getReservationsBy({ pageIndex: 0, pageSize: 100 });
+      const apiParams = buildApiParams();
 
-          const todayReservations = reservationsData.data.filter((reservation) =>
-            reservation.createdAt?.startsWith(today)
-          );
+      // Fetch all stats in parallel using new APIs
+      const [
+        reservationsStats,
+        maintenanceStats,
+        violationsStats,
+        vehiclesStats,
+        customersStats,
+        paymentStats
+      ] = await Promise.all([
+        getReservationsStats(apiParams),
+        getMaintenanceStats(apiParams),
+        getViolationStats(apiParams),
+        getVehiclesStats(apiParams),
+        getCustomersStats(apiParams),
+        paymentApi.getPaymentsStats(apiParams)
+      ]);
 
-          const reservationStats = {
-            total: reservationsData.data.length,
-            todayCount: todayReservations.length,
-            unpaidAmount: reservationsData.data
-              .filter((r) => r.status !== 'COMPLETED')
-              .reduce((sum, r) => sum + (r.totalAmount || 0), 0),
-            paidAmount: reservationsData.data
-              .filter((r) => r.status === 'COMPLETED')
-              .reduce((sum, r) => sum + (r.totalAmount || 0), 0)
-          };
-
-          const maintenanceFilters = customerId ? [{ id: 'customerId', value: customerId }] : [];
-
-          const maintenanceData = await getMaintenance(
-            {
-              pageIndex: 0,
-              pageSize: 100,
-              filters: maintenanceFilters
-            },
-            customerId ? 'customer' : 'vehicle'
-          );
-
-          const todayMaintenance = maintenanceData.data.filter((maintenance) => {
-            const maintenanceDate = maintenance.startDate.toISOString().split('T')[0];
-            return maintenanceDate === today;
-          });
-
-          const maintenanceStats = {
-            total: maintenanceData.data.length,
-            todayCount: todayMaintenance.length,
-            unpaidAmount: maintenanceData.data
-              .filter((m) => m.status !== 'finished')
-              .reduce((sum, m) => sum + (m.amount || 0), 0),
-            paidAmount: maintenanceData.data
-              .filter((m) => m.status === 'finished')
-              .reduce((sum, m) => sum + (m.amount || 0), 0)
-          };
-
-          const violationFilters = customerId ? [{ id: 'customerId', value: customerId }] : [];
-
-          const violationsData = await getViolations(
-            {
-              pageIndex: 0,
-              pageSize: 100,
-              filters: violationFilters
-            },
-            customerId ? 'customer' : 'vehicle'
-          );
-
-          const todayViolations = violationsData.data.filter((violation) => {
-            const violationDate = violation.date.toISOString().split('T')[0];
-            return violationDate === today;
-          });
-
-          const violationStats = {
-            total: violationsData.data.length,
-            todayCount: todayViolations.length,
-            unpaidAmount: violationsData.data
-              .filter((v) => v.status !== 'paid')
-              .reduce((sum, v) => sum + (v.price || 0), 0),
-            paidAmount: violationsData.data
-              .filter((v) => v.status === 'paid')
-              .reduce((sum, v) => sum + (v.price || 0), 0)
-          };
-
-          setStats({
-            reservations: reservationStats,
-            maintenance: maintenanceStats,
-            violations: violationStats
-          });
-        } catch (err) {
-          console.error('Failed to fetch stats:', err);
-          setError('Failed to fetch statistics');
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchStats();
+      setStats({
+        reservations: reservationsStats,
+        maintenance: maintenanceStats,
+        violations: violationsStats,
+        vehicles: vehiclesStats,
+        customers: customersStats,
+        payments: paymentStats
+      });
+    } catch (err) {
+      console.error('Failed to fetch stats:', err);
+      setError('Failed to fetch statistics');
+    } finally {
+      setLoading(false);
     }
   };
 

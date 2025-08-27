@@ -75,8 +75,16 @@ export interface IMaintenanceCardProps {
   value: string | number;
 }
 
-export const getMaintenanceStats = async (): Promise<IMaintenanceStats> => {
-  const stats = await axios.get<ResponseModel<IMaintenanceStats>>('/api/maintenances/stats');
+export const getMaintenanceStats = async (
+  params: {
+    dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+    customerId?: string;
+    reservationId?: string;
+  } = {}
+): Promise<IMaintenanceStats> => {
+  const stats = await axios.get<ResponseModel<IMaintenanceStats>>('/api/maintenances/stats', {
+    params
+  });
   return stats.data.result;
 };
 

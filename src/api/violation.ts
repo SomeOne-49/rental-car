@@ -60,9 +60,8 @@ export interface IViolationTableData {
 
 export interface IViolationStats {
   total: number;
-  lastMonth: number;
-  ongoing: number;
-  finished: number;
+  paid: number;
+  unpaid: number;
 }
 
 export interface IViolationCardProps {
@@ -77,8 +76,16 @@ export interface IViolationCardProps {
   value: string | number;
 }
 
-export const getViolationStats = async (): Promise<IViolationStats> => {
-  const stats = await axios.get<ResponseModel<IViolationStats>>('/api/violations/stats');
+export const getViolationStats = async (
+  params: {
+    dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+    customerId?: string;
+    reservationId?: string;
+  } = {}
+): Promise<IViolationStats> => {
+  const stats = await axios.get<ResponseModel<IViolationStats>>('/api/violations/stats', {
+    params
+  });
   return stats.data.result;
 };
 
