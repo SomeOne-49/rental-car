@@ -12,12 +12,14 @@ import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
 import CustomerStatsCards from './blocks/CustomerStatsCards';
 import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
 import { CustomerReservations } from './blocks/CustomerResrvations';
+import { useStatsData } from '@/hooks/useStatsData';
 
 const CustomerDetailsPage = () => {
   const intl = useIntl();
   const { id } = useParams();
   const navigate = useAppRouting();
   const [customer, setCustomer] = useState<CustomerDetails | null>(null);
+  const { stats } = useStatsData({ customerId: id });
 
   const refetchCustomer = useCallback(() => {
     if (!id) return;
@@ -134,7 +136,7 @@ const CustomerDetailsPage = () => {
         </div>
       </div>
 
-      <CustomerStatsCards customerId={customer.id} />
+      <CustomerStatsCards stats={stats} />
       <CustomerReservations id={customer.id} name={customer.fullName} />
 
       {/* MaintenanceViolationTable */}

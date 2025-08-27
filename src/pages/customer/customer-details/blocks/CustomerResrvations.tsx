@@ -1,5 +1,5 @@
 import { getReservationsBy, ReservationDetails } from '@/api/reservations';
-import ReservationCard from '@/pages/reservation/components/ReservationCard';
+import ReservationCard from '@/components/blocks/reservation-view/ReservationCard';
 import { useCallback, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';

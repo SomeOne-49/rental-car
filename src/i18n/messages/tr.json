@@ -1557,5 +1557,20 @@
   "PAYMENTS.FORM.PAID_AMOUNT": "Ödenen Tutar",
   "PAYMENTS.FORM.REMAINING_AMOUNT": "Kalan Tutar",
   "PAYMENTS.FORM.NO_INVOICE_FOUND": "Fatura bulunamadı",
-  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "Ekstra KM Fiyatı"
+  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "Ekstra KM Fiyatı",
+  "COMMON.NOT_AVAILABLE": "Mevcut Değil",
+  "RESERVATION.CARD.PRICE": "Fiyat",
+  "RESERVATION.CARD.RECEIVE": "Alış",
+  "RESERVATION.CARD.DURATION_INFO": "{days, plural, one {# Gün} other {# Gün}}",
+  "RESERVATION.CARD.ENDS_IN_DAYS": "{days, plural, one {# gün} other {# gün}} içinde bitiyor",
+  "RESERVATION.CARD.ENDS_TODAY": "bugün bitiyor",
+  "RESERVATION.CARD.ENDED_DAYS_AGO": "{days, plural, one {# gün} other {# gün}} önce bitti",
+  "DASHBOARD.ORDER_METRICS.TITLE": "Sipariş Metrikleri",
+  "DASHBOARD.ORDER_METRICS.ORDERS": "Siparişler",
+  "DASHBOARD.ORDER_METRICS.REVENUE": "Gelir",
+  "DASHBOARD.ORDER_METRICS.AVG_ORDER_VAL": "Ortalama Sipariş Değeri",
+  "DASHBOARD.ORDER_METRICS.NO_DATA": "Seçilen dönem için veri mevcut değil",
+  "DASHBOARD.ORDER_METRICS.FILTER.YEAR": "Yıl",
+  "DASHBOARD.ORDER_METRICS.FILTER.MONTH": "Ay",
+  "DASHBOARD.ORDER_METRICS.FILTER.WEEK": "Hafta"
 }

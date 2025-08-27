@@ -1557,5 +1557,20 @@
   "PAYMENTS.FORM.PAID_AMOUNT": "Paid Amount",
   "PAYMENTS.FORM.REMAINING_AMOUNT": "Remaining Amount",
   "PAYMENTS.FORM.NO_INVOICE_FOUND": "No invoice found",
-  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "Extra KM Price"
+  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "Extra KM Price",
+  "COMMON.NOT_AVAILABLE": "N/A",
+  "RESERVATION.CARD.PRICE": "Price",
+  "RESERVATION.CARD.RECEIVE": "Receive",
+  "RESERVATION.CARD.DURATION_INFO": "{days, plural, one {# Day} other {# Days}}",
+  "RESERVATION.CARD.ENDS_IN_DAYS": "ends in {days, plural, one {# day} other {# days}}",
+  "RESERVATION.CARD.ENDS_TODAY": "ends today",
+  "RESERVATION.CARD.ENDED_DAYS_AGO": "ended {days, plural, one {# day} other {# days}} ago",
+  "DASHBOARD.ORDER_METRICS.TITLE": "Order Metrix",
+  "DASHBOARD.ORDER_METRICS.ORDERS": "Orders",
+  "DASHBOARD.ORDER_METRICS.REVENUE": "Revenue",
+  "DASHBOARD.ORDER_METRICS.AVG_ORDER_VAL": "AVG Order VAL.",
+  "DASHBOARD.ORDER_METRICS.NO_DATA": "No data available for the selected period",
+  "DASHBOARD.ORDER_METRICS.FILTER.YEAR": "Year",
+  "DASHBOARD.ORDER_METRICS.FILTER.MONTH": "Month",
+  "DASHBOARD.ORDER_METRICS.FILTER.WEEK": "Week"
 }

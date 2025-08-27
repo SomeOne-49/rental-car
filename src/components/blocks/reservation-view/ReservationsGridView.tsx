@@ -27,7 +27,7 @@ import React from 'react';
 import ExtendIcon from '@/assets/svg/Extend';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import { CalendarRange } from 'lucide-react';
-import ExtendReservationModal from './ExtendReservationModal';
+import ExtendReservationModal from '@/components/blocks/ExtendReservationModal';
 
 type ReservationsGridViewProps = {
   searchQuery: string;

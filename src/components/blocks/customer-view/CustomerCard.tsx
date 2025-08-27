@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
-import { STATUS_OPTIONS } from '../constants';
-import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
+import { STATUS_OPTIONS } from '@/pages/customer/constants';
+import { CustomerStatusDropdown } from '@/pages/customer/blocks/CustomerStatusDropdown';
 import { useDeleteCustomer } from '@/api/hooks';
 
 type CustomerCardProps = {
@@ -24,7 +24,7 @@ export default function CustomerCard({
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
-  
+
   const deleteCustomerMutation = useDeleteCustomer();
 
   if (!customer) {
@@ -107,7 +107,7 @@ export default function CustomerCard({
               ))
             )
               return;
-              
+
             try {
               const delRes = await deleteCustomerMutation.mutateAsync(customer.id);
               enqueueSnackbar(delRes.message, {

@@ -260,6 +260,34 @@ export interface RentalPolicy {
   updatedAt?: string;
 }
 
+export interface MetricOverTime {
+  date: string;
+  count: number;
+}
+
+export interface ReservationMetricsData {
+  total: number;
+  totalRevenue: number;
+  averageRevenue: number;
+  metricsOverTime: MetricOverTime[];
+}
+
+export interface ReservationMetricsParams {
+  period?: 'year' | 'month' | 'week';
+  startDate?: string;
+  endDate?: string;
+}
+
+export const getReservationMetrics = async (
+  params: ReservationMetricsParams = {}
+): Promise<ReservationMetricsData> => {
+  const response = await axios.get<ResponseModel<ReservationMetricsData>>(
+    '/api/reservations/metrics',
+    { params }
+  );
+  return response.data.result;
+};
+
 export const getRentalPolicies = async (
   params: TDataGridRequestParams
 ): Promise<Paginated<RentalPolicy>> => {

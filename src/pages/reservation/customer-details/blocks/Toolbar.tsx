@@ -12,7 +12,7 @@ import { useParams } from 'react-router-dom';
 import { CalendarRange } from 'lucide-react';
 import MaintenanceModal from './MaintenanceModal';
 import ViolationModal from './ViolationModal';
-import ExtendReservationModal from '../../components/ExtendReservationModal';
+import ExtendReservationModal from '@/components/blocks/ExtendReservationModal';
 
 interface ToolbarProps {
   reservation?: ReservationDetails | null;

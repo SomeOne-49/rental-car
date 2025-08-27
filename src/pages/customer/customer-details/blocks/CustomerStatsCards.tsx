@@ -1,17 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { getReservationsBy } from '@/api/reservations';
-import { getMaintenance } from '@/api/maintenance';
-import { getViolations } from '@/api/cars';
+import React from 'react';
 import { RentIcon } from '@/assets/svg';
 import { MaintenanceIcon, ViolationsIcon } from '@/assets/svg/menu-icons-tsx';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { FormattedMessage } from 'react-intl';
 
-interface CustomerStatsCardsProps {
-  customerId: string;
-}
-
-interface StatsData {
+export interface StatsData {
   reservations: {
     total: number;
     todayCount: number;
@@ -32,110 +25,12 @@ interface StatsData {
   };
 }
 
-const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({ customerId }) => {
-  const [stats, setStats] = useState<StatsData>({
-    reservations: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 },
-    maintenance: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 },
-    violations: { total: 0, todayCount: 0, unpaidAmount: 0, paidAmount: 0 }
-  });
-  const [loading, setLoading] = useState(true);
+interface CustomerStatsCardsProps {
+  stats: StatsData;
+  loading?: boolean;
+}
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-        const today = new Date().toISOString().split('T')[0];
-
-        // Fetch reservations
-        const reservationsData = await getReservationsBy(
-          { pageIndex: 0, pageSize: 100 },
-          customerId
-        );
-
-        const todayReservations = reservationsData.data.filter((reservation) =>
-          reservation.createdAt?.startsWith(today)
-        );
-
-        const reservationStats = {
-          total: reservationsData.data.length,
-          todayCount: todayReservations.length,
-          unpaidAmount: reservationsData.data
-            .filter((r) => r.status !== 'COMPLETED')
-            .reduce((sum, r) => sum + (r.totalAmount || 0), 0),
-          paidAmount: reservationsData.data
-            .filter((r) => r.status === 'COMPLETED')
-            .reduce((sum, r) => sum + (r.totalAmount || 0), 0)
-        };
-
-        // Fetch maintenance data
-        const maintenanceData = await getMaintenance(
-          {
-            pageIndex: 0,
-            pageSize: 100,
-            filters: [{ id: 'customerId', value: customerId }]
-          },
-          'customer'
-        );
-
-        const todayMaintenance = maintenanceData.data.filter((maintenance) => {
-          const maintenanceDate = maintenance.startDate.toISOString().split('T')[0];
-          return maintenanceDate === today;
-        });
-
-        const maintenanceStats = {
-          total: maintenanceData.data.length,
-          todayCount: todayMaintenance.length,
-          unpaidAmount: maintenanceData.data
-            .filter((m) => m.status !== 'finished')
-            .reduce((sum, m) => sum + (m.amount || 0), 0),
-          paidAmount: maintenanceData.data
-            .filter((m) => m.status === 'finished')
-            .reduce((sum, m) => sum + (m.amount || 0), 0)
-        };
-
-        // Fetch violations data
-        const violationsData = await getViolations(
-          {
-            pageIndex: 0,
-            pageSize: 100,
-            filters: [{ id: 'customerId', value: customerId }]
-          },
-          'customer'
-        );
-
-        const todayViolations = violationsData.data.filter((violation) => {
-          const violationDate = violation.date.toISOString().split('T')[0];
-          return violationDate === today;
-        });
-
-        const violationStats = {
-          total: violationsData.data.length,
-          todayCount: todayViolations.length,
-          unpaidAmount: violationsData.data
-            .filter((v) => v.status !== 'paid')
-            .reduce((sum, v) => sum + (v.price || 0), 0),
-          paidAmount: violationsData.data
-            .filter((v) => v.status === 'paid')
-            .reduce((sum, v) => sum + (v.price || 0), 0)
-        };
-
-        setStats({
-          reservations: reservationStats,
-          maintenance: maintenanceStats,
-          violations: violationStats
-        });
-      } catch (error) {
-        console.error('Failed to fetch customer stats:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (customerId) {
-      fetchStats();
-    }
-  }, [customerId]);
-
+const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({ stats, loading }) => {
   const StatCard = ({
     icon,
     title,
@@ -208,6 +103,22 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({ customerId }) =
       </div>
     </div>
   );
+
+  if (loading) {
+    return (
+      <div className="flex gap-4">
+        <div className="card p-6 flex-1 min-w-0 animate-pulse">
+          <div className="h-20 bg-gray-200 rounded"></div>
+        </div>
+        <div className="card p-6 flex-1 min-w-0 animate-pulse">
+          <div className="h-20 bg-gray-200 rounded"></div>
+        </div>
+        <div className="card p-6 flex-1 min-w-0 animate-pulse">
+          <div className="h-20 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex gap-4">

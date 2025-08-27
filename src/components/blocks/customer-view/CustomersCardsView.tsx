@@ -33,13 +33,13 @@ export default function CustomersCardsView({
       search: searchQuery
     });
     setCustomers(fetched);
-    
+
     // Update maxLoadedIndex to match the actual data loaded
     const actualLoadedCount = fetched.data.length;
     if (actualLoadedCount > 0) {
       setMaxLoadedIndex(actualLoadedCount - 1);
     }
-    
+
     // Update allLoaded status if we've loaded all available customers
     if (actualLoadedCount >= fetched.totalCount) {
       setAllLoaded(true);

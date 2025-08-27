@@ -1557,5 +1557,20 @@
   "PAYMENTS.FORM.PAID_AMOUNT": "المبلغ المدفوع",
   "PAYMENTS.FORM.REMAINING_AMOUNT": "المبلغ المتبقي",
   "PAYMENTS.FORM.NO_INVOICE_FOUND": "لم يتم العثور على فاتورة",
-  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "سعر الكيلو الإضافي"
+  "PRICING_POLICY.TABLE.DAILY_EXTRA_KM_PRICE": "سعر الكيلو الإضافي",
+  "COMMON.NOT_AVAILABLE": "غير متوفر",
+  "RESERVATION.CARD.PRICE": "السعر",
+  "RESERVATION.CARD.RECEIVE": "الاستلام",
+  "RESERVATION.CARD.DURATION_INFO": "{days, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يوماً} other {# يوم}}",
+  "RESERVATION.CARD.ENDS_IN_DAYS": "ينتهي خلال {days, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يوماً} other {# يوم}}",
+  "RESERVATION.CARD.ENDS_TODAY": "ينتهي اليوم",
+  "RESERVATION.CARD.ENDED_DAYS_AGO": "انتهى منذ {days, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يوماً} other {# يوم}}",
+  "DASHBOARD.ORDER_METRICS.TITLE": "مقاييس الطلبات",
+  "DASHBOARD.ORDER_METRICS.ORDERS": "الطلبات",
+  "DASHBOARD.ORDER_METRICS.REVENUE": "الإيرادات",
+  "DASHBOARD.ORDER_METRICS.AVG_ORDER_VAL": "متوسط قيمة الطلب",
+  "DASHBOARD.ORDER_METRICS.NO_DATA": "لا توجد بيانات متاحة للفترة المحددة",
+  "DASHBOARD.ORDER_METRICS.FILTER.YEAR": "سنة",
+  "DASHBOARD.ORDER_METRICS.FILTER.MONTH": "شهر",
+  "DASHBOARD.ORDER_METRICS.FILTER.WEEK": "أسبوع"
 }

@@ -5,12 +5,12 @@ import { Download, Filter, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DebouncedSearchInput from '@/components/DebouncedInputField';
-import ReservationsGridView from '../components/ReservationsGridView';
-import ReservationsCardsView from '../components/ReservationsCardsView';
+import ReservationsCardsView from '@/components/blocks/reservation-view/ReservationsCardsView';
 import { useExportLoading } from '@/pages/reports/context/ExportLoadingHooks';
 import { downloadFile } from '@/utils';
 import { enqueueSnackbar } from 'notistack';
 import { exportReservationReport, getReservations, ReservationDetails } from '@/api/reservations';
+import ReservationsGridView from '@/components/blocks/reservation-view/ReservationsGridView';
 
 type ViewMode = 'grid' | 'card';
 

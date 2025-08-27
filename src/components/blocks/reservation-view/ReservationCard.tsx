@@ -1,7 +1,7 @@
 import { deleteReservation, ReservationDetails } from '@/api/reservations';
 import { Link } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 import ExtendIcon from '@/assets/svg/Extend';
@@ -9,7 +9,7 @@ import CarBrandImage from '@/components/CarBrandsImage';
 import { KeenIcon } from '@/components';
 import { CalendarRange, EditIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
-import ExtendReservationModal from './ExtendReservationModal';
+import ExtendReservationModal from '../ExtendReservationModal';
 
 type ReservationCardProps = {
   reservation?: ReservationDetails;
@@ -69,7 +69,7 @@ export default function ReservationCard({
           {/* Customer Name */}
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 truncate">
-              {reservation.customerFullName || 'N/A'}
+              {reservation.customerFullName || intl.formatMessage({ id: 'COMMON.NOT_AVAILABLE' })}
             </h3>
           </div>
 
@@ -83,19 +83,23 @@ export default function ReservationCard({
 
           {/* Status Badge and Vehicle Plate */}
           <div className="flex flex-col items-end gap-2">
-            <CarPlate plate={reservation.vehiclePlate || 'N/A'} />
+            <CarPlate
+              plate={reservation.vehiclePlate || intl.formatMessage({ id: 'COMMON.NOT_AVAILABLE' })}
+            />
           </div>
         </div>
 
         {/* Details Row */}
-        <div className="grid grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-4 gap-4 mb-4 rtl:text-right">
           {/* Price */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-orange-400 rounded-lg flex items-center justify-center">
               <KeenIcon icon="dollar" className="text-white text-lg" />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Price</p>
+              <p className="text-xs text-gray-500">
+                <FormattedMessage id="RESERVATION.CARD.PRICE" />
+              </p>
               <p className="font-semibold text-gray-900">
                 {intl.formatNumber(reservation.totalAmount || 0, {
                   style: 'currency',
@@ -112,7 +116,9 @@ export default function ReservationCard({
               <CalendarRange className="text-white size-4" />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Pickup Date</p>
+              <p className="text-xs text-gray-500">
+                <FormattedMessage id="RESERVATION.PICKUP.DATE" />
+              </p>
               <p className="font-semibold text-gray-900">{formatDate(reservation.pickUpDate)}</p>
               <p className="text-xs text-gray-500">{formatTime(reservation.pickUpTime)}</p>
             </div>
@@ -124,7 +130,9 @@ export default function ReservationCard({
               <CalendarRange className="text-white size-4" />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Drop off Date</p>
+              <p className="text-xs text-gray-500">
+                <FormattedMessage id="RESERVATION.DROPOFF.DATE" />
+              </p>
               <p className="font-semibold text-gray-900">{formatDate(reservation.dropOffDate)}</p>
               <p className="text-xs text-gray-500">{formatTime(reservation.dropOffTime)}</p>
             </div>
@@ -132,11 +140,16 @@ export default function ReservationCard({
 
           {/* Receive Info */}
           <div>
-            <h4 className="font-semibold text-gray-900 mb-1">Receive</h4>
+            <h4 className="font-semibold text-gray-900 mb-1">
+              <FormattedMessage id="RESERVATION.CARD.RECEIVE" />
+            </h4>
             <p className="text-xs text-gray-500 mb-1">
-              {reservation.numberOfDays} Day{reservation.numberOfDays !== 1 ? 's' : ''} /{' '}
-              {Math.ceil(reservation.numberOfDays / 30)} Month
-              {Math.ceil(reservation.numberOfDays / 30) !== 1 ? 's' : ''}
+              <FormattedMessage
+                id="RESERVATION.CARD.DURATION_INFO"
+                values={{
+                  days: reservation.numberOfDays
+                }}
+              />
             </p>
             <div className="w-full my-2">
               <div className="w-full bg-gray-200 rounded-full h-1">
@@ -147,11 +160,19 @@ export default function ReservationCard({
               </div>
             </div>
             <p className="text-xs text-gray-600 h-8">
-              {daysRemaining > 0
-                ? `Booking ends in ${daysRemaining} Days`
-                : daysRemaining === 0
-                  ? 'Booking ends today'
-                  : `Booking ended ${Math.abs(daysRemaining)} days ago`}
+              {daysRemaining > 0 ? (
+                <FormattedMessage
+                  id="RESERVATION.CARD.ENDS_IN_DAYS"
+                  values={{ days: daysRemaining }}
+                />
+              ) : daysRemaining === 0 ? (
+                <FormattedMessage id="RESERVATION.CARD.ENDS_TODAY" />
+              ) : (
+                <FormattedMessage
+                  id="RESERVATION.CARD.ENDED_DAYS_AGO"
+                  values={{ days: Math.abs(daysRemaining) }}
+                />
+              )}
             </p>
           </div>
         </div>
@@ -166,14 +187,18 @@ export default function ReservationCard({
             className="flex items-center justify-center gap-2 py-3 px-4 text-gray-600 hover:bg-gray-50 transition-colors"
           >
             <KeenIcon icon="eye" className="text-sm" />
-            <span className="text-sm font-medium">View</span>
+            <span className="text-sm font-medium">
+              <FormattedMessage id="COMMON.VIEW" />
+            </span>
           </Link>
           <Link
             to={`/reservations/edit/${reservation.id}`}
             className="flex items-center justify-center gap-2 py-3 px-4 text-green-600 hover:bg-green-50 transition-colors"
           >
             <EditIcon className="size-4" />
-            <span className="text-sm font-medium">{intl.formatMessage({ id: 'COMMON.EDIT' })}</span>
+            <span className="text-sm font-medium">
+              <FormattedMessage id="COMMON.EDIT" />
+            </span>
           </Link>
 
           {/* Extend Button */}
@@ -183,7 +208,7 @@ export default function ReservationCard({
           >
             <CalendarRange className="size-4" />
             <span className="text-sm font-medium">
-              {intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.EXTEND' })}
+              <FormattedMessage id="RESERVATIONS.ACTIONS.EXTEND" />
             </span>
           </button>
 
@@ -193,7 +218,7 @@ export default function ReservationCard({
           >
             <ExtendIcon className="text-sm" />
             <span className="text-sm font-medium">
-              {intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.HANDOVER' })}
+              <FormattedMessage id="RESERVATIONS.ACTIONS.HANDOVER" />
             </span>
           </Link>
 
@@ -224,7 +249,7 @@ export default function ReservationCard({
           >
             <TrashIcon className="size-4" />
             <span className="text-sm font-medium">
-              {intl.formatMessage({ id: 'COMMON.DELETE' })}
+              <FormattedMessage id="COMMON.DELETE" />
             </span>
           </button>
         </div>

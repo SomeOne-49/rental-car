@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import { FormattedMessage, useIntl } from 'react-intl';
 import DebouncedSearchInput from '@/components/DebouncedInputField';
 import CustomersGridView from '../components/CustomersGridView';
-import CustomersCardsView from '../components/CustomersCardsView';
+import CustomersCardsView from '@/components/blocks/customer-view/CustomersCardsView';
 import { useExportLoading } from '@/pages/reports/context/ExportLoadingHooks';
 import { downloadFile } from '@/utils';
 import { enqueueSnackbar } from 'notistack';
@@ -32,7 +32,7 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
 
   // Function to refresh both views when a customer is deleted
   const refreshViews = () => {
-    setRefreshKey(prev => prev + 1);
+    setRefreshKey((prev) => prev + 1);
   };
 
   const handleExport = async () => {
@@ -77,10 +77,7 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
             <FormattedMessage id="CUSTOMER.LIST.CUSTOMER" />
           </h3>
           <h4 className="text-sm font-thin text-[#B5B5C3]">
-            <FormattedMessage
-              id="CUSTOMER.LIST.COUNT"
-              values={{ count: customerCount }}
-            />
+            <FormattedMessage id="CUSTOMER.LIST.COUNT" values={{ count: customerCount }} />
           </h4>
         </div>
         <div className="flex items-center gap-4">
@@ -159,16 +156,16 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
       <div className="gap-cols responsive-card">
         <div className="card-body pt-2 px-2 sm:px-6 pb-7">
           {viewMode === 'grid' ? (
-            <CustomersGridView 
+            <CustomersGridView
               key={`grid-${refreshKey}`}
-              searchQuery={searchQuery} 
+              searchQuery={searchQuery}
               refetchStats={fetchCustomerStats}
               onCustomerDeleted={refreshViews}
             />
           ) : (
-            <CustomersCardsView 
+            <CustomersCardsView
               key={`cards-${refreshKey}`}
-              searchQuery={searchQuery} 
+              searchQuery={searchQuery}
               refetchStats={fetchCustomerStats}
               onCustomerDeleted={refreshViews}
             />
