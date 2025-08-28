@@ -122,8 +122,10 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       setInvoice(invoiceData);
 
       // Load payments for this reservation
-      const paymentsResponse = await paymentApi.getPaymentsByReservationId(matchingReservation.id);
-      const paymentsData = paymentsResponse?.data || [];
+      const paymentsResponse = await paymentApi.getPayments({
+        reservationId: matchingReservation.id
+      });
+      const paymentsData = paymentsResponse?.content || [];
       setPayments(Array.isArray(paymentsData) ? paymentsData : []);
     } catch (error) {
       console.error('Failed to handle reservation selection:', error);
@@ -164,8 +166,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
 
           // Load payments for the reservation if we have reservationId
           if (reservationId) {
-            const response = await paymentApi.getPaymentsByReservationId(reservationId);
-            const paymentsData = response?.data || [];
+            const response = await paymentApi.getPayments({ reservationId });
+            const paymentsData = response?.content || [];
             setPayments(Array.isArray(paymentsData) ? paymentsData : []);
           } else {
             // If no reservationId, we can't load payments for this form
@@ -215,8 +217,8 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
         setInvoice(invoiceData);
 
         // If invoice exists, load payments
-        const response = await paymentApi.getPaymentsByReservationId(reservationId);
-        const paymentsData = response?.data || [];
+        const response = await paymentApi.getPayments({ reservationId });
+        const paymentsData = response?.content || [];
 
         if (isMounted) {
           setPayments(Array.isArray(paymentsData) ? paymentsData : []);

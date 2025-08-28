@@ -189,7 +189,12 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
   const fetchPayments = useCallback(
     async (params: any): Promise<Paginated<Payment>> => {
       if (mode === 'reservation' && reservationId) {
-        return await paymentApi.getPaymentsByReservationId(reservationId, params);
+        const response = await paymentApi.getPayments({ ...params, reservationId });
+        return {
+          data: response.content || [],
+          totalCount: response.totalElements || 0,
+          offset: response.number || 0
+        };
       } else if (mode === 'customer') {
         // Transform params to match the customer API format
         const requestParams = {
@@ -198,10 +203,11 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           offset: 0,
           sort: params.sorting?.[0]
             ? `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
-            : 'paymentDate,desc'
+            : 'paymentDate,desc',
+          customerId
         };
 
-        const response = await paymentApi.getPaymentsByCustomerId(customerId, requestParams);
+        const response = await paymentApi.getPayments(requestParams);
 
         // Transform response to match Paginated<Payment> format
         return {

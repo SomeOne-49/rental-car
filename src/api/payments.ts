@@ -46,67 +46,23 @@ export const paymentApi = {
       size?: number;
       search?: string;
       sort?: string;
+      reservationId?: string;
+      customerId?: string;
     } = {}
   ) => {
-    const { page = 0, offset = 0, size = 20, search = '', sort = 'paymentDate,asc' } = params;
+    const {
+      page = 0,
+      offset = 0,
+      size = 20,
+      search = '',
+      sort = 'paymentDate,asc',
+      customerId,
+      reservationId
+    } = params;
     const response = await axios.get<PaginatedResponseModel<Payment>>(
       '/api/invoices/payments/index',
       {
-        params: { page, offset, size, search, sort }
-      }
-    );
-    return {
-      content: response.data.result?.content || [],
-      totalElements: response.data.result?.totalElements || 0,
-      totalPages: response.data.result?.totalPages || 0,
-      size: response.data.result?.size || 0,
-      number: response.data.result?.number || 0
-    };
-  },
-
-  // GET /api/invoices/payments/get-by-reservation-id/:reservationId?page=0&offset=0&size={{page_limit}}&sort=paymentDate,asc
-  getPaymentsByReservationId: async (
-    reservationId: string,
-    params: any = {}
-  ): Promise<Paginated<Payment>> => {
-    const requestParams = {
-      page: params.pageIndex || 0,
-      size: params.pageSize || 10,
-      offset: 0,
-      sort: params.sorting?.[0]
-        ? `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
-        : 'paymentDate,desc'
-    };
-
-    const response = await axios.get<PaginatedResponseModel<Payment>>(
-      `/api/invoices/payments/get-by-reservation-id/${reservationId}`,
-      {
-        params: requestParams
-      }
-    );
-
-    return {
-      data: response.data.result?.content || [],
-      totalCount: response.data.result?.totalElements || 0,
-      offset: response.data.result?.number || 0
-    };
-  },
-
-  // GET /api/invoices/payments/get-by-customer-id/:customerId?page=0&offset=0&size={{page_limit}}&sort=paymentDate,asc
-  getPaymentsByCustomerId: async (
-    customerId: string,
-    params: {
-      page?: number;
-      offset?: number;
-      size?: number;
-      sort?: string;
-    } = {}
-  ) => {
-    const { page = 0, offset = 0, size = 20, sort = 'paymentDate,asc' } = params;
-    const response = await axios.get<PaginatedResponseModel<Payment>>(
-      `/api/invoices/payments/get-by-customer-id/${customerId}`,
-      {
-        params: { page, offset, size, sort }
+        params: { page, offset, size, search, sort, customerId, reservationId }
       }
     );
     return {
