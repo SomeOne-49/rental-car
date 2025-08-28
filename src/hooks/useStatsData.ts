@@ -34,7 +34,6 @@ interface StatsApiParams {
 
 export const useStatsData = (options: UseStatsDataOptions = {}) => {
   const { customerId, reservationId, dateFilter, enabled = true } = options;
-  console.log(dateFilter);
 
   const [stats, setStats] = useState<StatsData>({
     reservations: {

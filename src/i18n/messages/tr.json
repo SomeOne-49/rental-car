@@ -1599,7 +1599,12 @@
   "COMMON.INACTIVE": "Pasif",
   "COMMON.TOTAL_PAID": "Toplam Ödenen",
   "COMMON.TOTAL_UNPAID": "Toplam Ödenmemiş",
-    "COMMON.UNCONFIRMED_AMOUNT": "Onaylanmamış Tutar",
-    "COMMON.COMPLETED_AMOUNT": "Tamamlanan Tutar"
-  
+  "COMMON.UNCONFIRMED_AMOUNT": "Onaylanmamış Tutar",
+  "COMMON.COMPLETED_AMOUNT": "Tamamlanan Tutar",
+  "COMMON.ALL": "Tümü",
+  "RESERVATION.FILTERS.TITLE": "Rezervasyonları Filtrele",
+  "RESERVATION.FILTERS.DROPOFF_DATE_RANGE": "Bırakış Tarihi Aralığı",
+  "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "Alış Tarihi Aralığı",
+  "COMMON.TOTAL_AMOUNT": "Toplam Tutar",
+  "COMMON.RESET": "Sıfırla"
 }

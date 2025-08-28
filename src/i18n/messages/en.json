@@ -1600,5 +1600,11 @@
   "COMMON.TOTAL_PAID": "Total Paid",
   "COMMON.TOTAL_UNPAID": "Total Unpaid",
   "COMMON.UNCONFIRMED_AMOUNT": "Unconfirmed Amount",
-  "COMMON.COMPLETED_AMOUNT": "Completed Amount"
+  "COMMON.COMPLETED_AMOUNT": "Completed Amount",
+  "COMMON.ALL": "All",
+  "RESERVATION.FILTERS.TITLE": "Filter Reservations",
+  "RESERVATION.FILTERS.DROPOFF_DATE_RANGE": "Drop-off Date Range",
+  "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "Pickup Date Range",
+  "COMMON.TOTAL_AMOUNT": "Total Amount",
+  "COMMON.RESET": "Reset"
 }

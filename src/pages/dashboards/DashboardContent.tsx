@@ -81,7 +81,7 @@ const DashboardContent = () => {
           {isAppRentACar && (
             <div className="grid lg:grid-cols-3 gap-5 lg:gap-7.5 items-stretch">
               <div className="lg:col-span-3">
-                <ReservationList />
+                <ReservationList dateFilter={periodToDateFilter[selectedPeriod]} />
               </div>
             </div>
           )}

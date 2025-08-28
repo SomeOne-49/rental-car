@@ -34,12 +34,14 @@ type ReservationsGridViewProps = {
   searchQuery: string;
   customerId?: string | null;
   vehicleId?: string | null;
+  filters?: { id: string; value: unknown }[];
 };
 
 export default function ReservationsGridView({
   searchQuery,
   customerId,
-  vehicleId
+  vehicleId,
+  filters = []
 }: ReservationsGridViewProps) {
   const intl = useIntl();
   const { enqueueSnackbar } = useSnackbar();
@@ -57,6 +59,11 @@ export default function ReservationsGridView({
     setSelectedReservation(reservation);
     setExtendModalOpen(true);
   }, []);
+
+  const combinedFilters = useMemo(() => {
+    const searchFilters = searchQuery.length > 0 ? [{ id: '__any', value: searchQuery }] : [];
+    return [...searchFilters, ...filters];
+  }, [searchQuery, filters]);
 
   const reservationColumns = useMemo<ColumnDef<ReservationDetails>[]>(
     () => [
@@ -256,7 +263,7 @@ export default function ReservationsGridView({
         }
         serverSide={true}
         pagination={{ size: 10 }}
-        filters={[...(searchQuery.length > 0 ? [{ id: '__any', value: searchQuery }] : [])]}
+        filters={combinedFilters}
       />
 
       {/* Extend Reservation Modal */}

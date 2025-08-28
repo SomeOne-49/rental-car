@@ -36,14 +36,12 @@ interface CustomerStatsCardsProps {
   stats: StatsData;
   loading?: boolean;
   showAllStats?: boolean;
-  showTotal?: boolean;
 }
 
 const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
   stats,
   loading,
-  showAllStats,
-  showTotal = false
+  showAllStats
 }) => {
   const StatCard = ({
     link,
@@ -141,29 +139,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             sign: '',
             color: 'green'
           },
-          ...(!showTotal
-            ? [
-                {
-                  title: 'COMMON.UNCONFIRMED_AMOUNT',
-                  count: stats.reservations.unconfirmedAmount,
-                  sign: '$',
-                  color: 'red'
-                },
-                {
-                  title: 'COMMON.COMPLETED_AMOUNT',
-                  count: stats.reservations.completedAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ]
-            : [
-                {
-                  title: 'COMMON.TOTAL_AMOUNT',
-                  count: stats.reservations.totalAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ])
+          {
+            title: 'COMMON.UNCONFIRMED_AMOUNT',
+            count: stats.reservations.unconfirmedAmount,
+            sign: '',
+            color: 'red'
+          },
+          {
+            title: 'COMMON.COMPLETED_AMOUNT',
+            count: stats.reservations.completedAmount,
+            sign: '',
+            color: 'green'
+          }
         ]}
       />
 
@@ -186,29 +173,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             sign: '',
             color: 'green'
           },
-          ...(!showTotal
-            ? [
-                {
-                  title: 'COMMON.ONGOING_AMOUNT',
-                  count: stats.maintenance.ongoingAmount,
-                  sign: '$',
-                  color: 'red'
-                },
-                {
-                  title: 'COMMON.FINISHED_AMOUNT',
-                  count: stats.maintenance.finishedAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ]
-            : [
-                {
-                  title: 'COMMON.TOTAL_AMOUNT',
-                  count: stats.maintenance.totalAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ])
+          {
+            title: 'COMMON.ONGOING_AMOUNT',
+            count: stats.maintenance.ongoingAmount,
+            sign: '$',
+            color: 'red'
+          },
+          {
+            title: 'COMMON.FINISHED_AMOUNT',
+            count: stats.maintenance.finishedAmount,
+            sign: '$',
+            color: 'green'
+          }
         ]}
       />
 
@@ -231,29 +207,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             sign: '',
             color: 'green'
           },
-          ...(!showTotal
-            ? [
-                {
-                  title: 'VIOLATION.STATUS.UNPAID_AMOUNT',
-                  count: stats.violations.unpaidAmount,
-                  sign: '$',
-                  color: 'red'
-                },
-                {
-                  title: 'VIOLATION.STATUS.PAID_AMOUNT',
-                  count: stats.violations.paidAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ]
-            : [
-                {
-                  title: 'COMMON.TOTAL_AMOUNT',
-                  count: stats.violations.totalAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ])
+          {
+            title: 'VIOLATION.STATUS.UNPAID_AMOUNT',
+            count: stats.violations.unpaidAmount,
+            sign: '$',
+            color: 'red'
+          },
+          {
+            title: 'VIOLATION.STATUS.PAID_AMOUNT',
+            count: stats.violations.paidAmount,
+            sign: '$',
+            color: 'green'
+          }
         ]}
       />
 

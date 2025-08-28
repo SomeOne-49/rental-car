@@ -62,6 +62,7 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
   const [dataGridKey, setDataGridKey] = useState(Date.now());
+  const [customerReservationId, setCustomerReservationId] = useState<string | undefined>();
 
   // Load invoice for the reservation (only in reservation mode)
   useEffect(() => {
@@ -196,6 +197,13 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           offset: response.number || 0
         };
       } else if (mode === 'customer') {
+        if (!customerReservationId) {
+          return {
+            data: [],
+            totalCount: 0,
+            offset: 0
+          };
+        }
         // Transform params to match the customer API format
         const requestParams = {
           page: params.pageIndex || 0,

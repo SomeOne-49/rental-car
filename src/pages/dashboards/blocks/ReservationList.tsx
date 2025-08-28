@@ -11,9 +11,10 @@ type ViewMode = 'grid' | 'card';
 
 type ReservationListProps = {
   fetchReservationStats?: () => void;
+  dateFilter: string;
 };
 
-function ReservationList({ fetchReservationStats }: ReservationListProps) {
+function ReservationList({ fetchReservationStats, dateFilter }: ReservationListProps) {
   const intl = useIntl();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
@@ -82,12 +83,16 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
       <div className="gap-cols responsive-card">
         <div className="card-body p-0">
           {viewMode === 'grid' ? (
-            <ReservationsGridView searchQuery={searchQuery} />
+            <ReservationsGridView
+              searchQuery={searchQuery}
+              filters={[{ id: 'dateFilter', value: dateFilter }]}
+            />
           ) : (
             <ReservationsCardsView
               searchQuery={searchQuery}
               refetchStats={fetchReservationStats}
               columnCount={2}
+              filters={{ dateFilter: dateFilter }}
             />
           )}
         </div>

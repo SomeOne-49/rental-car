@@ -427,26 +427,43 @@ export const getReservationsBy = async (
       : {
           page: params.pageIndex,
           size: params.pageSize,
-          search: params.filters?.[0] && params.filters[0].value,
+          ...(() => {
+            const filtersMap = Object.fromEntries(
+              params.filters?.map((f) => [f.id, f.value]) ?? []
+            );
+
+            const allowed = [
+              'status',
+              'pickUpDateFrom',
+              'pickUpDateTo',
+              'dropOffDateFrom',
+              'dropOffDateTo',
+              'dateFilter'
+            ];
+
+            return {
+              ...(filtersMap['__any'] ? { search: String(filtersMap['__any']) } : {}),
+              ...Object.fromEntries(
+                allowed
+                  .filter((key) => filtersMap[key] !== undefined)
+                  .map((key) => [key, filtersMap[key]])
+              )
+            };
+          })(),
           ...(params.sorting?.[0] && {
             sort: `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
           })
         };
 
-  let url: string;
-  if (customerId) {
-    url = `/api/reservations/get-by-customer-id/${customerId}`;
-  } else if (vehicleId) {
-    url = `/api/reservations/get-by-vehicle-id/${vehicleId}`;
-  } else {
-    url = '/api/reservations/index';
-  }
+  const url = customerId
+    ? `/api/reservations/get-by-customer-id/${customerId}`
+    : vehicleId
+      ? `/api/reservations/get-by-vehicle-id/${vehicleId}`
+      : '/api/reservations/index';
 
   const reservationsRes = await axios.get<PaginatedResponseModel<ReservationDetails>>(url, {
     params: requestParams
   });
-
-  console.log(url, reservationsRes);
 
   return {
     data: reservationsRes.data.result.content,

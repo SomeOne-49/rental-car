@@ -1599,6 +1599,12 @@
   "COMMON.INACTIVE": "غير نشط",
   "COMMON.TOTAL_PAID": "إجمالي المدفوع",
   "COMMON.TOTAL_UNPAID": "إجمالي غير المدفوع",
-   "COMMON.UNCONFIRMED_AMOUNT": "المبلغ غير المؤكد",
-  "COMMON.COMPLETED_AMOUNT": "المبلغ المكتمل"
+  "COMMON.UNCONFIRMED_AMOUNT": "المبلغ غير المؤكد",
+  "COMMON.COMPLETED_AMOUNT": "المبلغ المكتمل",
+  "COMMON.ALL": "الكل",
+  "RESERVATION.FILTERS.TITLE": "تصفية الحجوزات",
+  "RESERVATION.FILTERS.DROPOFF_DATE_RANGE": "نطاق تاريخ التسليم",
+  "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "نطاق تاريخ الاستلام",
+  "COMMON.TOTAL_AMOUNT": "المبلغ الإجمالي",
+  "COMMON.RESET": "إعادة تعيين"
 }

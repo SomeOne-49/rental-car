@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { KeenIcon } from '@/components';
-import { Paginated } from '@/api/common.ts';
 import { Download, Filter, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -9,8 +8,10 @@ import ReservationsCardsView from '@/components/blocks/reservation-view/Reservat
 import { useExportLoading } from '@/pages/reports/context/ExportLoadingHooks';
 import { downloadFile } from '@/utils';
 import { enqueueSnackbar } from 'notistack';
-import { exportReservationReport, getReservations, ReservationDetails } from '@/api/reservations';
+import { exportReservationReport } from '@/api/reservations';
 import ReservationsGridView from '@/components/blocks/reservation-view/ReservationsGridView';
+import { useReservationFilters } from '@/hooks/useReservationFilters';
+import ReservationFilterModal from '@/pages/dashboards/blocks/ReservationFiltersModal';
 
 type ViewMode = 'grid' | 'card';
 
@@ -21,25 +22,14 @@ type ReservationListProps = {
 function ReservationList({ fetchReservationStats }: ReservationListProps) {
   const intl = useIntl();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [reservations, setReservations] = useState<Paginated<ReservationDetails>>();
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
   const { isExporting, startExporting, stopExporting } = useExportLoading();
 
-  useEffect(() => {
-    (async () => {
-      const reservations = await getReservations({
-        pageIndex: 0,
-        pageSize: 1,
-        filters: [
-          {
-            id: '__any',
-            value: searchQuery
-          }
-        ]
-      });
-      setReservations(reservations);
-    })();
-  }, [searchQuery]);
+  const { filters, updateFilters, resetFilters, getDataGridFilters, getActiveFiltersCount } =
+    useReservationFilters();
+
+  const activeFiltersCount = getActiveFiltersCount();
 
   const handleExport = async () => {
     try {
@@ -83,21 +73,18 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
             <FormattedMessage id="RESERVATION.LIST.RESERVATION" />
           </h3>
           <h4 className="text-sm font-thin text-[#B5B5C3]">
-            <FormattedMessage
-              id="RESERVATION.LIST.COUNT"
-              values={{ count: reservations?.totalCount ?? 0 }}
-            />
+            <FormattedMessage id="RESERVATION.LIST.COUNT" values={{ count: 0 }} />
           </h4>
         </div>
-        <div className="flex items-center gap-4">
+
+        <div className="flex items-center justify-end gap-3">
           {/* View Mode Buttons */}
           <button
             className={clsx(
               'p-3 transition-colors border rounded-lg flex items-center justify-center',
-              viewMode === 'card' ? 'text-info' : 'hover:bg-gray-50'
+              viewMode === 'card' ? 'text-info border-info' : 'hover:bg-gray-50'
             )}
             onClick={() => setViewMode('card')}
-            title="Card View"
           >
             <KeenIcon
               style="duotone"
@@ -108,10 +95,9 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
           <button
             className={clsx(
               'p-3 transition-colors border rounded-lg flex items-center justify-center',
-              viewMode === 'grid' ? 'text-info' : 'hover:bg-gray-50'
+              viewMode === 'grid' ? 'text-info border-info' : 'hover:bg-gray-50'
             )}
             onClick={() => setViewMode('grid')}
-            title="Grid View"
           >
             <KeenIcon
               style="duotone"
@@ -119,28 +105,33 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
               className={clsx(viewMode === 'grid' ? 'text-info' : 'text-gray-400')}
             />
           </button>
-          {/* Filters Button */}
-          <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border hover:bg-gray-50">
-              <Filter size={16} />
-              <span>
-                <FormattedMessage id="RESERVATION.ACTIONS.FILTERS" />
-              </span>
-              <span className="flex items-center justify-center w-5 h-5 text-xs bg-gray-100 rounded-full">
-                <FormattedMessage id="RESERVATION.ACTIONS.FILTERS.COUNT" values={{ count: 2 }} />
-              </span>
-            </button>
-          </div>
 
+          {/* Filter Button */}
+          <button
+            className="flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border hover:bg-gray-50"
+            onClick={() => setFilterModalOpen(true)}
+            type="button"
+          >
+            <Filter size={16} />
+            <span>
+              <FormattedMessage id="RESERVATION.ACTIONS.FILTERS" />
+            </span>
+            {activeFiltersCount > 0 && (
+              <span className="flex items-center justify-center w-5 h-5 text-xs bg-gray-100 rounded-full">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
+
+          {/* Export Button */}
           <button
             className={clsx(
-              'flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border',
+              'flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border font-medium',
               isExporting ? 'opacity-60 cursor-not-allowed bg-gray-100' : 'hover:bg-gray-50'
             )}
             onClick={handleExport}
             type="button"
             disabled={isExporting}
-            title={isExporting ? 'Another report is being exported' : ''}
           >
             {isExporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             <span>
@@ -162,19 +153,30 @@ function ReservationList({ fetchReservationStats }: ReservationListProps) {
           </div>
         </div>
       </div>
+
       <div className="gap-cols responsive-card">
         <div className="card-body pt-2 px-2 sm:px-6 pb-7">
           {viewMode === 'grid' ? (
-            <ReservationsGridView searchQuery={searchQuery} />
+            <ReservationsGridView searchQuery={searchQuery} filters={getDataGridFilters()} />
           ) : (
             <ReservationsCardsView
               columnCount={2}
               searchQuery={searchQuery}
+              filters={filters}
               refetchStats={fetchReservationStats}
             />
           )}
         </div>
       </div>
+
+      {/* Filter Modal */}
+      <ReservationFilterModal
+        open={filterModalOpen}
+        onClose={() => setFilterModalOpen(false)}
+        filters={filters}
+        onApplyFilters={updateFilters}
+        onResetFilters={resetFilters}
+      />
     </div>
   );
 }

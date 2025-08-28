@@ -1,8 +1,9 @@
 import { getReservations, ReservationDetails } from '@/api/reservations';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AutoSizer, Grid, InfiniteLoader } from 'react-virtualized';
 import { Paginated } from '@/api/common.ts';
 import ReservationCard from './ReservationCard';
+import { ReservationFilters } from '@/hooks/useReservationFilters';
 
 const COLUMN_COUNT = 3;
 const SCROLLBAR_WIDTH = 20;
@@ -12,17 +13,42 @@ type ReservationsCardsViewProps = {
   searchQuery: string;
   refetchStats?: () => void;
   columnCount?: number;
+  filters?: ReservationFilters;
 };
 
 export default function ReservationsCardsView({
   searchQuery,
   refetchStats,
-  columnCount = COLUMN_COUNT
+  columnCount = COLUMN_COUNT,
+  filters = {}
 }: ReservationsCardsViewProps) {
   const [reservations, setReservations] = useState<Paginated<ReservationDetails>>();
 
   const [maxLoadedIndex, setMaxLoadedIndex] = useState(0);
   const [allLoaded, setAllLoaded] = useState(false);
+
+  const getApiFilters = useCallback(() => {
+    const apiFilters: { id: string; value: unknown }[] = [];
+
+    if (searchQuery) {
+      apiFilters.push({ id: '__any', value: searchQuery });
+    }
+
+    // Add reservation-specific filters
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) {
+        apiFilters.push({ id: key, value });
+      }
+    });
+
+    return apiFilters;
+  }, [searchQuery, filters]);
+
+  useEffect(() => {
+    setReservations(undefined);
+    setMaxLoadedIndex(0);
+    setAllLoaded(false);
+  }, [searchQuery, filters]);
 
   const viewRowCount = useMemo(() => {
     return allLoaded
@@ -54,9 +80,9 @@ export default function ReservationsCardsView({
     const itemStop = stopIndex * columnCount + (columnCount - 1);
 
     const fetched = await getReservations({
-      start: itemStart,
-      end: itemStop,
-      search: searchQuery
+      pageIndex: Math.floor(itemStart / PAGE_SIZE),
+      pageSize: PAGE_SIZE,
+      filters: getApiFilters()
     });
 
     if (itemStop >= fetched.totalCount) {
@@ -66,16 +92,18 @@ export default function ReservationsCardsView({
     setReservations((prev) => {
       const oldData = prev?.data ?? [];
       const newData = [...oldData];
-      fetched.data.forEach((item: ReservationDetails, idx: number) => {
-        newData[itemStart + idx] = item;
+
+      fetched.data.forEach((item, index) => {
+        newData[itemStart + index] = item;
       });
+
       return {
-        data: newData,
-        totalCount: fetched.totalCount
+        ...fetched,
+        data: newData
       };
     });
 
-    setMaxLoadedIndex((prevMax) => Math.max(prevMax, itemStop));
+    setMaxLoadedIndex(Math.max(maxLoadedIndex, itemStop));
   };
 
   async function refetchAllLoadedRows() {
