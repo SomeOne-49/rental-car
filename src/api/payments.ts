@@ -23,11 +23,17 @@ export interface Payment {
 
 export interface PaymentStats {
   total: number;
-  totalRevenue: number;
+  totalPaid: number;
   totalRefund: number;
   cashRevenue: number;
   cardRevenue: number;
   bankTransferRevenue: number;
+  totalAmount: number;
+  totalPaidAmount: number;
+  totalRefundAmount: number;
+  cashAmount: number;
+  cardAmount: number;
+  bankTransferAmount: number;
 }
 
 // API service functions based on the provided endpoints

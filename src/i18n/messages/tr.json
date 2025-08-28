@@ -1590,5 +1590,16 @@
   "COMMON.INMAINTENANCE": "Bakımda",
   "COMMON.TOTALREVENUE": "Toplam Gelir",
   "COMMON.TOTALREFUND": "Toplam İade",
-  "COMMON.COMPANY": "Şirket"
+  "COMMON.COMPANY": "Şirket",
+  "COMMON.ONGOING_AMOUNT": "Devam Eden Tutar",
+  "COMMON.FINISHED_AMOUNT": "Tamamlanan Tutar",
+  "VIOLATION.STATUS.UNPAID_AMOUNT": "Ödenmemiş Tutar",
+  "VIOLATION.STATUS.PAID_AMOUNT": "Ödenmiş Tutar",
+  "COMMON.ACTIVE": "Aktif",
+  "COMMON.INACTIVE": "Pasif",
+  "COMMON.TOTAL_PAID": "Toplam Ödenen",
+  "COMMON.TOTAL_UNPAID": "Toplam Ödenmemiş",
+    "COMMON.UNCONFIRMED_AMOUNT": "Onaylanmamış Tutar",
+    "COMMON.COMPLETED_AMOUNT": "Tamamlanan Tutar"
+  
 }

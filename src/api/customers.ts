@@ -8,6 +8,8 @@ export interface CustomerStats {
   companyCount: number;
   turkishCount: number;
   foreignCount: number;
+  active: number;
+  inactive: number;
 }
 
 export type IdentityType = 'turkish' | 'foreign' | 'company';

@@ -43,19 +43,47 @@ export const useStatsData = (options: UseStatsDataOptions = {}) => {
       confirmed: 0,
       inprogress: 0,
       canceled: 0,
-      completed: 0
+      completed: 0,
+      totalAmount: 0,
+      unconfirmedAmount: 0,
+      confirmedAmount: 0,
+      inprogressAmount: 0,
+      canceledAmount: 0,
+      completedAmount: 0
     },
-    maintenance: { total: 0, lastMonth: 0, ongoing: 0, finished: 0 },
-    violations: { total: 0, paid: 0, unpaid: 0 },
+    maintenance: {
+      total: 0,
+      lastMonth: 0,
+      ongoing: 0,
+      finished: 0,
+      totalAmount: 0,
+      lastMonthAmount: 0,
+      ongoingAmount: 0,
+      finishedAmount: 0
+    },
+    violations: { total: 0, paid: 0, unpaid: 0, totalAmount: 0, paidAmount: 0, unpaidAmount: 0 },
     vehicles: { total: 0, available: 0, inRent: 0, unavailable: 0, inMaintenance: 0 },
-    customers: { total: 0, turkishCount: 0, foreignCount: 0, companyCount: 0 },
+    customers: {
+      total: 0,
+      turkishCount: 0,
+      foreignCount: 0,
+      companyCount: 0,
+      active: 0,
+      inactive: 0
+    },
     payments: {
       total: 0,
-      totalRevenue: 0,
+      totalPaid: 0,
       totalRefund: 0,
       cashRevenue: 0,
       cardRevenue: 0,
-      bankTransferRevenue: 0
+      bankTransferRevenue: 0,
+      totalAmount: 0,
+      totalPaidAmount: 0,
+      totalRefundAmount: 0,
+      cashAmount: 0,
+      cardAmount: 0,
+      bankTransferAmount: 0
     }
   });
 

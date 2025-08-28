@@ -49,7 +49,8 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
     title,
     iconBg,
     totalCount,
-    items
+    items,
+    cols = 2
   }: {
     link: string;
     icon: React.ReactNode;
@@ -57,6 +58,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
     iconBg: string;
     totalCount: string;
     items: StatItem[];
+    cols?: number;
   }) => (
     <Link to={link} className="flex-1">
       <div className="card p-6 flex-1 min-w-0">
@@ -81,7 +83,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
 
         <hr className="my-6" />
 
-        <div className={`grid grid-cols-${Math.min(items.length, 3)} gap-4`}>
+        <div className={`grid grid-cols-${Math.min(items.length, cols)} gap-4`}>
           {items.map((item, index) => (
             <div key={index}>
               <div className={`text-sm text-${item.color}-600 font-medium mb-1`}>
@@ -136,6 +138,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             count: stats.reservations.completed,
             sign: '',
             color: 'green'
+          },
+          {
+            title: 'COMMON.UNCONFIRMED_AMOUNT',
+            count: stats.reservations.unconfirmedAmount,
+            sign: '',
+            color: 'red'
+          },
+          {
+            title: 'COMMON.COMPLETED_AMOUNT',
+            count: stats.reservations.completedAmount,
+            sign: '',
+            color: 'green'
           }
         ]}
       />
@@ -158,6 +172,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             count: stats.maintenance.finished,
             sign: '',
             color: 'green'
+          },
+          {
+            title: 'COMMON.ONGOING_AMOUNT',
+            count: stats.maintenance.ongoingAmount,
+            sign: '$',
+            color: 'red'
+          },
+          {
+            title: 'COMMON.FINISHED_AMOUNT',
+            count: stats.maintenance.finishedAmount,
+            sign: '$',
+            color: 'green'
           }
         ]}
       />
@@ -179,6 +205,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
             title: 'VIOLATION.STATUS.PAID',
             count: stats.violations.paid,
             sign: '',
+            color: 'green'
+          },
+          {
+            title: 'VIOLATION.STATUS.UNPAID_AMOUNT',
+            count: stats.violations.unpaidAmount,
+            sign: '$',
+            color: 'red'
+          },
+          {
+            title: 'VIOLATION.STATUS.PAID_AMOUNT',
+            count: stats.violations.paidAmount,
+            sign: '$',
             color: 'green'
           }
         ]}
@@ -203,6 +241,12 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
               count: stats.vehicles.inRent,
               sign: '',
               color: 'blue'
+            },
+            {
+              title: 'COMMON.INMAINTENANCE',
+              count: stats.vehicles.inMaintenance,
+              sign: '',
+              color: 'red'
             }
           ]}
         />
@@ -215,6 +259,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
           title="CUSTOMER.CARD_STATS.CUSTOMERS_TITLE"
           totalCount={stats.customers.total.toString()}
           iconBg="bg-blue-500"
+          cols={3}
           items={[
             {
               title: 'COMMON.TURKISH',
@@ -233,6 +278,18 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
               count: stats.customers.companyCount,
               sign: '',
               color: 'green'
+            },
+            {
+              title: 'COMMON.ACTIVE',
+              count: stats.customers.active,
+              sign: '',
+              color: 'green'
+            },
+            {
+              title: 'COMMON.INACTIVE',
+              count: stats.customers.inactive,
+              sign: '',
+              color: 'green'
             }
           ]}
         />
@@ -248,13 +305,23 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
           items={[
             {
               title: 'COMMON.TOTALREVENUE',
-              count: stats.payments.totalRevenue,
-              sign: '$',
+              count: stats.payments.totalPaid,
               color: 'green'
             },
             {
               title: 'COMMON.TOTALREFUND',
               count: stats.payments.totalRefund,
+              color: 'red'
+            },
+            {
+              title: 'COMMON.TOTAL_PAID',
+              count: stats.payments.totalPaidAmount,
+              sign: '$',
+              color: 'green'
+            },
+            {
+              title: 'COMMON.TOTAL_UNPAID',
+              count: stats.payments.totalRefundAmount,
               sign: '$',
               color: 'red'
             }

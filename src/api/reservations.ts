@@ -189,6 +189,12 @@ export interface ReservationStats {
   inprogress: number;
   canceled: number;
   completed: number;
+  totalAmount: number;
+  unconfirmedAmount: number;
+  confirmedAmount: number;
+  inprogressAmount: number;
+  canceledAmount: number;
+  completedAmount: number;
 }
 
 export interface CreateAdditionalServiceRequest {
@@ -408,7 +414,8 @@ export const deleteRentalPolicy = async (id: string): Promise<ResponseModel<Rent
 
 export const getReservationsBy = async (
   params: TDataGridRequestParams | OffsetBounds,
-  customerId?: string
+  customerId?: string,
+  vehicleId?: string
 ): Promise<Paginated<ReservationDetails>> => {
   const requestParams =
     'start' in params
@@ -426,13 +433,20 @@ export const getReservationsBy = async (
           })
         };
 
-  const url = customerId
-    ? `/api/reservations/get-by-customer-id/${customerId}`
-    : '/api/reservations/index';
+  let url: string;
+  if (customerId) {
+    url = `/api/reservations/get-by-customer-id/${customerId}`;
+  } else if (vehicleId) {
+    url = `/api/reservations/get-by-vehicle-id/${vehicleId}`;
+  } else {
+    url = '/api/reservations/index';
+  }
 
   const reservationsRes = await axios.get<PaginatedResponseModel<ReservationDetails>>(url, {
     params: requestParams
   });
+
+  console.log(url, reservationsRes);
 
   return {
     data: reservationsRes.data.result.content,
@@ -445,6 +459,12 @@ export const getReservationDetails = async (id: string): Promise<ReservationDeta
   return res.data.result;
 };
 
+export const getReservationsByVehicle = async (
+  params: TDataGridRequestParams | OffsetBounds,
+  vehicleId: string
+): Promise<Paginated<ReservationDetails>> => {
+  return getReservationsBy(params, '', vehicleId);
+};
 export const getReservationsByCustomer = async (
   params: TDataGridRequestParams | OffsetBounds,
   customerId: string

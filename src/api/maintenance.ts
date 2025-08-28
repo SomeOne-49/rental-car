@@ -61,6 +61,10 @@ export interface IMaintenanceStats {
   lastMonth: number;
   ongoing: number;
   finished: number;
+  totalAmount: number;
+  lastMonthAmount: number;
+  ongoingAmount: number;
+  finishedAmount: number;
 }
 
 export interface IMaintenanceCardProps {

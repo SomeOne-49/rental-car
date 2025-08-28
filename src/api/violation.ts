@@ -62,6 +62,9 @@ export interface IViolationStats {
   total: number;
   paid: number;
   unpaid: number;
+  totalAmount: number;
+  paidAmount: number;
+  unpaidAmount: number;
 }
 
 export interface IViolationCardProps {

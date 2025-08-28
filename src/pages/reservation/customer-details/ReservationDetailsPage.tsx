@@ -143,7 +143,6 @@ const ReservationDetailsPage = () => {
           </div>
         </div>
       </div>
-      <TripList vehicleId={reservation?.vehicleId} ident={reservation?.deviceIdent} />
 
       <div className="grid md:grid-cols-3 gap-6">
         <div>
@@ -173,6 +172,7 @@ const ReservationDetailsPage = () => {
           />
         )}
       </div>
+      <TripList vehicleId={reservation?.vehicleId} ident={reservation?.deviceIdent} />
     </Container>
   );
 };

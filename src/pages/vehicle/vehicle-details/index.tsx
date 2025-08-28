@@ -27,6 +27,7 @@ import VehicleWorkingPeriods from '../blocks/details-components/VehicleWorkingPe
 import VehicleInsuranceIcon from '../blocks/svg/VehicleInsuranceIcon.tsx';
 import VehicleCurrentLocation from './components/VehicleCurrentLocation.tsx';
 import VehicleInfoCard from './components/VehicleInfoCard.tsx';
+import { VehicleReservationList } from './components/ReservationList.tsx';
 
 // const geofences = [
 //   'ISTANBUL',
@@ -279,6 +280,7 @@ const VehicleInfo = () => {
             </div>
           </div>
         </div>
+        <VehicleReservationList id={id || ''} />
         <TripList vehicleId={vehicle?.vehicleId} ident={vehicle?.deviceIdent} />
         <div className="flex flex-grow mb-4 flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
           <div className="w-1/3 shrink-0">

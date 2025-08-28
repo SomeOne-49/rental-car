@@ -1590,5 +1590,15 @@
   "COMMON.INMAINTENANCE": "In Maintenance",
   "COMMON.TOTALREVENUE": "Total Revenue",
   "COMMON.TOTALREFUND": "Total Refund",
-  "COMMON.COMPANY": "Company"
+  "COMMON.COMPANY": "Company",
+  "COMMON.ONGOING_AMOUNT": "Ongoing Amount",
+  "COMMON.FINISHED_AMOUNT": "Finished Amount",
+  "VIOLATION.STATUS.UNPAID_AMOUNT": "Unpaid Amount",
+  "VIOLATION.STATUS.PAID_AMOUNT": "Paid Amount",
+  "COMMON.ACTIVE": "Active",
+  "COMMON.INACTIVE": "Inactive",
+  "COMMON.TOTAL_PAID": "Total Paid",
+  "COMMON.TOTAL_UNPAID": "Total Unpaid",
+  "COMMON.UNCONFIRMED_AMOUNT": "Unconfirmed Amount",
+  "COMMON.COMPLETED_AMOUNT": "Completed Amount"
 }

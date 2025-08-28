@@ -19,6 +19,7 @@ import {
   deleteReservation,
   getReservations,
   getReservationsByCustomer,
+  getReservationsByVehicle,
   ReservationDetails,
   reservationStatusKey,
   reservationTypeOfRentKey
@@ -32,11 +33,13 @@ import ExtendReservationModal from '@/components/blocks/ExtendReservationModal';
 type ReservationsGridViewProps = {
   searchQuery: string;
   customerId?: string | null;
+  vehicleId?: string | null;
 };
 
 export default function ReservationsGridView({
   searchQuery,
-  customerId
+  customerId,
+  vehicleId
 }: ReservationsGridViewProps) {
   const intl = useIntl();
   const { enqueueSnackbar } = useSnackbar();
@@ -245,7 +248,11 @@ export default function ReservationsGridView({
         key={`reservations-${dataGridKey}`}
         columns={reservationColumns}
         onFetchData={async (params) =>
-          customerId ? await getReservationsByCustomer(params, customerId) : getReservations(params)
+          customerId
+            ? await getReservationsByCustomer(params, customerId)
+            : vehicleId
+              ? await getReservationsByVehicle(params, vehicleId)
+              : getReservations(params)
         }
         serverSide={true}
         pagination={{ size: 10 }}

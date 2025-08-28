@@ -18,7 +18,13 @@ const ReservationPage = () => {
     confirmed: 0,
     inprogress: 0,
     canceled: 0,
-    completed: 0
+    completed: 0,
+    totalAmount: 0,
+    unconfirmedAmount: 0,
+    confirmedAmount: 0,
+    inprogressAmount: 0,
+    canceledAmount: 0,
+    completedAmount: 0
   });
 
   const handleGetReservationsStats = async () => {

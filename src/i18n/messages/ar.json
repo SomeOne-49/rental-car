@@ -1590,5 +1590,15 @@
   "COMMON.INMAINTENANCE": "تحت الصيانة",
   "COMMON.TOTALREVENUE": "إجمالي الإيرادات",
   "COMMON.TOTALREFUND": "إجمالي المرتجعات",
-  "COMMON.COMPANY": "الشركة"
+  "COMMON.COMPANY": "الشركة",
+  "COMMON.ONGOING_AMOUNT": "المبلغ الجاري",
+  "COMMON.FINISHED_AMOUNT": "المبلغ المنتهي",
+  "VIOLATION.STATUS.UNPAID_AMOUNT": "المبلغ غير المدفوع",
+  "VIOLATION.STATUS.PAID_AMOUNT": "المبلغ المدفوع",
+  "COMMON.ACTIVE": "نشط",
+  "COMMON.INACTIVE": "غير نشط",
+  "COMMON.TOTAL_PAID": "إجمالي المدفوع",
+  "COMMON.TOTAL_UNPAID": "إجمالي غير المدفوع",
+   "COMMON.UNCONFIRMED_AMOUNT": "المبلغ غير المؤكد",
+  "COMMON.COMPLETED_AMOUNT": "المبلغ المكتمل"
 }
