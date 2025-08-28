@@ -136,7 +136,7 @@ const CustomerDetailsPage = () => {
         </div>
       </div>
 
-      <CustomerStatsCards stats={stats} />
+      <CustomerStatsCards stats={stats} showTotal={true} />
       <CustomerReservations id={customer.id} name={customer.fullName} />
 
       {/* MaintenanceViolationTable */}

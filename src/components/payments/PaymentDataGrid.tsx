@@ -19,6 +19,8 @@ import { Invoice, invoiceApi } from '@/api/invoices';
 import { PaymentModal } from './PaymentModal';
 import { CircularProgress } from '@mui/material';
 import { Paginated } from '@/api/common';
+import { getReservationsByCustomer, ReservationDetails } from '@/api/reservations';
+import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 
 // Helper functions to get localized payment type and method text
 const getLocalizedPaymentType = (type: PaymentType, intl: any): string => {
@@ -62,7 +64,13 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
   const [dataGridKey, setDataGridKey] = useState(Date.now());
-  const [customerReservationId, setCustomerReservationId] = useState<string | undefined>();
+  const [customerReservation, setCustomerReservation] = useState<{
+    id: string;
+    vehiclePlate: string;
+  }>();
+  const [showReservations, setShowReservations] = useState<boolean>(
+    mode === 'customer' && !customerReservation?.id
+  );
 
   // Load invoice for the reservation (only in reservation mode)
   useEffect(() => {
@@ -122,6 +130,19 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
   const handleAdd = useCallback(() => {
     setEditingPayment(null);
     setIsModalOpen(true);
+  }, []);
+
+  const handleReservationClick = useCallback((reservationId: string, plate: string) => {
+    setCustomerReservation({
+      id: reservationId,
+      vehiclePlate: plate
+    });
+    setShowReservations(false);
+  }, []);
+
+  const handleBackToReservations = useCallback(() => {
+    setCustomerReservation(undefined);
+    setShowReservations(true);
   }, []);
 
   const handleDelete = useCallback(
@@ -188,7 +209,7 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
 
   // Create fetch function based on mode
   const fetchPayments = useCallback(
-    async (params: any): Promise<Paginated<Payment>> => {
+    async (params: any): Promise<Paginated<Payment | ReservationDetails>> => {
       if (mode === 'reservation' && reservationId) {
         const response = await paymentApi.getPayments({ ...params, reservationId });
         return {
@@ -197,14 +218,6 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           offset: response.number || 0
         };
       } else if (mode === 'customer') {
-        if (!customerReservationId) {
-          return {
-            data: [],
-            totalCount: 0,
-            offset: 0
-          };
-        }
-        // Transform params to match the customer API format
         const requestParams = {
           page: params.pageIndex || 0,
           size: params.pageSize || 10,
@@ -212,27 +225,120 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           sort: params.sorting?.[0]
             ? `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
             : 'paymentDate,desc',
+          reservationId: customerReservation?.id
+        };
+
+        const paymentResponse = await paymentApi.getPayments(requestParams);
+
+        // Fetch reservations for customer
+        const reservationResponse = await getReservationsByCustomer(
+          {
+            pageIndex: params.pageIndex || 0,
+            pageSize: params.pageSize || 10,
+            sorting: params.sorting || []
+          },
           customerId
-        };
+        );
 
-        const response = await paymentApi.getPayments(requestParams);
+        const paidReservationIds = new Set(paymentResponse.content.map((p) => p.reservationId));
 
-        // Transform response to match Paginated<Payment> format
-        return {
-          data: response.content || [],
-          totalCount: response.totalElements || 0,
-          offset: response.number || 0
-        };
+        const filteredReservations = reservationResponse.data.filter((r) =>
+          paidReservationIds.has(r.id)
+        );
+
+        if (!customerReservation?.id) {
+          return {
+            data: filteredReservations,
+            totalCount: filteredReservations.length || 0,
+            offset: 0
+          };
+        } else {
+          return {
+            data: paymentResponse.content || [],
+            totalCount: paymentResponse.totalElements || 0,
+            offset: paymentResponse.number || 0
+          };
+        }
       }
 
-      // Fallback - return empty result
       return {
         data: [],
         totalCount: 0,
         offset: 0
       };
     },
-    [mode, reservationId, customerId]
+    [mode, reservationId, customerId, customerReservation]
+  );
+
+  // Reservation columns for customer mode
+  const reservationColumns = useMemo<ColumnDef<ReservationDetails>[]>(
+    () => [
+      {
+        accessorKey: 'vehiclePlate',
+        header: intl.formatMessage({ id: 'VEHICLE.PLATE' }),
+        cell: ({ row }) => (
+          <div
+            className="cursor-pointer"
+            onClick={() =>
+              handleReservationClick(row.original.id || '', row.original.vehiclePlate || '')
+            }
+          >
+            <CarPlate plate={row.original.vehiclePlate || ''} />
+          </div>
+        )
+      },
+      {
+        accessorKey: 'vehicleBrand',
+        header: intl.formatMessage({ id: 'VEHICLE.GRID.HEADER.BRAND' }),
+        cell: ({ row }) => (
+          <div
+            className="cursor-pointer"
+            onClick={() =>
+              handleReservationClick(row.original.id || '', row.original.vehiclePlate || '')
+            }
+          >
+            {row.original.vehicleBrand}
+          </div>
+        )
+      },
+      {
+        accessorKey: 'pickUpDate',
+        header: intl.formatMessage({ id: 'RESERVATIONS.DETAIL.PICKUP_DATE' }),
+        cell: ({ row }) => (
+          <div
+            className="cursor-pointer"
+            onClick={() =>
+              handleReservationClick(row.original.id || '', row.original.vehiclePlate || '')
+            }
+          >
+            {new Date(row.original.pickUpDate).toLocaleDateString(intl.locale, {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            })}
+          </div>
+        )
+      },
+      {
+        accessorKey: 'dropOffDate',
+        header: intl.formatMessage({ id: 'RESERVATIONS.DETAIL.DROPOFF_DATE' }),
+        cell: ({ row }) => (
+          <div
+            className="cursor-pointer"
+            onClick={() =>
+              handleReservationClick(row.original.id || '', row.original.vehiclePlate || '')
+            }
+          >
+            {new Date(row.original.dropOffDate).toLocaleDateString(intl.locale, {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            })}
+          </div>
+        )
+      }
+    ],
+    [intl]
   );
 
   const paymentColumns = useMemo<ColumnDef<Payment>[]>(
@@ -382,23 +488,41 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold ps-4">
-          <FormattedMessage
-            id={titleMessageId}
-            defaultMessage={mode === 'customer' ? 'Customer Payments' : 'Payments'}
-          />
-        </h2>
-        {canAddPayments && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleAdd}>
-            <KeenIcon icon="plus" />
-            <FormattedMessage id={addButtonMessageId} defaultMessage="Add Payment" />
-          </button>
-        )}
+        <div className="flex gap-4 items-center">
+          <h2 className="text-xl font-semibold ps-4">
+            <FormattedMessage
+              id={titleMessageId}
+              defaultMessage={mode === 'customer' ? 'Customer Payments' : 'Payments'}
+            />
+          </h2>
+          {mode === 'customer' && customerReservation?.id && (
+            <CarPlate plate={customerReservation?.vehiclePlate} />
+          )}
+        </div>
+        {/* Back Button - show only in customer mode when viewing payments */}
+        <div className="flex gap-4 items-center">
+          {mode === 'customer' && customerReservation?.id && (
+            <button onClick={handleBackToReservations} className="btn bg-indigo-50 btn-sm">
+              <KeenIcon icon="arrow-left" className="me-2" />
+              <FormattedMessage id="COMMON.BACK" defaultMessage="Back" />
+            </button>
+          )}
+          {canAddPayments && (
+            <div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleAdd}>
+                <KeenIcon icon="plus" />
+                <FormattedMessage id={addButtonMessageId} defaultMessage="Add Payment" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <DataGrid
-        key={`payments-${mode}-${dataGridKey}`}
-        columns={paymentColumns}
+        key={`${dataGridKey}-${mode}-${customerReservation?.id || 'no-reservation'}`}
+        columns={
+          mode === 'customer' && !customerReservation?.id ? reservationColumns : paymentColumns
+        }
         onFetchData={fetchPayments}
         serverSide={true}
         pagination={{ size: 10 }}
