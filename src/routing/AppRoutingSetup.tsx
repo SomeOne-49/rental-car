@@ -48,6 +48,8 @@ import { AddPricingPolicyPage, PricingPolicyPage } from '@/pages/pricing-policy'
 import { Customers } from '@/pages/customer';
 import { isAppRentACar } from '@/config/apptype';
 import { AddCustomer } from '@/pages/customer/add-customer';
+import { Employees } from '@/pages/employee';
+import { AddEmployee } from '@/pages/employee/add-employee';
 import CustomerDetailsPage from '@/pages/customer/customer-details/CustomerDetailsPage';
 import { Reservations } from '@/pages/reservation';
 import ReservationDetailsPage from '@/pages/reservation/customer-details/ReservationDetailsPage';
@@ -102,6 +104,11 @@ const AppRoutingSetup = (): ReactElement => {
           <Route path="/customers/customer/:id" element={<CustomerDetailsPage />} />
           {isAppRentACar && <Route path="/customers/add-customer" element={<AddCustomer />} />}
           {isAppRentACar && <Route path="/customers/edit/:id" element={<AddCustomer />} />}
+
+          {/* employees */}
+          {isAppRentACar && <Route path="/employees/employee" element={<Employees />} />}
+          {isAppRentACar && <Route path="/employees/add-employee" element={<AddEmployee />} />}
+          {isAppRentACar && <Route path="/employees/edit/:id" element={<AddEmployee />} />}
 
           {/* reservations */}
           {isAppRentACar && <Route path="/reservations/reservation" element={<Reservations />} />}

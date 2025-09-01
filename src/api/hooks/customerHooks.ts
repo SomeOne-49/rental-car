@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { 
-  getCustomers, 
-  getCustomersStats, 
+import {
+  getCustomers,
+  getCustomersStats,
   deleteCustomer,
   updateCustomerStatus,
   CustomerDetails,
@@ -14,9 +14,10 @@ import { OffsetBounds, Paginated } from '../common';
 export const customerKeys = {
   all: ['customers'] as const,
   lists: () => [...customerKeys.all, 'list'] as const,
-  list: (params?: TDataGridRequestParams | OffsetBounds) => [...customerKeys.lists(), params] as const,
+  list: (params?: TDataGridRequestParams | OffsetBounds) =>
+    [...customerKeys.lists(), params] as const,
   stats: () => [...customerKeys.all, 'stats'] as const,
-  count: (searchQuery?: string) => [...customerKeys.all, 'count', searchQuery] as const,
+  count: (searchQuery?: string) => [...customerKeys.all, 'count', searchQuery] as const
 };
 
 // Hook for getting paginated customers
@@ -25,7 +26,7 @@ export const useGetCustomers = (params: TDataGridRequestParams | OffsetBounds) =
     queryKey: customerKeys.list(params),
     queryFn: () => getCustomers(params),
     staleTime: 30000, // 30 seconds
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 5 * 60 * 1000 // 5 minutes
   });
 };
 
@@ -33,9 +34,9 @@ export const useGetCustomers = (params: TDataGridRequestParams | OffsetBounds) =
 export const useGetCustomerStats = () => {
   return useQuery({
     queryKey: customerKeys.stats(),
-    queryFn: getCustomersStats,
+    queryFn: () => getCustomersStats(),
     staleTime: 60000, // 1 minute
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 5 * 60 * 1000 // 5 minutes
   });
 };
 
@@ -43,40 +44,41 @@ export const useGetCustomerStats = () => {
 export const useGetCustomerCount = (searchQuery: string = '') => {
   return useQuery({
     queryKey: customerKeys.count(searchQuery),
-    queryFn: () => getCustomers({
-      pageIndex: 0,
-      pageSize: 1,
-      filters: searchQuery.trim() ? [{ id: '__any', value: searchQuery.trim() }] : []
-    }),
+    queryFn: () =>
+      getCustomers({
+        pageIndex: 0,
+        pageSize: 1,
+        filters: searchQuery.trim() ? [{ id: '__any', value: searchQuery.trim() }] : []
+      }),
     staleTime: 30000, // 30 seconds
     gcTime: 5 * 60 * 1000, // 5 minutes
-    select: (data: Paginated<CustomerDetails>) => data.totalCount,
+    select: (data: Paginated<CustomerDetails>) => data.totalCount
   });
 };
 
 // Hook for deleting a customer
 export const useDeleteCustomer = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: deleteCustomer,
     onSuccess: () => {
       // Invalidate all customer-related queries
       queryClient.invalidateQueries({ queryKey: customerKeys.all });
-    },
+    }
   });
 };
 
 // Hook for updating customer status
 export const useUpdateCustomerStatus = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: boolean }) => 
+    mutationFn: ({ id, status }: { id: string; status: boolean }) =>
       updateCustomerStatus(id, status),
     onSuccess: () => {
       // Invalidate all customer-related queries
       queryClient.invalidateQueries({ queryKey: customerKeys.all });
-    },
+    }
   });
 };

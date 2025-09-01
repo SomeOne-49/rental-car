@@ -20,6 +20,7 @@ export const EMPLOYEE_LOGIN_URL = `/login`;
 export const REGISTER_URL = `/register`;
 export const FORGOT_PASSWORD_URL = `/forgot-password`;
 export const RESET_PASSWORD_URL = `/reset-password`;
+export const LOGOUT_URL = `/api/users/logout`;
 
 interface AuthContextProps {
   isLoading: boolean;
@@ -40,7 +41,7 @@ interface AuthContextProps {
     password: string,
     password_confirmation: string
   ) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   verify: () => Promise<void>;
 }
 
@@ -180,9 +181,18 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
     });
   };
 
-  const logout = () => {
-    saveAuth(undefined);
-    setCurrentUser(undefined);
+  const logout = async () => {
+    try {
+      // Call logout API to invalidate the session on the server
+      await axios.get(LOGOUT_URL);
+    } catch (error) {
+      // Log the error but don't prevent local logout
+      console.error('Logout API call failed:', error);
+    } finally {
+      // Always perform local logout regardless of API call result
+      saveAuth(undefined);
+      setCurrentUser(undefined);
+    }
   };
 
   return (

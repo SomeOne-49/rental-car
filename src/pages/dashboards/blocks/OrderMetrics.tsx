@@ -10,22 +10,19 @@ import { format } from 'date-fns';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { MoveVertical } from 'lucide-react';
 
-type PeriodFilter = 'year' | 'month' | 'week';
+interface OrderMetricsProps {
+  dateFilter: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
+}
 
-const OrderMetrics: React.FC = () => {
+const OrderMetrics: React.FC<OrderMetricsProps> = ({ dateFilter }) => {
   const intl = useIntl();
   const [data, setData] = useState<ReservationMetricsData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedPeriod, setSelectedPeriod] = useState<PeriodFilter>('month');
-
-  useEffect(() => {
-    fetchData();
-  }, [selectedPeriod]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const params: ReservationMetricsParams = { period: selectedPeriod };
+      const params: ReservationMetricsParams = { dateFilter: dateFilter };
       const result = await getReservationMetrics(params);
       setData(result);
     } catch (error) {
@@ -34,6 +31,11 @@ const OrderMetrics: React.FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dateFilter]);
 
   const chartData = useMemo(() => {
     if (!data?.metricsOverTime) return [];
@@ -51,13 +53,11 @@ const OrderMetrics: React.FC = () => {
 
   const chartOptions: ApexOptions = useMemo(() => {
     const formatDate = (timestamp: number) => {
-      switch (selectedPeriod) {
-        case 'year':
+      switch (dateFilter) {
+        case 'THIS_YEAR':
           return format(new Date(timestamp), 'MMM yyyy');
-        case 'month':
-          return format(new Date(timestamp), 'MMM d');
-        case 'week':
-          return format(new Date(timestamp), 'MMM d');
+        case 'TODAY':
+          return format(new Date(timestamp), 'dd');
         default:
           return format(new Date(timestamp), 'MMM d');
       }
@@ -149,11 +149,7 @@ const OrderMetrics: React.FC = () => {
         show: false
       }
     };
-  }, [selectedPeriod, intl]);
-
-  const handlePeriodChange = (period: PeriodFilter) => {
-    setSelectedPeriod(period);
-  };
+  }, [dateFilter, intl]);
 
   if (loading) {
     return (
@@ -230,25 +226,7 @@ const OrderMetrics: React.FC = () => {
                 <FormattedMessage id="DASHBOARD.ORDER_METRICS.ORDERS" />
               </p>
             </div>
-
-            {/* Period Filter Buttons */}
-            <div className="flex items-center gap-1">
-              {(['year', 'month', 'week'] as PeriodFilter[]).map((period) => (
-                <button
-                  key={period}
-                  onClick={() => handlePeriodChange(period)}
-                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                    selectedPeriod === period
-                      ? 'bg-gray-900 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                >
-                  <FormattedMessage id={`DASHBOARD.ORDER_METRICS.FILTER.${period.toUpperCase()}`} />
-                </button>
-              ))}
-            </div>
           </div>
-
           {/* Chart */}
           {data?.metricsOverTime && data.metricsOverTime.length > 0 ? (
             <div style={{ height: '300px' }}>

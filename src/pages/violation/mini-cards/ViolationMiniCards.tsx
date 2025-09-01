@@ -18,23 +18,23 @@ const ViolationMiniCards = (props: { stats: IViolationStats | undefined }) => {
         icon: <BlocksIcon />
       },
       {
-        value: props?.stats?.lastMonth || 0,
-        label: intl.formatMessage({ id: 'VIOLATION.STATS.LAST_MONTH' }),
+        value: '$' + props?.stats?.totalAmount || 0,
+        label: intl.formatMessage({ id: 'COMMON.TOTAL_AMOUNT' }),
         textColor: 'text-gray-800',
         icon: <MaintenanceIcon color="#FFA800" />
       },
       {
-        value: props?.stats?.ongoing || 0,
-        label: intl.formatMessage({ id: 'VIOLATION.STATS.ONGOING' }),
+        value: '$' + props?.stats?.paidAmount || 0,
+        label: intl.formatMessage({ id: 'COMMON.TOTAL_PAID' }),
         textColor: 'text-gray-800',
-        icon: <MaintenanceIcon color="#FF0000" />
+        icon: <MaintenanceIcon color="#50C878" />
       },
       {
-        value: props?.stats?.finished || 0,
-        label: intl.formatMessage({ id: 'VIOLATION.STATS.FINISHED' }),
+        value: '$' + props?.stats?.unpaidAmount || 0,
+        label: intl.formatMessage({ id: 'COMMON.TOTAL_UNPAID' }),
         textColor: 'text-gray-800',
         iconColor: 'bg-blue-500',
-        icon: <MaintenanceIcon color="#50C878" />
+        icon: <MaintenanceIcon color="#FF0000" />
       }
     ],
     [props, intl]

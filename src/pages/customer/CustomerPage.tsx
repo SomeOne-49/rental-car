@@ -9,12 +9,16 @@ import { useGetCustomerStats } from '@/api/hooks';
 
 const CustomerPage = () => {
   // Use React Query hook for automatic refresh when customers are deleted
-  const { data: customersStats = {
-    total: 0,
-    turkishCount: 0,
-    foreignCount: 0,
-    companyCount: 0
-  } } = useGetCustomerStats();
+  const {
+    data: customersStats = {
+      total: 0,
+      turkishCount: 0,
+      foreignCount: 0,
+      companyCount: 0,
+      active: 0,
+      inactive: 0
+    }
+  } = useGetCustomerStats();
 
   return (
     <div className="grid gap-5 lg:gap-7.5">
@@ -55,7 +59,7 @@ const CustomersMiniCards = ({ stats }: CustomersMiniCardsProps) => {
       value: stats.turkishCount,
       label: intl.formatMessage({ id: 'CUSTOMER.STATS.TURKISH' }),
       textColor: 'text-gray-800',
-      icon: <PeopleIcon color="#FF0000" />
+      icon: <PeopleIcon color="#8f00ff" />
     },
     {
       value: stats.foreignCount,
@@ -68,6 +72,18 @@ const CustomersMiniCards = ({ stats }: CustomersMiniCardsProps) => {
       label: intl.formatMessage({ id: 'CUSTOMER.STATS.COMPANY' }),
       textColor: 'text-gray-800',
       icon: <PeopleIcon color="#5271FF" />
+    },
+    {
+      value: stats.active,
+      label: intl.formatMessage({ id: 'COMMON.ACTIVE' }),
+      textColor: 'text-gray-800',
+      icon: <PeopleIcon color="green" />
+    },
+    {
+      value: stats.inactive,
+      label: intl.formatMessage({ id: 'COMMON.INACTIVE' }),
+      textColor: 'text-gray-800',
+      icon: <PeopleIcon color="red" />
     }
   ];
 

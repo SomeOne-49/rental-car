@@ -12,7 +12,8 @@ const VehiclePage = () => {
     total: 0,
     unavailable: 0,
     inMaintenance: 0,
-    available: 0
+    available: 0,
+    inRent: 0
   });
 
   const handleGetVehiclesStats = async () => {

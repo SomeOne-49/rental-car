@@ -279,9 +279,7 @@ export interface ReservationMetricsData {
 }
 
 export interface ReservationMetricsParams {
-  period?: 'year' | 'month' | 'week';
-  startDate?: string;
-  endDate?: string;
+  dateFilter?: 'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'THIS_YEAR';
 }
 
 export const getReservationMetrics = async (

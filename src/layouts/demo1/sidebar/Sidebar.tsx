@@ -55,7 +55,7 @@ const Sidebar = () => {
         )}
       >
         {desktopMode && <SidebarHeader ref={headerRef} />}
-        <SidebarContent {...(desktopMode && { height: scrollableHeight })} />
+        <SidebarContent />
       </div>
     );
   };
