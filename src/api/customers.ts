@@ -29,6 +29,7 @@ export const identityTypeKey = (type: IdentityType): string => {
 
 export interface CustomerDetails {
   id: string;
+  username: string;
   fullName: string;
   companyName?: string | null;
   dateOfBirth?: string | null;

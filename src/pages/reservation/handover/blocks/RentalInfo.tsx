@@ -85,7 +85,6 @@ const PickupFormSection = ({ reservation }: { reservation?: any }) => {
             name="fuelStatusAtPickup"
             className="input"
             min="0"
-            max="100"
             placeholder={intl.formatMessage({
               id: 'RESERVATION.PICKUP.FUEL_STATUS.PLACEHOLDER',
               defaultMessage: 'Enter fuel percentage'

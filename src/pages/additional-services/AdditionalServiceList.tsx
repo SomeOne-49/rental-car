@@ -911,7 +911,7 @@ const AdditionalServiceList = ({ type = 'insurance' }: { type?: 'service' | 'ins
         </div>
 
         <DataGrid
-          key={refreshTrigger}
+          key={`${refreshTrigger}-${type}`}
           data={[]}
           columns={columns}
           serverSide={true}

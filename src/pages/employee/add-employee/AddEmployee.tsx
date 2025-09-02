@@ -5,12 +5,7 @@ import { AddEmployeePage } from '.';
 import { useParams } from 'react-router';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAppRouting } from '@/routing/useAppRouting';
-import {
-  createEmployee,
-  EmployeeDto,
-  getEmployeeDetails,
-  updateEmployee
-} from '@/api/employees';
+import { createEmployee, EmployeeDto, getEmployeeDetails, updateEmployee } from '@/api/employees';
 import { useEffect, useState } from 'react';
 import { ResponseModel } from '@/api';
 import { useSnackbar } from 'notistack';

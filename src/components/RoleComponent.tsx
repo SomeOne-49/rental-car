@@ -8,8 +8,6 @@ interface RoleComponentProps {
 
 const RoleComponent = ({ role, children }: RoleComponentProps) => {
   const { currentUser } = useAuthContext();
-  console.log(currentUser);
-
   const haveAccess = useMemo(() => {
     if (!role) return true;
 

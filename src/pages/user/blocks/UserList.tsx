@@ -74,6 +74,13 @@ const UserList: React.FC<UserListProps> = ({ refetch, filterByRoleId }) => {
   const [usersStack, setUsersStack] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = useCallback(() => {
+    refetch();
+    setRefreshKey((prev) => prev + 1);
+  }, [refetch]);
+
   const columns = useMemo<ColumnDef<UserModel>[]>(
     () => [
       {
@@ -178,9 +185,9 @@ const UserList: React.FC<UserListProps> = ({ refetch, filterByRoleId }) => {
                         return;
                       const delRes = await deleteUser(info.row.original.id);
                       enqueueSnackbar(delRes.message, {
-                        variant: 'success'
+                        variant: delRes.success ? 'success' : 'error'
                       });
-                      refetch();
+                      handleRefresh();
                     }}
                   >
                     <MenuLink>
@@ -289,7 +296,7 @@ const UserList: React.FC<UserListProps> = ({ refetch, filterByRoleId }) => {
       )}
       <div className="user-table">
         <DataGrid
-          key={usersStack[usersStack.length - 1]?.id + usersStack[0]?.id}
+          key={`${refreshKey}-${usersStack[usersStack.length - 1]?.id || 'root'}-${usersStack[0]?.id || 'empty'}`}
           data={[]}
           columns={columns}
           serverSide={true}

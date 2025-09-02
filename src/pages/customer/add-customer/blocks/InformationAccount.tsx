@@ -5,8 +5,8 @@ import { AddCustomerPageProps } from '../AddCustomerPage';
 const InformationAccount = ({ customer }: AddCustomerPageProps) => {
   const intl = useIntl();
 
-  const existingEmail = useMemo(() => {
-    return customer?.email || '';
+  const existingUsername = useMemo(() => {
+    return customer?.username || '';
   }, [customer]);
 
   return (
@@ -31,8 +31,8 @@ const InformationAccount = ({ customer }: AddCustomerPageProps) => {
             // we don't want the username to be an email address
             pattern="^[^@]+$"
             title={intl.formatMessage({ id: 'USER.ADD.ACCOUNT.USERNAME.PATTERN.TITLE' })}
-            defaultValue={customer?.email || undefined}
-            disabled={!!existingEmail}
+            defaultValue={customer?.username || undefined}
+            readOnly={!!existingUsername}
           />
         </div>
         <div className="flex flex-col gap-2.5">
