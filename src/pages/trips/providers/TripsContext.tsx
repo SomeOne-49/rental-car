@@ -2,6 +2,7 @@ import { MonitoringVehicleDTO } from '@/api/devices';
 import {
   IntervalType,
   searchTrips,
+  newSearchTrips,
   Trip,
   TripGroup,
   TripPath,
@@ -30,6 +31,11 @@ interface TripsContextProps {
   endDate?: string;
   setEndDate: (date: string | undefined) => void;
   search: () => void;
+
+  dateTime?: string;
+  setDateTime: (dateTime: string | undefined) => void;
+  newSearch: () => void;
+
   trips: TripGroup[];
   selectedTrip?: TripGroup | Trip;
   setSelectedTrip: (trip?: TripGroup | Trip) => void;
@@ -56,6 +62,9 @@ export const TripsContext = createContext<TripsContextProps>({
   endDate: undefined,
   setEndDate: () => {},
   search: () => {},
+  dateTime: undefined,
+  setDateTime: () => {},
+  newSearch: () => {},
   trips: [],
   setSelectedTrip: () => {},
   originalTripGroup: undefined,
@@ -80,6 +89,8 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
   const [localStartDate, setLocalStartDate] = useState(searchParams.get('startDate') || undefined);
   const [localEndDate, setLocalEndDate] = useState(searchParams.get('endDate') || undefined);
 
+  const [localDateTime, setLocalDateTime] = useState(searchParams.get('dateTime') || undefined);
+
   const [localIntervalType, setLocalIntervalType] = useState<IntervalType>(() => {
     const paramIntervalType = searchParams.get('intervalType');
     if (paramIntervalType === IntervalType.Parking) {
@@ -92,6 +103,7 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
     device: searchDeviceQuery,
     startDate: localStartDate,
     endDate: localEndDate,
+    dateTime: localDateTime,
     intervalType: localIntervalType
   });
 
@@ -100,9 +112,10 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
       device: searchDeviceQuery,
       startDate: localStartDate,
       endDate: localEndDate,
+      dateTime: localDateTime,
       intervalType: localIntervalType
     };
-  }, [searchDeviceQuery, localStartDate, localEndDate, localIntervalType]);
+  }, [searchDeviceQuery, localStartDate, localEndDate, localDateTime, localIntervalType]);
 
   const [trips, setTrips] = useState<TripGroup[]>([]);
   const [loading, setLoading] = useState(false);
@@ -169,6 +182,61 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
     } catch (error) {
       console.error('Search failed:', error);
       setDateList([]);
+      setTrips([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [setSearchParams, selectedVehicle]);
+
+  const newSearch = useCallback(async () => {
+    setLoading(true);
+    setTrips([]);
+
+    try {
+      const { device, dateTime, intervalType } = formValuesRef.current;
+
+      if (!device || !dateTime) {
+        setTrips([]);
+        return;
+      }
+
+      // Parse datetime-local format (YYYY-MM-DDTHH:mm) to date and time
+      const [date, time] = dateTime.split('T');
+      const fullTime = time ? `${time}:00` : '00:00:00'; // Add seconds if not present
+
+      setSearchParams(
+        (params) => {
+          if (!device) {
+            params.delete('device');
+          } else {
+            params.set('device', device);
+          }
+
+          if (!dateTime) {
+            params.delete('dateTime');
+          } else {
+            params.set('dateTime', dateTime);
+          }
+
+          // Set intervalType in URL params
+          params.set('intervalType', intervalType);
+
+          return params;
+        },
+        { replace: true }
+      );
+
+      const trips = await newSearchTrips({
+        date,
+        time: fullTime,
+        ident: device,
+        intervalType,
+        vehicleId: selectedVehicle?.vehicleId
+      });
+
+      setTrips(trips);
+    } catch (error) {
+      console.error('New search failed:', error);
       setTrips([]);
     } finally {
       setLoading(false);
@@ -269,6 +337,7 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
       const deviceFromUrl = searchParams.get('device');
       const startDateFromUrl = searchParams.get('startDate');
       const endDateFromUrl = searchParams.get('endDate');
+      const dateTimeFromUrl = searchParams.get('dateTime');
 
       if (deviceFromUrl && !selectedVehicle) {
         try {
@@ -280,6 +349,7 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
 
             if (startDateFromUrl) setLocalStartDate(startDateFromUrl);
             if (endDateFromUrl) setLocalEndDate(endDateFromUrl);
+            if (dateTimeFromUrl) setLocalDateTime(dateTimeFromUrl);
 
             setTimeout(() => search(), 100);
           }
@@ -304,6 +374,11 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
         endDate: localEndDate,
         setEndDate: setLocalEndDate,
         search,
+
+        dateTime: localDateTime,
+        setDateTime: setLocalDateTime,
+        newSearch,
+
         trips,
         selectedTrip,
         setSelectedTrip,

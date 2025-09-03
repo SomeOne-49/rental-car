@@ -1675,5 +1675,6 @@
   "RESERVATION.FILTERS.DROPOFF_DATE_RANGE": "Drop-off Date Range",
   "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "Pickup Date Range",
   "COMMON.TOTAL_AMOUNT": "Total Amount",
-  "COMMON.RESET": "Reset"
+  "COMMON.RESET": "Reset",
+  "TRIPS.FIELD.DATE_TIME": "Date & Time"
 }

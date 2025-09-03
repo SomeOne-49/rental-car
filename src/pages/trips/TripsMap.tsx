@@ -14,19 +14,21 @@ const TripsMap = () => {
   const intl = useIntl();
 
   return (
-    <AppMap>
-      <AnimationProvider>
-        <TripsLayer />
-        <MainControl title={intl.formatMessage({ id: 'SIDEBAR.MENU.TRIPS' })}>
-          <MainCard />
-        </MainControl>
-        {path && intervalType === IntervalType.Trip && (
-          <SubControl>
-            <PlaybackCard />
-          </SubControl>
-        )}
-      </AnimationProvider>
-    </AppMap>
+    <div>
+      <AppMap>
+        <AnimationProvider>
+          <TripsLayer />
+          <MainControl title={intl.formatMessage({ id: 'SIDEBAR.MENU.TRIPS' })}>
+            <MainCard />
+          </MainControl>
+        </AnimationProvider>
+      </AppMap>
+      {path && intervalType === IntervalType.Trip && (
+        <SubControl>
+          <PlaybackCard />
+        </SubControl>
+      )}
+    </div>
   );
 };
 

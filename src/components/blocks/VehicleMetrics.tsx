@@ -49,13 +49,15 @@ const MetricCard: React.FC<MetricCardProps> = ({ icon: Icon, label, value, perce
       <div className="w-24 h-24 mb-3">
         <CircularProgressbar
           value={percentage}
-          text={value.toString()}
+          text={`${value}`}
+          circleRatio={0.5} // 3/4 دائرة (فيك تخليها 0.5 لنصف دائرة بالضبط)
           styles={buildStyles({
-            textSize: '14px',
+            rotation: 0.75, // من وين يبدأ القوس (0 = من الأعلى، 0.5 = من الأسفل)
+            strokeLinecap: 'round',
+            textSize: '16px',
             pathColor: color,
             textColor: settings.themeMode === 'dark' ? '#E5E7EB' : '#374151',
-            trailColor: settings.themeMode === 'dark' ? '#374151' : '#D1D5DB',
-            pathTransitionDuration: 0.5
+            trailColor: settings.themeMode === 'dark' ? '#374151' : '#D1D5DB'
           })}
         />
       </div>

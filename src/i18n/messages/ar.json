@@ -1675,5 +1675,6 @@
   "RESERVATION.FILTERS.DROPOFF_DATE_RANGE": "نطاق تاريخ التسليم",
   "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "نطاق تاريخ الاستلام",
   "COMMON.TOTAL_AMOUNT": "المبلغ الإجمالي",
-  "COMMON.RESET": "إعادة تعيين"
+  "COMMON.RESET": "إعادة تعيين",
+  "TRIPS.FIELD.DATE_TIME": "التاريخ والوقت"
 }

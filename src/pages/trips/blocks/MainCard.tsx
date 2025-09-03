@@ -14,28 +14,23 @@ export const MainCard = () => {
     setSelectedVehicle,
     searchDeviceQuery,
     setSearchDeviceQuery,
-    startDate,
-    setStartDate,
-    endDate,
-    setEndDate,
+    dateTime,
+    setDateTime,
     intervalType,
     setIntervalType,
-    search,
-    dateList,
-    perDateTrips,
-    perDateLoading,
-    fetchTripsForDate,
+    newSearch,
+    trips,
     loading,
     selectedVehicle
   } = useTripsContext();
 
   const [isSearching, setIsSearching] = useState(false);
 
-  const handleSearch = async () => {
-    if (!searchDeviceQuery) return;
+  const handleNewSearch = async () => {
+    if (!searchDeviceQuery || !dateTime) return;
     setIsSearching(true);
     try {
-      await search();
+      await newSearch();
     } catch (error) {
       console.error('Search failed:', error);
     } finally {
@@ -44,43 +39,26 @@ export const MainCard = () => {
   };
 
   return (
-    <div className="card-body md:w-[411px] flex flex-col gap-2 px-3 py-3 h-full">
+    <div className="card-body flex flex-col gap-2 px-3 py-3">
       <TripsSearch
         search={searchDeviceQuery}
         setSearch={setSearchDeviceQuery}
         onSelectDevice={setSelectedVehicle}
         loading={loading}
       />
-      <div className="grid grid-cols-2 gap-y-2 gap-x-4 shrink-0">
-        <div className="flex flex-col gap-2">
-          <div className="text-xs font-medium text-[#3F4254] dark:text-gray-50">
-            <FormattedMessage id="TRIPS.FIELD.START_DATE" />
-          </div>
-          <div className="input input-sm h-[34px] shrink-0">
-            <input
-              type="date"
-              className="dark:[color-scheme:dark]"
-              value={startDate || ''}
-              onChange={(e) => {
-                setStartDate(e.target.value || undefined);
-              }}
-            />
-          </div>
+      <div className="flex flex-col gap-2 shrink-0">
+        <div className="text-xs font-medium text-[#3F4254] dark:text-gray-50">
+          <FormattedMessage id="TRIPS.FIELD.DATE_TIME" />
         </div>
-        <div className="flex flex-col gap-2">
-          <div className="text-xs font-medium text-[#3F4254] dark:text-gray-50">
-            <FormattedMessage id="TRIPS.FIELD.END_DATE" />
-          </div>
-          <div className="input input-sm h-[34px] shrink-0">
-            <input
-              type="date"
-              className="dark:[color-scheme:dark]"
-              value={endDate || ''}
-              onChange={(e) => {
-                setEndDate(e.target.value || undefined);
-              }}
-            />
-          </div>
+        <div className="input input-sm h-[34px] shrink-0">
+          <input
+            type="datetime-local"
+            className="dark:[color-scheme:dark]"
+            value={dateTime || ''}
+            onChange={(e) => {
+              setDateTime(e.target.value || undefined);
+            }}
+          />
         </div>
       </div>
       <ButtonRadioGroup<IntervalType>
@@ -95,8 +73,8 @@ export const MainCard = () => {
       />
       <button
         className="btn btn-info justify-center text-xs font-medium shrink-0 mt-2 relative"
-        onClick={handleSearch}
-        disabled={!searchDeviceQuery || loading || isSearching}
+        onClick={handleNewSearch}
+        disabled={!searchDeviceQuery || !dateTime || loading || isSearching}
       >
         {isSearching ? (
           <>
@@ -115,7 +93,7 @@ export const MainCard = () => {
             <FormattedMessage id="COMMON.LOADING" />
           </div>
         </div>
-      ) : (!dateList.length && selectedVehicle) || !selectedVehicle ? (
+      ) : trips.length === 0 && selectedVehicle ? (
         <div className="text-center text-gray-500 h-full flex items-center justify-center py-2">
           <div className="flex flex-col items-center gap-2">
             <FormattedMessage id="DATA_GRID.EMPTY" />
@@ -123,19 +101,16 @@ export const MainCard = () => {
         </div>
       ) : (
         <div className="scrollable-y-auto pb-2 flex flex-col gap-[10px]">
-          {dateList.map((date) => {
-            const key = date.toISOString().slice(0, 10);
-            return (
-              <TripCard
-                key={key}
-                date={date}
-                tripGroup={perDateTrips[key]}
-                loading={!!perDateLoading[key]}
-                fetchTripsForDate={fetchTripsForDate}
-                intervalType={intervalType}
-              />
-            );
-          })}
+          {trips.map((tripGroup) => (
+            <TripCard
+              key={tripGroup.id}
+              date={tripGroup.date}
+              tripGroup={tripGroup}
+              loading={false}
+              fetchTripsForDate={() => Promise.resolve()}
+              intervalType={intervalType}
+            />
+          ))}
         </div>
       )}
     </div>

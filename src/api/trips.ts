@@ -26,7 +26,6 @@ interface TripDTO {
   route: string;
   totalIdling: number | null;
 }
-
 export interface TripPoint {
   latitude: number;
   longitude: number;
@@ -80,6 +79,45 @@ export interface SearchTripsParams {
   intervalType: IntervalType;
 }
 
+interface NewTripDTO {
+  id: string;
+  ident: string;
+  deviceId: string;
+  vehiclePlate: string;
+  vehicleId: string;
+  userId: string | null;
+  intervalType: string;
+  startTime: number;
+  endTime: number;
+  startLatitude: number;
+  startLongitude: number;
+  endLatitude: number;
+  endLongitude: number;
+  pointsList: TripPoint[];
+  totalDistance: number;
+  foramtedTotalDistance: string; // Note: keeping original typo from API
+  totalDuration: number;
+  formatedTotalDuration: string; // Note: keeping original typo from API
+  totalIdling: number;
+  formatedTotalIdling: string;
+  maxSpeed: number;
+  formatedMaxSpeed: string;
+  averageSpeed: number;
+  formatedAverageSpeed: string;
+  route: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewSearchTripsParams {
+  date: string;
+  time: string;
+  ident: string;
+  intervalType: IntervalType;
+  vehicleId?: string;
+  sort?: string;
+}
+
 export const TRIPS_PAGE_SIZE = 20;
 
 export const searchTrips = async ({
@@ -131,6 +169,71 @@ export const searchTrips = async ({
         totalIdling: trip.totalIdling
       }))
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())
+  }));
+};
+
+export const newSearchTrips = async ({
+  date,
+  time,
+  ident,
+  intervalType = IntervalType.Trip,
+  vehicleId,
+  sort = 'createdAt,desc'
+}: NewSearchTripsParams): Promise<TripGroup[]> => {
+  const response = await axios.get<ResponseModel<NewTripDTO[]>>('/api/intervals/new-search', {
+    params: {
+      date,
+      time,
+      ident,
+      intervalType,
+      vehicleId,
+      sort
+    }
+  });
+
+  const trips = response.data.result;
+
+  // Group trips by date since the new API returns a flat array
+  const groupedByDate: Record<string, Trip[]> = {};
+
+  trips.forEach((trip) => {
+    const tripDate = new Date(trip.startTime * 1000);
+    const dateKey = tripDate.toISOString().slice(0, 10);
+
+    if (!groupedByDate[dateKey]) {
+      groupedByDate[dateKey] = [];
+    }
+
+    const convertedTrip: Trip = {
+      id: trip.id,
+      imei: trip.ident,
+      startDate: new Date(trip.startTime * 1000),
+      endDate: new Date(trip.endTime * 1000),
+      mileage: trip.totalDistance,
+      maxSpeed: trip.maxSpeed,
+      path: trip.pointsList.map((point) => ({
+        tripId: trip.id,
+        latitude: point.latitude,
+        longitude: point.longitude,
+        direction: point.direction,
+        speed: point.speed,
+        timestamp: new Date(point.timestamp * 1000)
+      })),
+      startLatitude: trip.startLatitude,
+      startLongitude: trip.startLongitude,
+      formattedTotalDuration: trip.formatedTotalDuration,
+      totalDuration: trip.totalDuration,
+      totalIdling: trip.totalIdling
+    };
+
+    groupedByDate[dateKey].push(convertedTrip);
+  });
+
+  // Convert to TripGroup[] format
+  return Object.entries(groupedByDate).map(([dateKey, trips]) => ({
+    id: dateKey,
+    date: new Date(dateKey),
+    trips: trips.sort((a, b) => a.startDate.getTime() - b.startDate.getTime())
   }));
 };
 

@@ -130,9 +130,9 @@ export const useStatsData = (options: UseStatsDataOptions = {}) => {
           getReservationsStats(apiParams),
           getMaintenanceStats(apiParams),
           getViolationStats(apiParams),
-          getVehiclesStats(apiParams),
-          getCustomersStats(apiParams),
-          paymentApi.getPaymentsStats(apiParams)
+          getVehiclesStats(),
+          getCustomersStats(),
+          paymentApi.getPaymentsStats()
         ]);
 
         setStats({
@@ -175,9 +175,9 @@ export const useStatsData = (options: UseStatsDataOptions = {}) => {
         getReservationsStats(apiParams),
         getMaintenanceStats(apiParams),
         getViolationStats(apiParams),
-        getVehiclesStats(apiParams),
-        getCustomersStats(apiParams),
-        paymentApi.getPaymentsStats(apiParams)
+        getVehiclesStats(),
+        getCustomersStats(),
+        paymentApi.getPaymentsStats()
       ]);
 
       setStats({
