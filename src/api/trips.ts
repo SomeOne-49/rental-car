@@ -26,6 +26,7 @@ interface TripDTO {
   route: string;
   totalIdling: number | null;
 }
+
 export interface TripPoint {
   latitude: number;
   longitude: number;

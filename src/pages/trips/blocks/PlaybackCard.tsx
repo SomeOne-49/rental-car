@@ -5,9 +5,7 @@ import { PiFastForward } from 'react-icons/pi';
 import { useAuthContext } from '@/auth';
 import SpeedGauge from '@/pages/device/SpeedGuage';
 import { useTripsContext } from '../providers/TripsContext';
-import { toAbsoluteUrl } from '@/utils';
 import { formatInTimeZone } from 'date-fns-tz';
-import { FormattedMessage } from 'react-intl';
 import clsx from 'clsx';
 import { useMemo, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -173,13 +171,6 @@ export const PlaybackCard = () => {
   if (!selectedTrip) {
     return null;
   }
-  const mileage = currentTrip
-    ? currentTrip.mileage
-    : paginationTrips.reduce((acc, trip) => acc + trip.mileage, 0);
-
-  const maxSpeed = currentTrip
-    ? currentTrip.maxSpeed
-    : Math.max(...paginationTrips.map((trip) => trip.maxSpeed), 0);
   const startTimestamp = currentTrip
     ? new Date(Number(currentTrip.startDate) * 1000)
     : paginationTrips.length > 0
@@ -194,9 +185,9 @@ export const PlaybackCard = () => {
   // we want this component to be ltr as all controls are designed like so.
   // it being localized is not a huge deal
   return (
-    <div className="card w-[59vw] flex flex-col" dir="ltr">
+    <div className="flex flex-col" dir="ltr">
       <div className="p-1 flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-12 w-full px-10">
+        <div className="flex items-center justify-between gap-12 w-full px-10 border-b border-dashed border-gray-600 pb-3 mb-3">
           <div className="flex flex-col justify-between items-center">
             <div className="flex flex-col gap-2 items-center">
               <div className="flex gap-12 items-center justify-center p-4">
@@ -325,31 +316,6 @@ export const PlaybackCard = () => {
               </div>
             </div>
           </div>
-
-          <div className="flex flex-col items-start justify-center gap-7">
-            <div className="flex flex-col gap-1">
-              <div className="flex gap-1 items-center">
-                <img src={toAbsoluteUrl('/media/icons/meter.svg')} />
-                <span className="text-xs font-medium text-[#5E6278] dark:text-gray-700">
-                  <FormattedMessage id="TRIPS.FIELD.MILEAGE" />
-                </span>
-              </div>
-              <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                {mileage.toFixed(2)} KM
-              </div>
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex gap-1 items-center">
-                <img src={toAbsoluteUrl('/media/icons/speed-blue.svg')} />
-                <span className="text-xs font-medium text-[#5E6278] dark:text-gray-700">
-                  <FormattedMessage id="TRIPS.FIELD.MAX_SPEED" />
-                </span>
-              </div>
-              <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                {maxSpeed.toFixed(0)} Km/h
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="flex gap-3">
@@ -382,10 +348,12 @@ export const PlaybackCard = () => {
         </div>
       </div>
 
-      <SpeedChart
-        points={transformTripPathToReplayPoint(messagePoints)}
-        currentPointIndex={currentPointIndex}
-      />
+      <div className="card mt-4">
+        <SpeedChart
+          points={transformTripPathToReplayPoint(messagePoints)}
+          currentPointIndex={currentPointIndex}
+        />
+      </div>
     </div>
   );
 };

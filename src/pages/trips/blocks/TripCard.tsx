@@ -27,6 +27,7 @@ interface TripCardProps {
   fetchTripsForDate: (date: Date) => Promise<void>;
   intervalType: IntervalType;
   animation?: boolean;
+  alwaysOpen?: boolean;
 }
 
 const TripCard: React.FC<TripCardProps> = ({
@@ -35,7 +36,8 @@ const TripCard: React.FC<TripCardProps> = ({
   loading,
   fetchTripsForDate,
   intervalType,
-  animation = true
+  animation = true,
+  alwaysOpen = false
 }) => {
   const { isRTL } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -86,29 +88,31 @@ const TripCard: React.FC<TripCardProps> = ({
       className="flex flex-col mb-1.5 rounded-[10px] border-2 border-[#E7E8ED] dark:border-gray-200 overflow-hidden data-[selected=true]:border-[#5271FF] data-[selected=true]:shadow-md shrink-0 transition-all duration-200"
       data-selected={tripGroup && selectedTrip === tripGroup}
     >
-      <div
-        onClick={handleExpand}
-        className="flex flex-col gap-2 p-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150"
-        style={{ direction: isRTL() ? 'rtl' : 'ltr' }}
-      >
-        <div className="flex px-[6px] items-center justify-between py-2">
-          <div className="text-sm font-semibold text-[#3F4254] dark:text-gray-50">
-            {formatInTimeZone(date, currentUser?.timezone || 'UTC', 'EEEE dd/MM/yyyy')}
-          </div>
-          <div
-            className="flex items-center justify-center cursor-pointer p-1"
-            onClick={handleExpand}
-          >
-            {loading ? (
-              <CircularProgress size={12} color="inherit" />
-            ) : (
-              <KeenIcon icon={isOpen ? 'up' : 'down'} className="dark:text-[#F5F5FC]" />
-            )}
+      {!alwaysOpen && (
+        <div
+          onClick={handleExpand}
+          className="flex flex-col gap-2 p-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150"
+          style={{ direction: isRTL() ? 'rtl' : 'ltr' }}
+        >
+          <div className="flex px-[6px] items-center justify-between py-2">
+            <div className="text-sm font-semibold text-[#3F4254] dark:text-gray-50">
+              {formatInTimeZone(date, currentUser?.timezone || 'UTC', 'EEEE dd/MM/yyyy')}
+            </div>
+            <div
+              className="flex items-center justify-center cursor-pointer p-1"
+              onClick={handleExpand}
+            >
+              {loading ? (
+                <CircularProgress size={12} color="inherit" />
+              ) : (
+                <KeenIcon icon={isOpen ? 'up' : 'down'} className="dark:text-[#F5F5FC]" />
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
       <div>
-        <Collapse in={isOpen}>
+        <Collapse in={isOpen || alwaysOpen}>
           {loading ? (
             <div className="flex justify-center items-center p-3">
               <CircularProgress size={24} />
@@ -119,104 +123,108 @@ const TripCard: React.FC<TripCardProps> = ({
             </div>
           ) : (
             <>
-              <div
-                className="flex justify-between items-center p-3 border-t-2 border-dashed cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  stop();
-                  setSelectedTrip(selectedTrip === tripGroup ? undefined : tripGroup);
-                }}
-                data-selected={selectedTrip === tripGroup}
-              >
+              {!alwaysOpen && (
                 <div
-                  className={clsx('grid gap-2 relative flex-grow', {
-                    'grid-cols-3': intervalType === IntervalType.Trip,
-                    'grid-cols-2': intervalType === IntervalType.Parking
-                  })}
+                  className="flex justify-between items-center p-3 border-t-2 border-dashed cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-150"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    stop();
+                    setSelectedTrip(selectedTrip === tripGroup ? undefined : tripGroup);
+                  }}
+                  data-selected={selectedTrip === tripGroup}
                 >
-                  <div className="flex flex-col gap-1">
-                    <div className="flex gap-1 items-center">
-                      <img src={toAbsoluteUrl('/media/icons/flag.svg')} />
-                      <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
-                        <FormattedMessage id="TRIPS.FIELD.START_DATE" />
-                      </span>
-                    </div>
-                    <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                      {formatInTimeZone(date, currentUser?.timezone || 'UTC', 'yyyy/MM/dd')}
-                    </div>
-                  </div>
-                  {intervalType === IntervalType.Parking && summary && (
+                  <div
+                    className={clsx('grid gap-2 relative flex-grow', {
+                      'grid-cols-3': intervalType === IntervalType.Trip,
+                      'grid-cols-2': intervalType === IntervalType.Parking
+                    })}
+                  >
                     <div className="flex flex-col gap-1">
                       <div className="flex gap-1 items-center">
-                        <img src={toAbsoluteUrl(`/media/icons/clock.svg`)} />
+                        <img src={toAbsoluteUrl('/media/icons/flag.svg')} />
                         <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
-                          <FormattedMessage id="TRIPS.FIELD.TOTAL_DURATION" />
+                          <FormattedMessage id="TRIPS.FIELD.START_DATE" />
                         </span>
                       </div>
                       <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                        {formatTotalDuration(summary.totalDuration)}
+                        {formatInTimeZone(date, currentUser?.timezone || 'UTC', 'yyyy/MM/dd')}
                       </div>
                     </div>
-                  )}
-                  {intervalType === IntervalType.Trip && summary && (
-                    <>
+                    {intervalType === IntervalType.Parking && summary && (
                       <div className="flex flex-col gap-1">
                         <div className="flex gap-1 items-center">
-                          <img src={toAbsoluteUrl('/media/icons/meter.svg')} />
+                          <img src={toAbsoluteUrl(`/media/icons/clock.svg`)} />
                           <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
-                            <FormattedMessage id="TRIPS.FIELD.MILEAGE" />
+                            <FormattedMessage id="TRIPS.FIELD.TOTAL_DURATION" />
                           </span>
                         </div>
                         <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                          {summary.mileage.toFixed(2)} KM
+                          {formatTotalDuration(summary.totalDuration)}
                         </div>
                       </div>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex gap-1 items-center">
-                          <img src={toAbsoluteUrl('/media/icons/speed-blue.svg')} />
-                          <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
-                            <FormattedMessage id="TRIPS.FIELD.MAX_SPEED" />
-                          </span>
+                    )}
+                    {intervalType === IntervalType.Trip && summary && (
+                      <>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex gap-1 items-center">
+                            <img src={toAbsoluteUrl('/media/icons/meter.svg')} />
+                            <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
+                              <FormattedMessage id="TRIPS.FIELD.MILEAGE" />
+                            </span>
+                          </div>
+                          <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
+                            {summary.mileage.toFixed(2)} KM
+                          </div>
                         </div>
-                        <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
-                          {summary.maxSpeed.toFixed(0)} Km/h
+                        <div className="flex flex-col gap-1">
+                          <div className="flex gap-1 items-center">
+                            <img src={toAbsoluteUrl('/media/icons/speed-blue.svg')} />
+                            <span className="text-[10px] font-medium text-[#5E6278] dark:text-gray-700">
+                              <FormattedMessage id="TRIPS.FIELD.MAX_SPEED" />
+                            </span>
+                          </div>
+                          <div className="font-semibold text-sm text-[#2D3748] dark:text-gray-900">
+                            {summary.maxSpeed.toFixed(0)} Km/h
+                          </div>
                         </div>
-                      </div>
-                    </>
+                      </>
+                    )}
+                  </div>
+                  {animation && (
+                    <button
+                      className={clsx(
+                        'btn btn-icon btn-sm rounded-full size-8 ml-2 hover:scale-110 transition-all duration-150 bg-transparent border-0',
+                        selectedTrip === tripGroup && playing
+                          ? 'text-green-500 hover:text-green-600'
+                          : 'text-black hover:text-gray-700 dark:text-white dark:hover:text-gray-300'
+                      )}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (selectedTrip === tripGroup && playing) {
+                          pause();
+                        } else if (selectedTrip === tripGroup && !playing) {
+                          play();
+                        } else {
+                          stop();
+                          setSelectedTrip(tripGroup);
+                          play();
+                        }
+                      }}
+                      title={
+                        selectedTrip === tripGroup && playing
+                          ? 'Pause trip group'
+                          : 'Play trip group'
+                      }
+                    >
+                      {selectedTrip === tripGroup && playing ? (
+                        <FaPause size={16} />
+                      ) : (
+                        <FaPlay size={16} />
+                      )}
+                    </button>
                   )}
                 </div>
-                {animation && (
-                  <button
-                    className={clsx(
-                      'btn btn-icon btn-sm rounded-full size-8 ml-2 hover:scale-110 transition-all duration-150 bg-transparent border-0',
-                      selectedTrip === tripGroup && playing
-                        ? 'text-green-500 hover:text-green-600'
-                        : 'text-black hover:text-gray-700 dark:text-white dark:hover:text-gray-300'
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (selectedTrip === tripGroup && playing) {
-                        pause();
-                      } else if (selectedTrip === tripGroup && !playing) {
-                        play();
-                      } else {
-                        stop();
-                        setSelectedTrip(tripGroup);
-                        play();
-                      }
-                    }}
-                    title={
-                      selectedTrip === tripGroup && playing ? 'Pause trip group' : 'Play trip group'
-                    }
-                  >
-                    {selectedTrip === tripGroup && playing ? (
-                      <FaPause size={16} />
-                    ) : (
-                      <FaPlay size={16} />
-                    )}
-                  </button>
-                )}
-              </div>
+              )}
               <div className="flex flex-col gap-1 py-[10px] font-medium text-[10px] text-[#0F0F0F] dark:text-gray-50 bg-[#F5F5FC] dark:bg-gray-200 px-[6px]">
                 {tripGroup.trips.map((trip) => (
                   <div

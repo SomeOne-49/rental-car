@@ -1676,5 +1676,7 @@
   "RESERVATION.FILTERS.PICKUP_DATE_RANGE": "Alış Tarihi Aralığı",
   "COMMON.TOTAL_AMOUNT": "Toplam Tutar",
   "COMMON.RESET": "Sıfırla",
-  "TRIPS.FIELD.DATE_TIME": "Tarih ve Saat"
+  "TRIPS.FIELD.DATE_TIME": "Tarih ve Saat",
+  "TRIPS.FIELD.SEARCH_DEVICES": "Cihazlarda Ara"
+
 }
