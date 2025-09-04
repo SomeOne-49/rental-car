@@ -70,7 +70,7 @@ export const SearchBlock = ({
           </div>
           <div className="input input-sm h-[34px] shrink-0">
             <input
-              type="datetime-local"
+              type="date"
               className="dark:[color-scheme:dark]"
               value={dateTime || ''}
               onChange={(e) => {
@@ -101,7 +101,7 @@ export const SearchBlock = ({
               <TripsIcon fill="#fff" />
             </div>
             <div className="flex flex-col gap-1">
-              <h4 className="font-bold text-xl">{trips.length}</h4>
+              <h4 className="font-bold text-xl">{trips[0].trips.length}</h4>
               <h5 className="text-gray-600 text-sm font-medium">
                 {' '}
                 <FormattedMessage id="TRIPS.FIELD.TRIPS" />

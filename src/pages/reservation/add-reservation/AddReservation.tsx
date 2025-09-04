@@ -343,7 +343,7 @@ const AddReservation = () => {
       selectedViolations: [],
       selectedMaintenances: []
     };
-  }, [currentUser?.id]);
+  }, [currentUser?.id, createdCustomer]);
 
   const currentReservationInitialValues: AddReservationForm = useMemo(
     () => ({
@@ -425,6 +425,7 @@ const AddReservation = () => {
         initialValues={id ? currentReservationInitialValues : initialValues}
         validationSchema={validationSchema}
         context={{ isEditMode: Boolean(id) }} // Pass edit mode context to validation
+        enableReinitialize={true}
         onSubmit={async (values) => {
           const { selectedViolations, selectedMaintenances, ...reservation } = values;
 

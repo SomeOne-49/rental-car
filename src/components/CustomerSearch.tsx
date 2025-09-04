@@ -2,6 +2,7 @@ import { CustomerDetails, getCustomers } from '@/api/customers';
 import { KeenIcon } from '@/components';
 import { Skeleton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { useFormikContext } from 'formik';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { AutoSizer, List } from 'react-virtualized';
@@ -37,6 +38,7 @@ export const CustomerSearch = ({
   const [hovered, setHovered] = useState(false);
 
   const [privateSearch, setPrivateSearch] = useState('');
+  const { setFieldValue } = useFormikContext<any>();
 
   useEffect(() => {
     if (initialCustomer?.id && !value) {
@@ -112,6 +114,8 @@ export const CustomerSearch = ({
           onClick={() => {
             onChange?.('');
             setPrivateSearch('');
+            setFieldValue('customerId', '');
+            setFieldValue('initialCustomer', { id: '', name: '' });
           }}
         >
           <KeenIcon icon="cross" />

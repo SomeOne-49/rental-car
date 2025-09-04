@@ -171,7 +171,7 @@ export function VehiclePricingModal({
           )}
         </div>
 
-        <div className="flex-1 mb-6">
+        <div className="flex-1 mb-6 overflow-auto">
           {isLoading ? (
             <div className="flex justify-center items-center py-8">
               <CircularProgress />
