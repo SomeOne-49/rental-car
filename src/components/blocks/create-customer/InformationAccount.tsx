@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { AddCustomerPageProps } from '../AddCustomerPage';
+import { AddCustomerPageProps } from './AddCustomerPage';
 
 const InformationAccount = ({ customer }: AddCustomerPageProps) => {
   const intl = useIntl();

@@ -75,7 +75,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
               </h3>
             </div>
           </div>
-          <div className="flex flex-col items-end">
+          <div className="flex flex-col items-center">
             <h5 className="font-bold text-xl">{totalCount}</h5>
             <p className="text-sm font-semibold text-gray-500">
               <FormattedMessage id={title} />
@@ -88,10 +88,10 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
         <div className={`grid grid-cols-${Math.min(items.length, cols)} gap-4`}>
           {items.map((item, index) => (
             <div key={index}>
-              <div className={`text-sm text-${item.color}-600 font-medium mb-1`}>
+              <div className={`text-sm text-${item.color}-600 font-medium text-center mb-1`}>
                 <FormattedMessage id={item.title} />
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 justify-center">
                 <span className="text-lg font-bold text-gray-900">
                   {item.sign}
                   {item.count?.toLocaleString() || 0}

@@ -21,6 +21,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router-dom';
 import { VehicleLinkingModal } from './vehicle-linking';
+import RoleComponent from '@/components/RoleComponent';
 
 const PricingPolicyList = () => {
   const intl = useIntl();
@@ -239,38 +240,41 @@ const PricingPolicyList = () => {
             >
               <KeenIcon icon="car" className="w-4 h-4" />
             </button>
-            <Link to={`/vehicles/pricing-policy/edit/${info.row.original.id}`} className="size-7.5">
-              <img
-                src={toAbsoluteUrl('/media/icons/edit.svg')}
-                alt={intl.formatMessage({ id: 'COMMON.EDIT' })}
-              />
-            </Link>
-            <Menu>
-              <MenuItem toggle="dropdown" trigger="click">
-                <MenuToggle>
-                  <KeenIcon className="text-xl" icon="dots-vertical" />
-                </MenuToggle>
-                <MenuSub className="menu-default">
-                  <MenuItem
-                    onClick={() => {
-                      handleDelete(info.row.original.id);
-                    }}
-                  >
-                    <MenuLink>
-                      <MenuIcon>
-                        <img
-                          src={toAbsoluteUrl('/media/icons/delete-light.svg')}
-                          alt={intl.formatMessage({ id: 'COMMON.DELETE' })}
-                        />
-                      </MenuIcon>
-                      <MenuTitle>
-                        <FormattedMessage id="COMMON.DELETE" />
-                      </MenuTitle>
-                    </MenuLink>
-                  </MenuItem>
-                </MenuSub>
-              </MenuItem>
-            </Menu>
+            <RoleComponent role={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RENTCAR_COMPANY']}>
+              <Link
+                to={`/vehicles/pricing-policy/edit/${info.row.original.id}`}
+                className="size-7.5"
+              >
+                <img
+                  src={toAbsoluteUrl('/media/icons/edit.svg')}
+                  alt={intl.formatMessage({ id: 'COMMON.EDIT' })}
+                />
+              </Link>
+            </RoleComponent>
+            <RoleComponent role={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RENTCAR_COMPANY']}>
+              <Menu>
+                <MenuItem toggle="dropdown" trigger="click">
+                  <MenuToggle>
+                    <KeenIcon className="text-xl" icon="dots-vertical" />
+                  </MenuToggle>
+                  <MenuSub className="menu-default">
+                    <MenuItem onClick={() => handleDelete(info.row.original.id)}>
+                      <MenuLink>
+                        <MenuIcon>
+                          <img
+                            src={toAbsoluteUrl('/media/icons/delete-light.svg')}
+                            alt={intl.formatMessage({ id: 'COMMON.DELETE' })}
+                          />
+                        </MenuIcon>
+                        <MenuTitle>
+                          <FormattedMessage id="COMMON.DELETE" />
+                        </MenuTitle>
+                      </MenuLink>
+                    </MenuItem>
+                  </MenuSub>
+                </MenuItem>
+              </Menu>
+            </RoleComponent>
           </div>
         ),
         meta: {
@@ -309,12 +313,14 @@ const PricingPolicyList = () => {
                 placeholder={intl.formatMessage({ id: 'COMMON.SEARCH' })}
                 onDebounce={setSearchQuery}
               />
-              <Link
-                to="/vehicles/pricing-policy/add"
-                className="bg-green-600 hover:bg-green-700 text-white px-6 w-40 py-2 rounded-lg font-medium text-sm text-center"
-              >
-                <FormattedMessage id="COMMON.ADD" defaultMessage="Add" />
-              </Link>
+              <RoleComponent role={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RENTCAR_COMPANY']}>
+                <Link
+                  to="/vehicles/pricing-policy/add"
+                  className="bg-green-600 hover:bg-green-700 text-white px-6 w-40 py-2 rounded-lg font-medium text-sm text-center"
+                >
+                  <FormattedMessage id="COMMON.ADD" defaultMessage="Add" />
+                </Link>
+              </RoleComponent>
             </div>
           </div>
         </div>

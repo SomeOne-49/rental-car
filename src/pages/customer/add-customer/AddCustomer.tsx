@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { ResponseModel } from '@/api';
 import { useSnackbar } from 'notistack';
 import axios, { AxiosError } from 'axios';
+import CustomerSearchPage from './blocks/CustomerSearchPage';
 
 const AddCustomer = () => {
   const intl = useIntl();
@@ -22,12 +23,23 @@ const AddCustomer = () => {
   const navigate = useAppRouting();
   const [customer, setCustomer] = useState<CustomerDetails | undefined>(undefined);
   const { enqueueSnackbar } = useSnackbar();
+  const [isCreateNew, setIsCreateNew] = useState(false);
+
+  const isEditMode = !!id;
 
   useEffect(() => {
     if (id) {
       getCustomerDetails(id).then(setCustomer);
     }
   }, [id]);
+
+  const getPageTitle = () => {
+    if (isEditMode) {
+      return intl.formatMessage({ id: 'CUSTOMER.EDIT_CUSTOMER' });
+    } else {
+      return intl.formatMessage({ id: 'CUSTOMER.ADD_CUSTOMER' });
+    }
+  };
 
   const Actions = () => (
     <ToolbarActions>
@@ -42,7 +54,7 @@ const AddCustomer = () => {
         type="submit"
         className="focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800"
       >
-        {customer ? <FormattedMessage id="COMMON.SAVE" /> : <FormattedMessage id="COMMON.ADD" />}
+        {isEditMode ? <FormattedMessage id="COMMON.SAVE" /> : <FormattedMessage id="COMMON.ADD" />}
       </button>
     </ToolbarActions>
   );
@@ -54,17 +66,22 @@ const AddCustomer = () => {
         e.preventDefault();
         const data = new FormData(e.target as HTMLFormElement);
         try {
-          const response = customer
-            ? await updateCustomer(customer.id, data)
-            : await createCustomer(data);
+          const response =
+            isEditMode && customer
+              ? await updateCustomer(customer.id, data)
+              : await createCustomer(data);
+
           enqueueSnackbar(response.message, {
             variant: 'success'
           });
 
           const result = response.result;
+          const customerId = result?.id || customer?.id;
 
-          if (customer?.id || result?.id) {
-            navigate(`/customers/customer/${result?.id || customer?.id}`);
+          if (customerId) {
+            navigate(`/customers/customer/${customerId}`);
+          } else {
+            navigate('/customers/customer');
           }
         } catch (error) {
           if (axios.isAxiosError(error)) {
@@ -88,18 +105,15 @@ const AddCustomer = () => {
       <Container>
         <Toolbar>
           <ToolbarHeading>
-            <ToolbarPageTitle
-              text={
-                id
-                  ? intl.formatMessage({ id: 'CUSTOMER.EDIT_CUSTOMER' })
-                  : intl.formatMessage({ id: 'CUSTOMER.ADD_CUSTOMER' })
-              }
-            />
+            <ToolbarPageTitle text={getPageTitle()} />
           </ToolbarHeading>
           <Actions />
         </Toolbar>
-
-        <AddCustomerPage customer={customer} />
+        {!isCreateNew && !id ? (
+          <CustomerSearchPage setIsCreateNew={() => setIsCreateNew(true)} />
+        ) : (
+          <AddCustomerPage customer={customer} />
+        )}
       </Container>
     </form>
   );

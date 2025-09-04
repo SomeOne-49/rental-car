@@ -39,7 +39,8 @@ export const TreeViewItem: React.FC<TreeViewItemProps> = ({
               item.depth % 2 == 0 ? 'bg-gray-200' : 'bg-gray-100',
               {
                 'bg-info-light text-info': item.isSelected,
-                'hover:bg-gray-100': !item.isSelected
+                'hover:bg-gray-100': !item.isSelected,
+                'opacity-75 !cursor-not-allowed text-gray-400': item.disabled
               }
             )}
             onClick={onSelect}

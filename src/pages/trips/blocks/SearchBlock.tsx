@@ -19,16 +19,16 @@ export const SearchBlock = ({
     setSearchDeviceQuery,
     dateTime,
     setDateTime,
-    newSearch,
+    search,
     loading,
     trips
   } = useTripsContext();
 
-  const handleNewSearch = async () => {
+  const handleSearch = async () => {
     if (!searchDeviceQuery || !dateTime) return;
     setIsSearching(true);
     try {
-      await newSearch();
+      await search();
     } catch (error) {
       console.error('Search failed:', error);
     } finally {
@@ -81,7 +81,7 @@ export const SearchBlock = ({
         </div>
         <button
           className="btn h-[34px] btn-info justify-center  font-medium shrink-0 relative"
-          onClick={handleNewSearch}
+          onClick={handleSearch}
           disabled={!searchDeviceQuery || !dateTime || loading || isSearching}
         >
           {isSearching ? (

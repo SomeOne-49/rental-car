@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAuthContext } from '@/auth';
-import { getUserHirarchy, UserModel } from '@/api/user';
+import { getUserHirarchy, getUsersByParentId, UserModel } from '@/api/user';
 import { TreeView } from '@/components';
 import { FetchDataParams, FetchDataResponse, TreeItem } from '@/components/tree-view/types';
 
@@ -19,6 +19,7 @@ export const UserHierarchyPicker: React.FC<UserHierarchyPickerProps> = ({
   const intl = useIntl();
   const { currentUser } = useAuthContext();
   const [hierarchyData, setHierarchyData] = useState<UserModel[]>([]);
+  const [subordinates, setSubordinates] = useState<UserModel[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string>(selectedUserId || currentUser?.id || '');
 
@@ -29,34 +30,74 @@ export const UserHierarchyPicker: React.FC<UserHierarchyPickerProps> = ({
         return { items: [], total: 0 };
       }
 
-      const treeItems = buildTreeStructure(hierarchyData);
+      const treeItems = buildCompleteTreeStructure(hierarchyData, subordinates);
       return {
         items: treeItems,
         total: treeItems.length
       };
     },
-    [hierarchyData]
+    [hierarchyData, subordinates]
   );
 
-  const buildTreeStructure = (hierarchy: UserModel[]): TreeItem[] => {
+  const fetchAllSubordinates = async (parentId: string): Promise<UserModel[]> => {
+    try {
+      const response = await getUsersByParentId({ start: 0, end: 1000 }, parentId);
+      const directSubordinates = response.data;
+
+      // Fetch users under each subordinate as well (recursive)
+      const allSubs: UserModel[] = [...directSubordinates];
+
+      for (const subordinate of directSubordinates) {
+        const subSubordinates = await fetchAllSubordinates(subordinate.id);
+        allSubs.push(...subSubordinates);
+      }
+
+      return allSubs;
+    } catch (error) {
+      console.error(`Error fetching subordinates for ${parentId}:`, error);
+      return [];
+    }
+  };
+
+  const buildCompleteTreeStructure = (
+    hierarchy: UserModel[],
+    subordinates: UserModel[]
+  ): TreeItem[] => {
     if (!hierarchy.length) return [];
 
-    // The hierarchy is ordered from direct parent (index 0) to root (last index)
+    // Build the subordinates tree
+    const buildSubordinateTree = (parentId: string): TreeItem[] => {
+      return subordinates
+        .filter((sub) => sub.parentId === parentId)
+        .map((sub) => ({
+          id: sub.id,
+          label: sub.name,
+          hasChildren: subordinates.some((s) => s.parentId === sub.id),
+          userData: sub,
+          disabled: false,
+          children: buildSubordinateTree(sub.id)
+        }));
+    };
+
+    // The current user (hierarchy[0]) with their subordinates
     let currentNode: TreeItem = {
       id: hierarchy[0].id,
       label: hierarchy[0].name,
-      hasChildren: false,
-      userData: hierarchy[0]
+      hasChildren: subordinates.length > 0,
+      userData: hierarchy[0],
+      disabled: false,
+      children: buildSubordinateTree(hierarchy[0].id)
     };
 
-    // Loop through the rest of the hierarchy
+    // Add higher-level managers
     for (let i = 1; i < hierarchy.length; i++) {
       currentNode = {
         id: hierarchy[i].id,
         label: hierarchy[i].name,
         hasChildren: true,
         userData: hierarchy[i],
-        children: [currentNode]
+        children: [currentNode],
+        disabled: true // Higher-level managers cannot be selected
       };
     }
 
@@ -80,7 +121,7 @@ export const UserHierarchyPicker: React.FC<UserHierarchyPickerProps> = ({
   };
 
   useEffect(() => {
-    const fetchUserHierarchy = async () => {
+    const fetchCompleteHierarchy = async () => {
       if (!currentUser?.id) {
         setIsLoading(false);
         return;
@@ -88,37 +129,47 @@ export const UserHierarchyPicker: React.FC<UserHierarchyPickerProps> = ({
 
       setIsLoading(true);
       try {
-        const hierarchy = await getUserHirarchy(currentUser.id);
-        setHierarchyData(hierarchy);
-        // Set current user as default selection if no userId provided
+        // Fetch the upper hierarchy (current user + managers)
+        const hierarchyUp = await getUserHirarchy(currentUser.id);
+        setHierarchyData(hierarchyUp);
+
+        // Fetch subordinates
+        const subs = await fetchAllSubordinates(currentUser.id);
+        setSubordinates(subs);
+
+        // Set default selection
         if (!selectedUserId && currentUser?.id) {
           setSelectedId(currentUser.id);
           onUserSelect(currentUser.id, currentUser.name || '');
         }
       } catch (error) {
-        console.error('Error fetching user hierarchy:', error);
+        console.error('Error fetching complete hierarchy:', error);
         setHierarchyData([]);
+        setSubordinates([]);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchUserHierarchy();
+    fetchCompleteHierarchy();
   }, [currentUser?.id, selectedUserId, onUserSelect]);
 
   const handleUserSelection = (node: TreeItem) => {
+    if (node.disabled) return;
+
     setSelectedId(node.id);
-    
+
     // Find the selected user in the hierarchy
-    const selectedUser = hierarchyData.find(user => user.id === node.id);
+    const selectedUser = hierarchyData.find((user) => user.id === node.id);
     if (selectedUser) {
       onUserSelect(selectedUser.id, selectedUser.name);
     }
   };
 
   // Get all node IDs for pre-expansion
-  const preExpandedIds =
-    hierarchyData.length > 0 ? collectAllNodeIds(buildTreeStructure(hierarchyData)) : [];
+  const treeItems =
+    hierarchyData.length > 0 ? buildCompleteTreeStructure(hierarchyData, subordinates) : [];
+  const preExpandedIds = collectAllNodeIds(treeItems);
 
   if (isLoading) {
     return (

@@ -93,10 +93,14 @@ const AppRoutingSetup = (): ReactElement => {
             <Route path="/vehicles/pricing-policy" element={<PricingPolicyPage />} />
           )}
           {isAppRentACar && (
-            <Route path="/vehicles/pricing-policy/add" element={<AddPricingPolicyPage />} />
-          )}
-          {isAppRentACar && (
-            <Route path="/vehicles/pricing-policy/edit/:id" element={<AddPricingPolicyPage />} />
+            <Route
+              element={
+                <RequireRole role={['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RENTCAR_COMPANY']} />
+              }
+            >
+              <Route path="/vehicles/pricing-policy/add" element={<AddPricingPolicyPage />} />
+              <Route path="/vehicles/pricing-policy/edit/:id" element={<AddPricingPolicyPage />} />
+            </Route>
           )}
 
           {/* customers */}

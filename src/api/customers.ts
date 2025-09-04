@@ -77,6 +77,12 @@ export interface CustomerDetails {
   updatedAt?: string | null;
 }
 
+export interface CustomerSearchResult {
+  found: boolean;
+  customer?: CustomerDetails;
+  totalResults: number;
+}
+
 export const updateCustomerStatus = async (id: string, status: boolean): Promise<void> => {
   await axios.patch(`/api/customers/update-status/${id}`, undefined, {
     params: {
@@ -162,6 +168,34 @@ export const getCustomers = async (
     data: customersRes.data.result.content,
     totalCount: customersRes.data.result.totalElements
   };
+};
+
+export const searchCustomerByIdentity = async (
+  identityNumber: string
+): Promise<Paginated<CustomerDetails>> => {
+  const response = await axios.get<PaginatedResponseModel<CustomerDetails>>(
+    '/api/customers/search',
+    {
+      params: {
+        search: identityNumber,
+        page: 0,
+        size: 10
+      }
+    }
+  );
+
+  return {
+    data: response.data.result.content,
+    totalCount: response.data.result.totalElements
+  };
+};
+
+export const assignCustomerToUser = async (payload: {
+  customerId: string;
+  userId: string;
+}): Promise<ResponseModel<any>> => {
+  const response = await axios.put<ResponseModel<any>>('/api/customers/assign-user', payload);
+  return response.data;
 };
 
 export const getCustomerDetails = async (id: string): Promise<CustomerDetails> => {

@@ -1,13 +1,5 @@
 import { MonitoringVehicleDTO } from '@/api/devices';
-import {
-  IntervalType,
-  searchTrips,
-  newSearchTrips,
-  Trip,
-  TripGroup,
-  TripPath,
-  getFirstTripDate
-} from '@/api/trips';
+import { IntervalType, searchTrips, Trip, TripGroup, TripPath } from '@/api/trips';
 import {
   createContext,
   PropsWithChildren,
@@ -18,7 +10,6 @@ import {
   useState
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getDateRangeArray } from '@/utils/GetDateRangeArray';
 import { useGetMonitoringVehicles } from '@/api/hooks/deviceHooks';
 
 interface TripsContextProps {
@@ -34,7 +25,6 @@ interface TripsContextProps {
 
   dateTime?: string;
   setDateTime: (dateTime: string | undefined) => void;
-  newSearch: () => void;
 
   trips: TripGroup[];
   selectedTrip?: TripGroup | Trip;
@@ -45,7 +35,6 @@ interface TripsContextProps {
   intervalType: IntervalType;
   setIntervalType: (intervalType: IntervalType) => void;
   loading: boolean;
-  dateList: Date[];
   perDateTrips: Record<string, TripGroup | null>;
   perDateLoading: Record<string, boolean>;
   fetchTripsForDate: (date: Date) => Promise<void>;
@@ -64,7 +53,6 @@ export const TripsContext = createContext<TripsContextProps>({
   search: () => {},
   dateTime: undefined,
   setDateTime: () => {},
-  newSearch: () => {},
   trips: [],
   setSelectedTrip: () => {},
   originalTripGroup: undefined,
@@ -72,7 +60,6 @@ export const TripsContext = createContext<TripsContextProps>({
   intervalType: IntervalType.Trip,
   setIntervalType: () => {},
   loading: false,
-  dateList: [],
   perDateTrips: {},
   perDateLoading: {},
   fetchTripsForDate: () => Promise.resolve()
@@ -119,76 +106,10 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
 
   const [trips, setTrips] = useState<TripGroup[]>([]);
   const [loading, setLoading] = useState(false);
-  const [dateList, setDateList] = useState<Date[]>([]);
   const [perDateTrips, setPerDateTrips] = useState<Record<string, TripGroup | null>>({});
   const [perDateLoading, setPerDateLoading] = useState<Record<string, boolean>>({});
 
   const search = useCallback(async () => {
-    setLoading(true);
-    setDateList([]);
-    setPerDateTrips({});
-    setPerDateLoading({});
-
-    try {
-      const { device, startDate, endDate, intervalType } = formValuesRef.current;
-      setSearchParams(
-        (params) => {
-          if (!device) {
-            params.delete('device');
-          } else {
-            params.set('device', device);
-          }
-
-          if (!startDate) {
-            params.delete('startDate');
-          } else {
-            params.set('startDate', startDate);
-          }
-
-          if (!endDate) {
-            params.delete('endDate');
-          } else {
-            params.set('endDate', endDate);
-          }
-
-          // Set intervalType in URL params
-          params.set('intervalType', intervalType);
-
-          return params;
-        },
-        { replace: true }
-      );
-
-      // Require selectedVehicle for getFirstTripDate
-      if (!selectedVehicle?.vehicleId) {
-        setTrips([]);
-        setDateList([]);
-        return;
-      }
-
-      // Get first trip date if no startDate
-      let firstTripDate: Date | null = null;
-      if (startDate) {
-        firstTripDate = new Date(startDate);
-      } else {
-        firstTripDate = await getFirstTripDate(selectedVehicle.vehicleId);
-      }
-      let lastDate: Date = endDate ? new Date(endDate) : new Date();
-      if (firstTripDate) {
-        setDateList(getDateRangeArray(firstTripDate, lastDate));
-      } else {
-        setDateList([]);
-      }
-    } catch (error) {
-      console.error('Search failed:', error);
-      setDateList([]);
-      setTrips([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [setSearchParams, selectedVehicle]);
-
-  const newSearch = useCallback(async () => {
     setLoading(true);
     setTrips([]);
 
@@ -226,7 +147,7 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
         { replace: true }
       );
 
-      const trips = await newSearchTrips({
+      const trips = await searchTrips({
         date,
         time: fullTime,
         ident: device,
@@ -236,7 +157,7 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
 
       setTrips(trips);
     } catch (error) {
-      console.error('New search failed:', error);
+      console.error('search failed:', error);
       setTrips([]);
     } finally {
       setLoading(false);
@@ -251,9 +172,9 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
       try {
         const { device, intervalType } = formValuesRef.current;
         const trips = await searchTrips({
-          query: device,
-          startDate: key,
-          endDate: key,
+          date: key,
+          time: '00:00:00',
+          ident: device,
           intervalType
         });
         setPerDateTrips((prev) => ({ ...prev, [key]: trips[0] || { id: key, date, trips: [] } }));
@@ -377,7 +298,6 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
 
         dateTime: localDateTime,
         setDateTime: setLocalDateTime,
-        newSearch,
 
         trips,
         selectedTrip,
@@ -388,7 +308,6 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
         intervalType: localIntervalType,
         setIntervalType: handleIntervalTypeChange,
         loading,
-        dateList,
         perDateTrips,
         perDateLoading,
         fetchTripsForDate

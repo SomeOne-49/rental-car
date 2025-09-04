@@ -7,6 +7,7 @@ export interface TreeItem {
   children?: TreeItem[];
   parentId?: string;
   [key: string]: any;
+  disabled?: boolean;
 }
 
 export interface FetchDataParams {

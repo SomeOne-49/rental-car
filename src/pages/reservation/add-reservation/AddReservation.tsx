@@ -22,6 +22,7 @@ import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { AddReservationPage } from '.';
 import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
+import { AddCustomerModal } from './blocks/AddCustomerModal';
 
 interface AddReservationForm {
   // Original fields
@@ -153,6 +154,10 @@ const AddReservation = () => {
   const navigate = useAppRouting();
   const [reservation, setReservation] = useState<ReservationDetails>({} as ReservationDetails);
   const { enqueueSnackbar } = useSnackbar();
+  const [openAddCustomerModal, setOpenAddCustomerModal] = useState(false);
+  const [createdCustomer, setCreatedCustomer] = useState<
+    { id: string; name: string } | undefined
+  >();
   const { data: currentUser } = useCurrentUser();
 
   // Validation schema
@@ -301,7 +306,7 @@ const AddReservation = () => {
       id: '',
       customerId: '',
       customerFullName: '',
-      initialCustomer: undefined,
+      initialCustomer: createdCustomer,
       vehicleId: '',
       dropOffDate: fourDaysLater.toISOString().split('T')[0],
       pickUpDate: today.toISOString().split('T')[0],
@@ -414,85 +419,96 @@ const AddReservation = () => {
   );
 
   return (
-    <Formik
-      key={reservation?.id || 'add-reservation-form'}
-      initialValues={id ? currentReservationInitialValues : initialValues}
-      validationSchema={validationSchema}
-      context={{ isEditMode: Boolean(id) }} // Pass edit mode context to validation
-      onSubmit={async (values) => {
-        const { selectedViolations, selectedMaintenances, ...reservation } = values;
+    <>
+      <Formik
+        key={reservation?.id || 'add-reservation-form'}
+        initialValues={id ? currentReservationInitialValues : initialValues}
+        validationSchema={validationSchema}
+        context={{ isEditMode: Boolean(id) }} // Pass edit mode context to validation
+        onSubmit={async (values) => {
+          const { selectedViolations, selectedMaintenances, ...reservation } = values;
 
-        // If dropOffUserId is not selected, set it to current user's ID
-        if (!reservation.dropOffUserId && currentUser?.id) {
-          reservation.dropOffUserId = currentUser.id;
-        }
-
-        try {
-          // Convert selected violations and maintenances to reservation item fields (for edit mode only)
-          const reservationItemFields = id
-            ? convertToReservationItemFields(selectedViolations || [], selectedMaintenances || [])
-            : {};
-
-          // Merge the reservation data with violation/maintenance fields
-          const finalReservationData = {
-            ...reservationPropsToReservationDetails(reservation),
-            ...reservationItemFields
-          };
-
-          const response = id
-            ? await updateReservation(finalReservationData)
-            : await createReservation(reservationPropsToReservationDetails(reservation));
-          enqueueSnackbar(response.message, {
-            variant: 'success'
-          });
-
-          const result = response.result;
-
-          if (reservation?.id || result?.id) {
-            navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
+          // If dropOffUserId is not selected, set it to current user's ID
+          if (!reservation.dropOffUserId && currentUser?.id) {
+            reservation.dropOffUserId = currentUser.id;
           }
-        } catch (error) {
-          if (axios.isAxiosError(error)) {
-            const axiosError = error as AxiosError<ResponseModel<never>>;
-            enqueueSnackbar(
-              axiosError.response?.data.message || <FormattedMessage id="COMMON.ERROR" />,
-              {
-                variant: 'error'
-              }
-            );
-          } else {
-            enqueueSnackbar(<FormattedMessage id="COMMON.ERROR" />, {
-              variant: 'error'
+
+          try {
+            // Convert selected violations and maintenances to reservation item fields (for edit mode only)
+            const reservationItemFields = id
+              ? convertToReservationItemFields(selectedViolations || [], selectedMaintenances || [])
+              : {};
+
+            // Merge the reservation data with violation/maintenance fields
+            const finalReservationData = {
+              ...reservationPropsToReservationDetails(reservation),
+              ...reservationItemFields
+            };
+
+            const response = id
+              ? await updateReservation(finalReservationData)
+              : await createReservation(reservationPropsToReservationDetails(reservation));
+            enqueueSnackbar(response.message, {
+              variant: 'success'
             });
+
+            const result = response.result;
+
+            if (reservation?.id || result?.id) {
+              navigate(`/reservations/reservation/${result?.id || reservation?.id}`);
+            }
+          } catch (error) {
+            if (axios.isAxiosError(error)) {
+              const axiosError = error as AxiosError<ResponseModel<never>>;
+              enqueueSnackbar(
+                axiosError.response?.data.message || <FormattedMessage id="COMMON.ERROR" />,
+                {
+                  variant: 'error'
+                }
+              );
+            } else {
+              enqueueSnackbar(<FormattedMessage id="COMMON.ERROR" />, {
+                variant: 'error'
+              });
+            }
           }
-        }
-      }}
-    >
-      {() => {
-        return (
-          <Form className="pb-10">
-            <PageNavbar />
+        }}
+      >
+        {() => {
+          return (
+            <Form className="pb-10">
+              <PageNavbar />
 
-            <Container>
-              <Toolbar>
-                <ToolbarHeading>
-                  <ToolbarPageTitle
-                    text={
-                      id
-                        ? intl.formatMessage({ id: 'RESERVATION.EDIT_RESERVATION' })
-                        : intl.formatMessage({ id: 'RESERVATION.ADD_RESERVATION' })
-                    }
-                  />
-                </ToolbarHeading>
-                <Actions />
-              </Toolbar>
+              <Container>
+                <Toolbar>
+                  <ToolbarHeading>
+                    <ToolbarPageTitle
+                      text={
+                        id
+                          ? intl.formatMessage({ id: 'RESERVATION.EDIT_RESERVATION' })
+                          : intl.formatMessage({ id: 'RESERVATION.ADD_RESERVATION' })
+                      }
+                    />
+                  </ToolbarHeading>
+                  <Actions />
+                </Toolbar>
 
-              <AddReservationPage reservation={reservation} isEditMode={Boolean(id)} />
-            </Container>
-          </Form>
-        );
-      }}
-    </Formik>
+                <AddReservationPage
+                  reservation={reservation}
+                  isEditMode={Boolean(id)}
+                  openAddCustomerModal={() => setOpenAddCustomerModal(true)}
+                />
+              </Container>
+            </Form>
+          );
+        }}
+      </Formik>
+      <AddCustomerModal
+        open={openAddCustomerModal}
+        onClose={() => setOpenAddCustomerModal(false)}
+        onSuccess={(id, name) => setCreatedCustomer({ id, name })}
+      />
+    </>
   );
 };
 

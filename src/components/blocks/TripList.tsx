@@ -48,6 +48,7 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
     setStartTime: () => {},
     endTime: undefined,
     setEndTime: () => {},
+    setDateTime: () => {},
     search: () => {},
     trips: [],
     selectedTrip,
@@ -64,9 +65,9 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
       setPerDateLoading((prev) => ({ ...prev, [key]: true }));
       try {
         const trips = await searchTrips({
-          query: ident || '',
-          startDate: key,
-          endDate: key,
+          date: key,
+          time: '00:00:00',
+          ident: ident || '',
           intervalType
         });
         setPerDateTrips((prev) => ({ ...prev, [key]: trips[0] || { id: key, date, trips: [] } }));

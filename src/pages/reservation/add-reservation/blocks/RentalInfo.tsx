@@ -24,7 +24,7 @@ import { VehicleSearch } from './VehicleSearch';
 import { DropoffFormSection } from '../../blocks/DropoffForm';
 
 const RentalInfo = (props: AddReservationPageProps) => {
-  const { reservation: _reservation, isEditMode = false } = props;
+  const { reservation: _reservation, isEditMode = false, openAddCustomerModal } = props;
 
   const form = useFormikContext();
 
@@ -39,7 +39,19 @@ const RentalInfo = (props: AddReservationPageProps) => {
         <TypeOfRentRadio />
         <FormEffectsHandler />
         <VehiclePriceEffectHandler />
-        <CustomerSearch idFieldName="customerId" place="bottom" required={true} />
+        <div className="grid grid-cols-12 gap-4 items-center">
+          <div className="col-span-10">
+            <CustomerSearch idFieldName="customerId" place="bottom" required={true} />
+          </div>
+          <button
+            type="button"
+            className="btn btn-info px-3 col-span-2 justify-center"
+            onClick={openAddCustomerModal}
+          >
+            <KeenIcon icon="plus" />
+            <FormattedMessage id="COMMON.ADD" />
+          </button>
+        </div>
 
         {/* pickup and drop-off */}
         <div className="grid lg:grid-cols-2 gap-5">

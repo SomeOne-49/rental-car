@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { InformationBlock, InformationAccountBlock, ContactBlock } from './blocks';
+import { InformationBlock, InformationAccountBlock, ContactBlock } from './index';
 import { useLocation } from 'react-router';
 import { FormattedMessage } from 'react-intl';
 import { CustomerDetails, IdentityType } from '@/api/customers';
-import { DocumentsBlock } from './blocks/Documents';
+import { DocumentsBlock } from './Documents';
 import FormTab from '@/components/FormTab';
 
 export interface AddCustomerPageProps {
