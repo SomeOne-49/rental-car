@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { ResponseModel } from '@/api';
 import { useSnackbar } from 'notistack';
 import axios, { AxiosError } from 'axios';
-import CustomerSearchPage from '../../../components/blocks/create-customer/CustomerSearchPage';
+import CustomerSearchPage from '@/components/blocks/create-customer/CustomerSearchPage';
 
 const AddCustomer = () => {
   const intl = useIntl();
@@ -69,59 +69,64 @@ const AddCustomer = () => {
   );
 
   return (
-    <form
-      className="pb-10"
-      id="create-customer-form"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const data = new FormData(e.target as HTMLFormElement);
-        try {
-          const response =
-            isEditMode && customer
-              ? await updateCustomer(customer.id, data)
-              : await createCustomer(data);
+    <>
+      {isCreateNew || id ? (
+        <form
+          className="pb-10"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const data = new FormData(e.target as HTMLFormElement);
+            try {
+              const response =
+                isEditMode && customer
+                  ? await updateCustomer(customer.id, data)
+                  : await createCustomer(data);
 
-          enqueueSnackbar(response.message, {
-            variant: 'success'
-          });
+              enqueueSnackbar(response.message, {
+                variant: 'success'
+              });
 
-          const result = response.result;
-          const customerId = result?.id || customer?.id;
+              const result = response.result;
+              const customerId = result?.id || customer?.id;
 
-          if (customerId) {
-            navigate(`/customers/customer/${customerId}`);
-          } else {
-            navigate('/customers/customer');
-          }
-        } catch (error) {
-          if (axios.isAxiosError(error)) {
-            const axiosError = error as AxiosError<ResponseModel<never>>;
-            enqueueSnackbar(
-              axiosError.response?.data.message || <FormattedMessage id="COMMON.ERROR" />,
-              {
-                variant: 'error'
+              if (customerId) {
+                navigate(`/customers/customer/${customerId}`);
+              } else {
+                navigate('/customers/customer');
               }
-            );
-          } else {
-            enqueueSnackbar(<FormattedMessage id="COMMON.ERROR" />, {
-              variant: 'error'
-            });
-          }
-        }
-      }}
-    >
-      <PageNavbar />
+            } catch (error) {
+              if (axios.isAxiosError(error)) {
+                const axiosError = error as AxiosError<ResponseModel<never>>;
+                enqueueSnackbar(
+                  axiosError.response?.data.message || <FormattedMessage id="COMMON.ERROR" />,
+                  {
+                    variant: 'error'
+                  }
+                );
+              } else {
+                enqueueSnackbar(<FormattedMessage id="COMMON.ERROR" />, {
+                  variant: 'error'
+                });
+              }
+            }
+          }}
+        >
+          <PageNavbar />
 
-      <Container>
-        <Toolbar>
-          <ToolbarHeading>
-            <ToolbarPageTitle text={getPageTitle()} />
-          </ToolbarHeading>
-          <Actions />
-        </Toolbar>
-        {!isCreateNew && !id ? <CustomerSearchPage /> : <AddCustomerPage customer={customer} />}
-      </Container>
-    </form>
+          <Container>
+            <Toolbar>
+              <ToolbarHeading>
+                <ToolbarPageTitle text={getPageTitle()} />
+              </ToolbarHeading>
+              <Actions />
+            </Toolbar>
+            <AddCustomerPage customer={customer} />
+          </Container>
+        </form>
+      ) : (
+        <CustomerSearchPage />
+      )}
+    </>
   );
 };
 

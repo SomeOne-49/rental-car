@@ -304,8 +304,8 @@ const AddReservation = () => {
     return {
       // Original fields
       id: '',
-      customerId: '',
-      customerFullName: '',
+      customerId: createdCustomer?.id,
+      customerFullName: createdCustomer?.name,
       initialCustomer: createdCustomer,
       vehicleId: '',
       dropOffDate: fourDaysLater.toISOString().split('T')[0],

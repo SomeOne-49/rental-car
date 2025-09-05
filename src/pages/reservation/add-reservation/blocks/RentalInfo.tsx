@@ -28,8 +28,6 @@ const RentalInfo = (props: AddReservationPageProps) => {
 
   const form = useFormikContext();
 
-  console.log('Form values:', form.values);
-
   return (
     <>
       <div className="card-header" id="general_settings">
