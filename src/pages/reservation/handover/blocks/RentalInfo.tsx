@@ -127,7 +127,9 @@ const PickupFormSection = ({ reservation }: { reservation?: any }) => {
             <FormattedMessage id="RESERVATION.PICKUP.IMAGE" defaultMessage="Pickup Image" />
           </label>
           <FormikFileUpload name="imageAtPickUpFile" />
-          <ErrorMessage name="imageAtPickUpFile" />
+          <div className="text-red-500 text-sm mt-1 text-center">
+            <ErrorMessage name="imageAtPickUpFile" />
+          </div>
         </div>
 
         {/* Video Upload */}
@@ -136,7 +138,9 @@ const PickupFormSection = ({ reservation }: { reservation?: any }) => {
             <FormattedMessage id="RESERVATION.PICKUP.VIDEO" defaultMessage="Pickup Video" />
           </label>
           <FormikFileUpload name="videoAtPickUpFile" />
-          <ErrorMessage name="videoAtPickUpFile" />
+          <div className="text-red-500 text-sm mt-1 text-center">
+            <ErrorMessage name="videoAtPickUpFile" />
+          </div>
         </div>
       </div>
 

@@ -2,7 +2,7 @@ import { Container } from '@/components/container';
 import { Toolbar, ToolbarActions, ToolbarHeading, ToolbarPageTitle } from '@/partials/toolbar';
 import { PageNavbar } from '@/pages/account';
 import { AddCustomerPage } from '.';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAppRouting } from '@/routing/useAppRouting';
 import {
@@ -15,15 +15,24 @@ import { useEffect, useState } from 'react';
 import { ResponseModel } from '@/api';
 import { useSnackbar } from 'notistack';
 import axios, { AxiosError } from 'axios';
-import CustomerSearchPage from './blocks/CustomerSearchPage';
+import CustomerSearchPage from '../../../components/blocks/create-customer/CustomerSearchPage';
 
 const AddCustomer = () => {
   const intl = useIntl();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const newCustomer = searchParams.get('newCustomer');
+
   const navigate = useAppRouting();
   const [customer, setCustomer] = useState<CustomerDetails | undefined>(undefined);
   const { enqueueSnackbar } = useSnackbar();
-  const [isCreateNew, setIsCreateNew] = useState(false);
+  const [isCreateNew, setIsCreateNew] = useState<boolean>();
+
+  useEffect(() => {
+    setIsCreateNew(newCustomer === 'true');
+  }, [newCustomer]);
+
+  console.log(isCreateNew);
 
   const isEditMode = !!id;
 
@@ -62,6 +71,7 @@ const AddCustomer = () => {
   return (
     <form
       className="pb-10"
+      id="create-customer-form"
       onSubmit={async (e) => {
         e.preventDefault();
         const data = new FormData(e.target as HTMLFormElement);
@@ -109,11 +119,7 @@ const AddCustomer = () => {
           </ToolbarHeading>
           <Actions />
         </Toolbar>
-        {!isCreateNew && !id ? (
-          <CustomerSearchPage setIsCreateNew={() => setIsCreateNew(true)} />
-        ) : (
-          <AddCustomerPage customer={customer} />
-        )}
+        {!isCreateNew && !id ? <CustomerSearchPage /> : <AddCustomerPage customer={customer} />}
       </Container>
     </form>
   );

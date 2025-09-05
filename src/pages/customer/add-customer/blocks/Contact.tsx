@@ -3,7 +3,7 @@ import { Select, Option } from '@/components/Select';
 import { SelectOption } from '@mui/base';
 import { countries, getCountryCode } from 'countries-list';
 import translatedCountries from 'i18n-iso-countries';
-import { AddCustomerPageProps } from './AddCustomerPage';
+import { AddCustomerPageProps } from '../AddCustomerPage';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLanguage } from '@/i18n';
 

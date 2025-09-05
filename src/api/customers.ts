@@ -146,7 +146,8 @@ export const getCustomers = async (
       ? {
           offset: params.start,
           size: params.end - params.start + 1,
-          search: params.search
+          search: params.search,
+          status: params.status
         }
       : {
           page: params.pageIndex,
@@ -154,7 +155,8 @@ export const getCustomers = async (
           search: params.filters?.[0] && params.filters[0].value,
           ...(params.sorting?.[0] && {
             sort: `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
-          })
+          }),
+          status: params.status
         };
 
   const customersRes = await axios.get<PaginatedResponseModel<CustomerDetails>>(

@@ -14,7 +14,6 @@ export function getDateRangeArray(start: Date, end: Date) {
   while (true) {
     addDay();
     if (dt > end) {
-      addDay();
       break;
     }
   }

@@ -28,6 +28,8 @@ const RentalInfo = (props: AddReservationPageProps) => {
 
   const form = useFormikContext();
 
+  console.log('Form values:', form.values);
+
   return (
     <>
       <div className="card-header" id="general_settings">
@@ -41,7 +43,15 @@ const RentalInfo = (props: AddReservationPageProps) => {
         <VehiclePriceEffectHandler />
         <div className="grid grid-cols-12 gap-4 items-center">
           <div className="col-span-10">
-            <CustomerSearch idFieldName="customerId" place="bottom" required={true} />
+            <input
+              className="input"
+              type="text"
+              value={
+                (form.values as { initialCustomer?: { name?: string | number } })?.initialCustomer
+                  ?.name ?? ''
+              }
+              disabled
+            />
           </div>
           <button
             type="button"
@@ -1126,7 +1136,6 @@ const PickupFieldsSection = () => {
               name="fuelStatusAtPickup"
               className="input"
               min="0"
-              max="100"
               placeholder={intl.formatMessage({
                 id: 'RESERVATION.PICKUP.FUEL_STATUS.PLACEHOLDER',
                 defaultMessage: 'Enter fuel percentage'

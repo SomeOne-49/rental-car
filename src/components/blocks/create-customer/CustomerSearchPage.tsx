@@ -6,12 +6,17 @@ import { searchCustomerByIdentity, assignCustomerToUser, CustomerDetails } from 
 import { KeenIcon } from '@/components';
 import { enqueueSnackbar } from 'notistack';
 import { CircularProgress } from '@mui/material';
+import { Link } from 'react-router';
 
 interface CustomerSearchPageProps {
-  setIsCreateNew: () => void;
+  onSuccess?: (customerId: string, customerName: string) => void;
+  navigateAfterAssign?: boolean;
 }
 
-const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({ setIsCreateNew }) => {
+const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({
+  onSuccess,
+  navigateAfterAssign = true
+}) => {
   const intl = useIntl();
   const navigate = useAppRouting();
   const { currentUser } = useAuthContext();
@@ -81,8 +86,11 @@ const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({ setIsCreateNew 
         variant: 'success'
       });
 
-      // Navigate to edit customer page
-      navigate(`/customers/edit/${selectedCustomer.id}`);
+      onSuccess?.(selectedCustomer.id, selectedCustomer.fullName);
+      if (navigateAfterAssign) {
+        // Navigate to edit customer page
+        navigate(`/customers/edit/${selectedCustomer.id}`);
+      }
     } catch (error) {
       console.error('Error assigning customer:', error);
       enqueueSnackbar(intl.formatMessage({ id: 'CUSTOMER.ASSIGN.ERROR' }), {
@@ -93,18 +101,13 @@ const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({ setIsCreateNew 
     }
   };
 
-  // Navigate to add new customer
-  const handleCreateNewCustomer = () => {
-    setIsCreateNew();
-  };
-
   // Single search result component
   const CustomerSearchResult: React.FC<{ customer: CustomerDetails }> = ({ customer }) => (
     <div
       className={`p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
         selectedCustomer?.id === customer.id
           ? 'border-primary bg-primary/10'
-          : 'border-gray-300 hover:border-primary/50 hover:bg-gray-50'
+          : 'border-gray-300 hover:border-primary/50 hover:bg-gray-50 dark:hover:bg-slate-700'
       }`}
       onClick={() => handleSelectCustomer(customer)}
     >
@@ -192,7 +195,7 @@ const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({ setIsCreateNew 
                     />
                   </h4>
 
-                  <div className="space-y-3">
+                  <div className="space-y-3 max-h-[45vh] overflow-auto">
                     {searchResults.map((customer, idx) => (
                       <CustomerSearchResult key={idx} customer={customer} />
                     ))}
@@ -235,14 +238,10 @@ const CustomerSearchPage: React.FC<CustomerSearchPageProps> = ({ setIsCreateNew 
                       values={{ identityNumber }}
                     />
                   </p>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleCreateNewCustomer}
-                  >
+                  <Link to={'/customers/add-customer?newCustomer=true'} className="btn btn-primary">
                     <KeenIcon icon="plus" />
                     <FormattedMessage id="CUSTOMER.SEARCH.CREATE_NEW_CUSTOMER" />
-                  </button>
+                  </Link>
                 </div>
               )}
             </div>

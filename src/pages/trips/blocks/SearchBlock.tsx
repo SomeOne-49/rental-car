@@ -46,10 +46,10 @@ export const SearchBlock = ({
   }, [trips]);
 
   return (
-    <div className="grid grid-cols-2 gap-5 pb-3 mb-3 border-b border-dashed border-gray-600 sticky top-0 bg-white z-10 pt-5">
+    <div className="grid grid-cols-2 gap-5 pb-3 mb-3 border-b border-dashed border-gray-600 sticky top-0 card border-0 rounded-none z-15 pt-5">
       <div className="grid grid-cols-4 gap-5 items-end">
         <div className="flex gap-8 items-center col-span-2">
-          <h2 className="text-2xl text-black font-bold">
+          <h2 className="text-2xl font-bold">
             <FormattedMessage id="TRIPS.FIELD.TRIPS" />
           </h2>
           <div className="flex flex-col gap-2 shrink-0 flex-1">
@@ -96,7 +96,7 @@ export const SearchBlock = ({
       </div>
       {trips[0] && (
         <div className="grid grid-cols-3 gap-3">
-          <div className="border p-2 bg-white flex items-center gap-3 rounded-xl border-gray-600 h-[58px]">
+          <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
             <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
               <TripsIcon fill="#fff" />
             </div>
@@ -108,7 +108,7 @@ export const SearchBlock = ({
               </h5>
             </div>
           </div>
-          <div className="border p-2 bg-white flex items-center gap-3 rounded-xl border-gray-600 h-[58px]">
+          <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
             <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
               <TripsIcon fill="#fff" />
             </div>
@@ -120,7 +120,7 @@ export const SearchBlock = ({
               </h5>
             </div>
           </div>
-          <div className="border p-2 bg-white flex items-center gap-3 rounded-xl border-gray-600 h-[58px]">
+          <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
             <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
               <TripsIcon fill="#fff" />
             </div>

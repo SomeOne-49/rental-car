@@ -38,6 +38,11 @@ interface TripsContextProps {
   perDateTrips: Record<string, TripGroup | null>;
   perDateLoading: Record<string, boolean>;
   fetchTripsForDate: (date: Date) => Promise<void>;
+  selectedTrips: Trip[];
+  setSelectedTrips: (trips: Trip[]) => void;
+  handleTripSelection: (trip: Trip) => void;
+  handleSelectAll: () => void;
+  handleDeselectAll: () => void;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -62,7 +67,12 @@ export const TripsContext = createContext<TripsContextProps>({
   loading: false,
   perDateTrips: {},
   perDateLoading: {},
-  fetchTripsForDate: () => Promise.resolve()
+  fetchTripsForDate: () => Promise.resolve(),
+  selectedTrips: [],
+  setSelectedTrips: (trips: Trip[]) => {},
+  handleTripSelection: (trip: Trip) => {},
+  handleSelectAll: () => {},
+  handleDeselectAll: () => {}
 });
 
 export const TripsProvider = ({ children }: PropsWithChildren) => {
@@ -283,6 +293,50 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
     initializeFromUrl();
   }, [devices]);
 
+  const [selectedTrips, setSelectedTrips] = useState<Trip[]>([]);
+  const handleTripSelection = useCallback((trip: Trip) => {
+    setSelectedTrips((prev) => {
+      const exists = prev.find((t) => t.id === trip.id);
+      const newSelectedTrips = exists ? prev.filter((t) => t.id !== trip.id) : [...prev, trip];
+
+      // تحديث selectedTrip للـ playback
+      if (newSelectedTrips.length > 0) {
+        setSelectedTrip({
+          id: `selected-${Date.now()}`,
+          date: newSelectedTrips[0].startDate,
+          trips: newSelectedTrips
+        });
+      } else {
+        setSelectedTrip(undefined);
+      }
+
+      return newSelectedTrips;
+    });
+  }, []);
+
+  const handleSelectAll = useCallback(() => {
+    const allTrips = trips.flatMap((group) => group?.trips || []);
+    setSelectedTrips(allTrips);
+    if (allTrips.length > 0) {
+      setSelectedTrip({
+        id: `selected-all-${Date.now()}`,
+        date: trips[0]?.date || new Date(),
+        trips: allTrips
+      });
+    }
+  }, [trips]);
+
+  const handleDeselectAll = useCallback(() => {
+    setSelectedTrips([]);
+    setSelectedTrip(undefined);
+  }, []);
+
+  // تنظيف الاختيارات عند تغيير intervalType
+  useEffect(() => {
+    setSelectedTrips([]);
+    setSelectedTrip(undefined);
+  }, [localIntervalType]);
+
   return (
     <TripsContext.Provider
       value={{
@@ -310,7 +364,13 @@ export const TripsProvider = ({ children }: PropsWithChildren) => {
         loading,
         perDateTrips,
         perDateLoading,
-        fetchTripsForDate
+        fetchTripsForDate,
+
+        selectedTrips,
+        setSelectedTrips,
+        handleTripSelection,
+        handleSelectAll,
+        handleDeselectAll
       }}
     >
       {children}

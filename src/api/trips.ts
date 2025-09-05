@@ -111,7 +111,10 @@ export const searchTrips = async ({
 
   trips.forEach((trip) => {
     const tripDate = new Date(trip.startTime * 1000);
-    const dateKey = tripDate.toISOString().slice(0, 10);
+    const year = tripDate.getFullYear();
+    const month = String(tripDate.getMonth() + 1).padStart(2, '0');
+    const day = String(tripDate.getDate()).padStart(2, '0');
+    const dateKey = `${year}-${month}-${day}`;
 
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = [];

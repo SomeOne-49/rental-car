@@ -62,7 +62,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
     items: StatItem[];
     cols?: number;
   }) => (
-    <Link to={link} className="flex-1">
+    <Link to={link} className="flex-1 h-[265px] overflow-hidden">
       <div className="card p-6 flex-1 min-w-0">
         <div className="flex justify-between items-center gap-4">
           <div className="flex items-center gap-4 grow">
@@ -85,7 +85,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
 
         <hr className="my-6" />
 
-        <div className={`grid grid-cols-${Math.min(items.length, cols)} gap-4`}>
+        <div className={`grid grid-cols-${Math.min(items.length, cols)} gap-3`}>
           {items.map((item, index) => (
             <div key={index}>
               <div className={`text-sm text-${item.color}-600 font-medium text-center mb-1`}>
@@ -128,6 +128,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
         title="CUSTOMER.CARD_STATS.RESERVATIONS_TITLE"
         iconBg="bg-green-500"
         totalCount={stats.reservations.total.toString()}
+        cols={3}
         items={[
           {
             title: 'RESERVATION.STATUS.UNCONFIRMED',
@@ -144,6 +145,12 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
           ...(!showTotal
             ? [
                 {
+                  title: 'COMMON.INPROGRESS',
+                  count: stats.reservations.inprogress,
+                  sign: '',
+                  color: 'blue'
+                },
+                {
                   title: 'COMMON.UNCONFIRMED_AMOUNT',
                   count: stats.reservations.unconfirmedAmount,
                   sign: '$',
@@ -154,6 +161,12 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
                   count: stats.reservations.completedAmount,
                   sign: '$',
                   color: 'green'
+                },
+                {
+                  title: 'COMMON.CANCELED',
+                  count: stats.reservations.canceled,
+                  sign: '',
+                  color: 'red'
                 }
               ]
             : [

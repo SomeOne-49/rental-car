@@ -1,5 +1,5 @@
 import FileUpload from '@/components/FileUpload';
-import { AddCustomerPageProps } from './AddCustomerPage';
+import { AddCustomerPageProps } from '../AddCustomerPage';
 import { useEffect, useState } from 'react';
 import { useAuthContext } from '@/auth';
 import RoleComponent from '@/components/RoleComponent';

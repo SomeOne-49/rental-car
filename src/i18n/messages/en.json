@@ -364,6 +364,7 @@
   "LOCATION.ACTION.SHARE": "Share",
   "COMMON.LOADING": "Loading...",
   "COMMON.UPLOADING": "Uploading...",
+  "COMMON.FILE_TOO_LARGE": "File is too large",
   "TRIPS.FIELD.START_DATE": "Start Date",
   "TRIPS.FIELD.END_DATE": "End Date",
   "TRIPS.FIELD.START_TIME": "Start Time",
@@ -1699,5 +1700,7 @@
   "CUSTOMER.DETAILS.EMAIL": "Email",
   "CUSTOMER.DETAILS.PHONE": "Phone",
   "COMMON.SEARCHING": "Searching...",
-  "COMMON.CREATE": "Create"
+  "COMMON.CREATE": "Create",
+  "COMMON.INPROGRESS": "In Progress",
+  "COMMON.CANCELED": "Canceled"
 }

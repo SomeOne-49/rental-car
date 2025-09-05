@@ -22,7 +22,7 @@ import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { AddReservationPage } from '.';
 import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
-import { AddCustomerModal } from './blocks/AddCustomerModal';
+import { SearchCustomerModal } from './blocks/SearchCustomerModal';
 
 interface AddReservationForm {
   // Original fields
@@ -504,7 +504,7 @@ const AddReservation = () => {
           );
         }}
       </Formik>
-      <AddCustomerModal
+      <SearchCustomerModal
         open={openAddCustomerModal}
         onClose={() => setOpenAddCustomerModal(false)}
         onSuccess={(id, name) => setCreatedCustomer({ id, name })}

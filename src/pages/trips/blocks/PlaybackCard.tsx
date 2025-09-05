@@ -185,7 +185,7 @@ export const PlaybackCard = () => {
   // we want this component to be ltr as all controls are designed like so.
   // it being localized is not a huge deal
   return (
-    <div className="flex flex-col" dir="ltr">
+    <div className="flex flex-col card h-full" dir="ltr">
       <div className="p-1 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-12 w-full px-10 border-b border-dashed border-gray-600 pb-3 mb-3">
           <div className="flex flex-col justify-between items-center">
@@ -348,7 +348,7 @@ export const PlaybackCard = () => {
         </div>
       </div>
 
-      <div className="card mt-4">
+      <div className="card border-0 flex-1">
         <SpeedChart
           points={transformTripPathToReplayPoint(messagePoints)}
           currentPointIndex={currentPointIndex}

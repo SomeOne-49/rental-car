@@ -1,2 +1,2 @@
-export * from '@/components/blocks/create-customer/AddCustomerPage';
+export * from '@/pages/customer/add-customer/AddCustomerPage';
 export * from './AddCustomer';

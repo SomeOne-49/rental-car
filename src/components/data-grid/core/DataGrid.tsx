@@ -10,6 +10,7 @@ export type TDataGridRequestParams = {
   pageSize: number;
   sorting?: { id: string; desc?: boolean }[];
   filters?: { id: string; value: unknown }[];
+  status?: boolean;
 };
 
 export interface TDataGridProps<TData extends object> {

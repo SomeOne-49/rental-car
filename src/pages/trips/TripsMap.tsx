@@ -22,13 +22,13 @@ const TripsMap = () => {
             </AppMap>
           </div>
         </div>
-        <div className="h-1/2 bg-white rounded-xl px-5 pb-5 overflow-auto">
+        <div className="card h-1/2 rounded-xl px-5 pb-5 overflow-auto">
           <SearchBlock isSearching={isSearching} setIsSearching={(val) => setIsSearching(val)} />
-          <div className="grid gap-10 grid-cols-3 h-[calc(100%-112px)] overflow-hidden">
-            <div className="col-span-1 h-full overflow-auto">
+          <div className="flex gap-4 h-[calc(100%-112px)] overflow-hidden">
+            <div className="w-[400px] h-full overflow-auto">
               <MainCard isSearching={isSearching} />
             </div>
-            <div className="col-span-2">
+            <div className="flex-1 h-full overflow-auto">
               {path && intervalType === IntervalType.Trip && <PlaybackCard />}
             </div>
           </div>

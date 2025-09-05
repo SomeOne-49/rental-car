@@ -3,17 +3,38 @@ import 'leaflet-rotatedmarker';
 import { toAbsoluteUrl } from '@/utils';
 import L from 'leaflet';
 import { useTripsContext } from '../providers/TripsContext';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { RotatableMarker } from '@/pages/monitoring/blocks/RotatableMarker';
 import { useAnimationContext } from '../providers/AnimationContext';
 import { getColor } from './PolylineColors';
 import { useLanguage } from '@/i18n';
-import { IntervalType } from '@/api/trips';
+import { IntervalType, Trip } from '@/api/trips';
+import ParkingMarker from '@/pages/replay/components/ParkingMarker';
+import { renderToString } from 'react-dom/server';
+import { TripParkingPopup } from './ParkingPopup';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 
 export const TripsLayer = () => {
   const { isRTL } = useLanguage();
   const map = useMap();
-  const { path, selectedTrip, intervalType } = useTripsContext();
+  const { path, selectedTrip, intervalType, selectedTrips } = useTripsContext();
+  const prevSelectedTripsRef = useRef<Trip[]>([]);
+
+  const createParkingIcon = useCallback(() => {
+    const svgString = renderToString(<ParkingMarker color={'#FF0000'} />);
+    return L.divIcon({
+      html: svgString,
+      className: '',
+      iconSize: [30, 31],
+      iconAnchor: [15, 31]
+    });
+  }, []);
+
+  const selectedParkings = useMemo(() => {
+    if (intervalType !== IntervalType.Parking) return null;
+    return selectedTrips;
+  }, [selectedTrips, intervalType]);
+
   const trips = useMemo(() => {
     if (!selectedTrip) {
       return [];
@@ -34,6 +55,54 @@ export const TripsLayer = () => {
       L.latLngBounds(latLng, latLng)
     );
   }, [path]);
+
+  const allBounds = useMemo(() => {
+    if (!selectedTrips || selectedTrips.length === 0) return undefined;
+
+    let bounds: L.LatLngBounds | undefined = undefined;
+
+    if (intervalType === IntervalType.Parking) {
+      selectedTrips.forEach((parking, index) => {
+        const latLng = L.latLng([parking.startLatitude, parking.startLongitude]);
+        if (index === 0) {
+          bounds = L.latLngBounds(latLng, latLng);
+
+          if (selectedTrips.length === 1) {
+            const padding = 0.01; // 1km
+            bounds.extend([parking.startLatitude + padding, parking.startLongitude + padding]);
+            bounds.extend([parking.startLatitude - padding, parking.startLongitude - padding]);
+          }
+        } else {
+          bounds!.extend(latLng);
+        }
+      });
+    } else {
+      const allPoints: [number, number][] = [];
+      selectedTrips.forEach((trip) => {
+        trip.path.forEach((point) => {
+          allPoints.push([point.latitude, point.longitude]);
+        });
+      });
+
+      if (allPoints.length > 0) {
+        bounds = L.latLngBounds(allPoints);
+      }
+    }
+
+    return bounds;
+  }, [selectedTrips, intervalType]);
+
+  const hasSelectionChanged = useCallback(() => {
+    const prevIds = prevSelectedTripsRef.current.map((t) => t.id);
+    const currentIds = selectedTrips.map((t) => t.id);
+
+    return (
+      prevIds.length !== currentIds.length ||
+      prevIds.some((id) => !currentIds.includes(id)) ||
+      currentIds.some((id) => !prevIds.includes(id))
+    );
+  }, [selectedTrips]);
+
   const icon = useMemo(
     () =>
       L.icon({
@@ -43,6 +112,7 @@ export const TripsLayer = () => {
       }),
     []
   );
+
   const iconStartTrip = useMemo(
     () =>
       L.icon({
@@ -52,6 +122,7 @@ export const TripsLayer = () => {
       }),
     []
   );
+
   const iconEndTrip = useMemo(
     () =>
       L.icon({
@@ -75,6 +146,25 @@ export const TripsLayer = () => {
   }, [messagePoints, currentPointIndex]);
 
   useEffect(() => {
+    if (hasSelectionChanged()) {
+      prevSelectedTripsRef.current = [...selectedTrips];
+    }
+
+    if (!allBounds || selectedTrips.length === 0) return;
+
+    map.flyToBounds(allBounds, {
+      padding: [100, 100],
+      paddingTopLeft: isRTL() ? [100, 20] : [300, 20],
+      paddingBottomRight: isRTL() ? [300, 20] : [100, 20]
+    });
+  }, [allBounds, isRTL, map, selectedTrips, hasSelectionChanged]);
+
+  useEffect(() => {
+    if (selectedTrips.length > 1) {
+      console.log('Skipping regular zoom - multiple selections active');
+      return;
+    }
+
     if (!bounds) {
       return;
     }
@@ -84,20 +174,58 @@ export const TripsLayer = () => {
         ? { paddingTopLeft: [100, 20], paddingBottomRight: [300, 20] }
         : { paddingTopLeft: [300, 20], paddingBottomRight: [100, 20] }
     );
-  }, [bounds, isRTL, map]);
+  }, [bounds, isRTL, map, selectedTrips.length]);
 
   if (!path) {
     return null;
   }
 
   if (intervalType === IntervalType.Parking) {
-    return (
-      <Marker
-        position={[path[0].latitude, path[0].longitude]}
-        icon={icon}
-        title={`Parking from ${path[0].timestamp.toLocaleString()}`}
-      />
-    );
+    if (selectedParkings && selectedParkings.length > 0) {
+      return (
+        <MarkerClusterGroup
+          chunkedLoading
+          removeOutsideVisibleBounds
+          maxClusterRadius={30}
+          disableClusteringAtZoom={22}
+          animate={false}
+          spiderfyOnMaxZoom={true}
+          spiderfyOnEveryZoom={true}
+          zoomToBoundsOnClick={false}
+          spiderfyDistanceMultiplier={0.1}
+          showCoverageOnHover={true}
+          polygonOptions={{
+            fillColor: '#ffffff',
+            color: '#000000',
+            weight: 1,
+            opacity: 1,
+            fillOpacity: 0.3
+          }}
+        >
+          {selectedParkings.map((parking) => (
+            <Marker
+              key={parking.id}
+              position={[parking.startLatitude, parking.startLongitude]}
+              icon={createParkingIcon()}
+            >
+              <TripParkingPopup parking={parking} />
+            </Marker>
+          ))}
+        </MarkerClusterGroup>
+      );
+    }
+
+    if (path && path.length > 0) {
+      return (
+        <Marker
+          position={[path[0].latitude, path[0].longitude]}
+          icon={createParkingIcon()}
+          title={`Parking from ${path[0].timestamp.toLocaleString()}`}
+        />
+      );
+    }
+
+    return null;
   }
 
   return (

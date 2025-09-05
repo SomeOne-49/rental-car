@@ -179,13 +179,13 @@ const SpeedChart: React.FC<SpeedChartProps> = ({ points, currentPointIndex }) =>
   }
 
   return (
-    <div className="speed-chart-container">
+    <div className="speed-chart-container h-full">
       <ApexChart
         ref={chartRef}
         options={chartOptions}
         series={chartData}
         type="line"
-        height={130}
+        height="100%"
         key={`speed-chart-${points[0].latitude}-${points[0].longitude}`}
       />
     </div>

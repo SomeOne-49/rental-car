@@ -71,7 +71,8 @@ export const CustomerSearch = ({
 
   const { data: customers } = useQuery({
     queryKey: ['customers', privateSearch || 'initial'],
-    queryFn: async () => (await getCustomers({ start: 0, end: 50, search: privateSearch })).data
+    queryFn: async () =>
+      (await getCustomers({ start: 0, end: 50, search: privateSearch, status: true })).data
   });
 
   useEffect(() => {

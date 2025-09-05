@@ -22,9 +22,12 @@ import { Marker, Polyline } from 'react-leaflet';
 interface TripListProps {
   vehicleId?: string;
   ident?: string;
+  startDate?: Date;
+  endDate?: Date;
+  time?: string;
 }
 
-const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
+const TripList: React.FC<TripListProps> = ({ vehicleId, ident, startDate, endDate, time }) => {
   const [selectedTrip, setSelectedTrip] = useState<TripGroup | Trip>();
   const [path, setPath] = useState<TripPath[]>();
   const map = useRef<L.Map>(null);
@@ -66,9 +69,10 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
       try {
         const trips = await searchTrips({
           date: key,
-          time: '00:00:00',
+          time: time || '00:00:00',
           ident: ident || '',
-          intervalType
+          intervalType,
+          vehicleId
         });
         setPerDateTrips((prev) => ({ ...prev, [key]: trips[0] || { id: key, date, trips: [] } }));
       } catch {
@@ -76,20 +80,22 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
       } finally {
         setPerDateLoading((prev) => ({ ...prev, [key]: false }));
       }
-    }
+    },
+    selectedTrips: [],
+    setSelectedTrips: (trips: Trip[]) => {},
+    handleTripSelection: (trip: Trip) => {},
+    handleSelectAll: () => {},
+    handleDeselectAll: () => {}
   };
 
   const loadInitialData = async () => {
     if (!vehicleId) return;
     try {
-      // Get first trip date
-      const firstTripDate = await getFirstTripDate(vehicleId);
-      if (firstTripDate) {
-        const lastDate = new Date();
-        setDateList(getDateRangeArray(firstTripDate, lastDate));
-      } else {
-        setDateList([]);
-      }
+      let firstDate = startDate || (await getFirstTripDate(vehicleId));
+      let lastDate = endDate || new Date();
+
+      if (firstDate) setDateList(getDateRangeArray(firstDate, lastDate));
+      else setDateList([]);
     } catch (error) {
       console.error('Error loading initial data:', error);
       setDateList([]);
@@ -99,7 +105,7 @@ const TripList: React.FC<TripListProps> = ({ vehicleId, ident }) => {
   };
 
   useEffect(() => {
-    if (!ident || !vehicleId) return;
+    if (!ident && !vehicleId) return;
     setLoading(true);
     loadInitialData();
 

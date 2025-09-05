@@ -364,6 +364,7 @@
   "LOCATION.ACTION.SHARE": "مشاركة",
   "COMMON.LOADING": "جار التحميل...",
   "COMMON.UPLOADING": "جار الرفع...",
+  "COMMON.FILE_TOO_LARGE": "الملف كبير جدًا",
   "TRIPS.FIELD.START_DATE": "تاريخ البدء",
   "TRIPS.FIELD.END_DATE": "تاريخ الانتهاء",
   "TRIPS.FIELD.START_TIME": "وقت البدء",
@@ -1699,5 +1700,7 @@
   "CUSTOMER.DETAILS.EMAIL": "البريد الإلكتروني", 
   "CUSTOMER.DETAILS.PHONE": "رقم الهاتف",
   "COMMON.SEARCHING": "جارٍ البحث...",
-  "COMMON.CREATE": "إنشاء"
+  "COMMON.CREATE": "إنشاء",
+  "COMMON.INPROGRESS": "قيد التقدم",
+  "COMMON.CANCELED": "ملغي"
 }

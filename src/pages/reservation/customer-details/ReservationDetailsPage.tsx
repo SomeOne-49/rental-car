@@ -172,7 +172,12 @@ const ReservationDetailsPage = () => {
           />
         )}
       </div>
-      <TripList vehicleId={reservation?.vehicleId} ident={reservation?.deviceIdent} />
+      <TripList
+        vehicleId={reservation?.vehicleId}
+        startDate={new Date(reservation.pickUpDate)}
+        endDate={new Date(reservation.dropOffDate)}
+        time={reservation.pickUpTime}
+      />
     </Container>
   );
 };

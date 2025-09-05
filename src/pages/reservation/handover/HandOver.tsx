@@ -162,13 +162,13 @@ const HandOver = () => {
         ),
         imageAtPickUpFile: Yup.mixed()
           .nullable()
-          .test('fileSize', 'File too large', (value) => {
+          .test('fileSize', intl.formatMessage({ id: 'COMMON.FILE_TOO_LARGE' }), (value) => {
             if (!value) return true;
             return (value as File).size <= 5242880; //5 MB
           }),
         videoAtPickUpFile: Yup.mixed()
           .nullable()
-          .test('fileSize', 'File too large', (value) => {
+          .test('fileSize', intl.formatMessage({ id: 'COMMON.FILE_TOO_LARGE' }), (value) => {
             if (!value) return true;
             return (value as File).size <= 52428800; //50 MB
           }),
@@ -207,13 +207,13 @@ const HandOver = () => {
         ),
         imageAtDropOffFile: Yup.mixed()
           .nullable()
-          .test('fileSize', 'File too large', (value) => {
+          .test('fileSize', intl.formatMessage({ id: 'COMMON.FILE_TOO_LARGE' }), (value) => {
             if (!value) return true;
             return (value as File).size <= 5242880; // 5MB
           }),
         videoAtDropOffFile: Yup.mixed()
           .nullable()
-          .test('fileSize', 'File too large', (value) => {
+          .test('fileSize', intl.formatMessage({ id: 'COMMON.FILE_TOO_LARGE' }), (value) => {
             if (!value) return true;
             return (value as File).size <= 52428800; //50 MB
           }),

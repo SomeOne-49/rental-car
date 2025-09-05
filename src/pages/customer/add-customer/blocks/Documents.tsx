@@ -1,5 +1,5 @@
 import FileUpload from '@/components/FileUpload';
-import { AddCustomerPageProps } from './AddCustomerPage';
+import { AddCustomerPageProps } from '../AddCustomerPage';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 const Documents = (props: AddCustomerPageProps) => {

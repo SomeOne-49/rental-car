@@ -364,6 +364,7 @@
   "LOCATION.ACTION.SHARE": "Paylaş",
   "COMMON.LOADING": "Yükleniyor...",
   "COMMON.UPLOADING": "Yükleniyor...",
+  "COMMON.FILE_TOO_LARGE": "Dosya çok büyük",
   "TRIPS.FIELD.START_DATE": "Başlangıç Tarihi",
   "TRIPS.FIELD.END_DATE": "Bitiş Tarihi",
   "TRIPS.FIELD.START_TIME": "Başlangıç Saati",
@@ -1699,5 +1700,7 @@
   "CUSTOMER.DETAILS.EMAIL": "E-posta",
   "CUSTOMER.DETAILS.PHONE": "Telefon Numarası",
   "COMMON.SEARCHING": "Aranıyor...",
-  "COMMON.CREATE": "Oluştur"
+  "COMMON.CREATE": "Oluştur",
+  "COMMON.INPROGRESS": "Devam Ediyor",
+  "COMMON.CANCELED": "İptal Edildi"
 }
