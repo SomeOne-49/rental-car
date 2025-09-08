@@ -53,7 +53,7 @@ const DashboardContent = () => {
                   onClick={() => setSelectedPeriod(period)}
                   className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                     selectedPeriod === period
-                      ? 'bg-gray-900 text-white'
+                      ? 'bg-gray-900 text-white dark:bg-gray-300 dark:text-gray-900'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >

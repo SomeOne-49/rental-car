@@ -38,7 +38,12 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
   const payDetails = useMemo(() => {
     if (!reservation) return null;
 
-    const items: { name: string; amount: number; price: number }[] = [];
+    const items: {
+      name: string;
+      amount: number;
+      price: number;
+      isDailyPrice?: boolean;
+    }[] = [];
 
     // Daily Rate
     items.push({
@@ -56,7 +61,8 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
         items.push({
           name: service.name,
           amount: service.quantity,
-          price: service.price
+          price: service.price,
+          isDailyPrice: service.additionalService?.isDailyPrice
         });
       });
 
@@ -120,9 +126,29 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
             <div key={index} className="flex justify-between items-center">
               <span className="">{item.name}</span>
               <span className="font-medium">
-                {item.amount > 1
-                  ? `$${item.price.toFixed(2)} × ${item.amount} = $${(item.price * item.amount).toFixed(2)}`
-                  : `$${(item.price * item.amount).toFixed(2)}`}
+                {(() => {
+                  const price = item.price;
+                  const amount = item.amount;
+                  const days = reservation.numberOfDays;
+                  let formula = '';
+                  let total = 0;
+
+                  if (item?.isDailyPrice && amount > 1 && days > 1) {
+                    total = price * amount * days;
+                    formula = `($${price.toFixed(2)} × ${amount}) × ${days} = $${total.toFixed(2)}`;
+                  } else if (amount > 1) {
+                    total = price * amount;
+                    formula = `$${price.toFixed(2)} × ${amount} = $${total.toFixed(2)}`;
+                  } else if (item.isDailyPrice && days > 1) {
+                    total = price * days;
+                    formula = `$${price.toFixed(2)} × ${days} = $${total.toFixed(2)}`;
+                  } else {
+                    total = price * amount;
+                    formula = `$${total.toFixed(2)}`;
+                  }
+
+                  return formula;
+                })()}
               </span>
             </div>
           ))}

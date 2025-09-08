@@ -43,7 +43,7 @@ export const invoiceApi = {
   getInvoiceByReservationId: async (reservationId: string): Promise<Invoice | null> => {
     try {
       const response = await axios.get<ResponseModel<Invoice>>(
-        `/api/invoices/find-by-reservation-id/${reservationId}`
+        `/api/invoices/get-by-reservation-id/${reservationId}`
       );
       return response.data.result || null;
     } catch (error) {

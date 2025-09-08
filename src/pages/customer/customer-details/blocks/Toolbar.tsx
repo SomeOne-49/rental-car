@@ -1,12 +1,13 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDialogs } from '@toolpad/core/useDialogs';
 import { useAppRouting } from '@/routing/useAppRouting';
 import { DeleteIcon, EditIcon } from '@/assets/svg';
 import { deleteCustomer } from '@/api/customers';
+import { ReservationsIcon } from '@/assets/svg/menu-icons-tsx';
 
-const Toolbar = () => {
+const Toolbar = ({ name }: { name: string }) => {
   const { enqueueSnackbar } = useSnackbar();
   const intl = useIntl();
   const dialogs = useDialogs();
@@ -49,6 +50,13 @@ const Toolbar = () => {
           <DeleteIcon className="w-4 h-4" />
           <FormattedMessage id="CUSTOMER.DELETE" />
         </button>
+        <Link
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-2 border-indigo-500 rounded-md"
+          to={`/reservations/add-reservation?customerId=${id}&customerName=${name}`}
+        >
+          <ReservationsIcon fill="#3666f1" />
+          <FormattedMessage id="RESERVATION.LIST.RESERVATION" />
+        </Link>
       </div>
     </div>
   );

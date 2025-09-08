@@ -21,6 +21,7 @@ import { CircularProgress } from '@mui/material';
 import { Paginated } from '@/api/common';
 import { getReservationsByCustomer, ReservationDetails } from '@/api/reservations';
 import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
+import { createPortal } from 'react-dom';
 
 // Helper functions to get localized payment type and method text
 const getLocalizedPaymentType = (type: PaymentType, intl: any): string => {
@@ -541,32 +542,36 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
       />
 
       {/* Payment Modal */}
-      <PaymentModal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingPayment(null);
-          refetch();
-        }}
-        reservationId={reservationId}
-        customerId={customerId}
-        customerFullName={customerFullName}
-        pickUpUserId={pickUpUserId}
-        dropOffUserId={dropOffUserId}
-        invoiceId={editingPayment?.invoiceId}
-        editingPayment={editingPayment}
-        title={
-          editingPayment
-            ? intl.formatMessage(
-                { id: 'RESERVATION.PAYMENTS.EDIT_MODAL_TITLE' },
-                { defaultMessage: 'Edit Payment' }
-              )
-            : intl.formatMessage(
-                { id: 'RESERVATION.PAYMENTS.ADD_MODAL_TITLE' },
-                { defaultMessage: 'Add Payment' }
-              )
-        }
-      />
+      {isModalOpen &&
+        createPortal(
+          <PaymentModal
+            isOpen={isModalOpen}
+            onClose={() => {
+              setIsModalOpen(false);
+              setEditingPayment(null);
+              refetch();
+            }}
+            reservationId={reservationId}
+            customerId={customerId}
+            customerFullName={customerFullName}
+            pickUpUserId={pickUpUserId}
+            dropOffUserId={dropOffUserId}
+            invoiceId={editingPayment?.invoiceId}
+            editingPayment={editingPayment}
+            title={
+              editingPayment
+                ? intl.formatMessage(
+                    { id: 'RESERVATION.PAYMENTS.EDIT_MODAL_TITLE' },
+                    { defaultMessage: 'Edit Payment' }
+                  )
+                : intl.formatMessage(
+                    { id: 'RESERVATION.PAYMENTS.ADD_MODAL_TITLE' },
+                    { defaultMessage: 'Add Payment' }
+                  )
+            }
+          />,
+          document.body
+        )}
     </div>
   );
 };

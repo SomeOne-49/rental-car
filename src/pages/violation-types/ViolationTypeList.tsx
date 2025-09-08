@@ -33,6 +33,7 @@ const ViolationTypeList = () => {
   const { enqueueSnackbar } = useSnackbar();
   const dialogs = useDialogs();
   const [searchQuery, setSearchQuery] = useState('');
+  const [tableRefreshKey, setTableRefreshKey] = useState(0);
   const intl = useIntl();
 
   const language = useCurrentLanguage();
@@ -55,6 +56,7 @@ const ViolationTypeList = () => {
       }
       try {
         const response = await deleteViolationType(id);
+        setTableRefreshKey((prev) => prev + 1);
         navigate('/violation/violation-type/list');
         enqueueSnackbar(response.message, {
           variant: response.success ? 'success' : 'error'
@@ -191,6 +193,7 @@ const ViolationTypeList = () => {
       </div>
 
       <DataGrid
+        key={tableRefreshKey}
         data={[]}
         columns={columns}
         serverSide={true}

@@ -9,6 +9,7 @@ import { PaymentFormProps } from './types';
 import { Payment, PaymentType, PaymentMethod, paymentApi } from '@/api/payments';
 import { Invoice, invoiceApi } from '@/api/invoices';
 import { getReservationsByCustomer } from '@/api/reservations';
+import { useSnackbar } from 'notistack';
 
 // Helper function to format currency
 const formatCurrency = (amount: number, currency = 'USD'): string => {
@@ -49,6 +50,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
   readonly = false
 }) => {
   const intl = useIntl();
+  const { enqueueSnackbar } = useSnackbar();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -246,7 +248,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
 
   const handlePaymentSubmit = async (values: any, { resetForm }: any) => {
     if (!invoice) {
-      alert('No invoice available. Cannot create/update payment.');
+      setInvoiceError('No invoice available. Cannot create/update payment.');
       return;
     }
 
@@ -259,7 +261,13 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       invoice.reservationId;
 
     if (!effectiveReservationId) {
-      alert('No reservation context available. Cannot create/update payment.');
+      enqueueSnackbar(
+        intl.formatMessage({
+          id: 'PAYMENTS.FORM.NO_RESERVATION_CONTEXT',
+          defaultMessage: 'No reservation context available. Cannot create/update payment.'
+        }),
+        { variant: 'error' }
+      );
       return;
     }
 
@@ -309,13 +317,23 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
       }
     } catch (error) {
       console.error(`Failed to ${isEditMode ? 'update' : 'create'} payment:`, error);
-      alert(`Failed to ${isEditMode ? 'update' : 'create'} payment. Please try again.`);
+      enqueueSnackbar(
+        intl.formatMessage({
+          id: isEditMode
+            ? 'PAYMENTS.FORM.UPDATE_PAYMENT_ERROR'
+            : 'PAYMENTS.FORM.CREATE_PAYMENT_ERROR',
+          defaultMessage: `Failed to ${isEditMode ? 'update' : 'create'} payment. Please try again.`
+        }),
+        { variant: 'error' }
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeletePayment = async (paymentId: string) => {
+    // Use enqueueSnackbar for confirmation and error
+    // For confirmation, you may want to use a custom dialog in your project, but for now, we'll use window.confirm as before
     if (!window.confirm('Are you sure you want to delete this payment?')) {
       return;
     }
@@ -323,9 +341,22 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
     try {
       await paymentApi.deletePayment(paymentId);
       setPayments((prev) => prev.filter((p) => p.id !== paymentId));
+      enqueueSnackbar(
+        intl.formatMessage({
+          id: 'PAYMENTS.FORM.DELETE_PAYMENT_SUCCESS',
+          defaultMessage: 'Payment deleted successfully.'
+        }),
+        { variant: 'success' }
+      );
     } catch (error) {
       console.error('Failed to delete payment:', error);
-      alert('Failed to delete payment. Please try again.');
+      enqueueSnackbar(
+        intl.formatMessage({
+          id: 'PAYMENTS.FORM.DELETE_PAYMENT_ERROR',
+          defaultMessage: 'Failed to delete payment. Please try again.'
+        }),
+        { variant: 'error' }
+      );
     }
   };
 
@@ -425,7 +456,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
 
           {/* Invoice Information Display */}
           {(invoice || invoiceError || (isCustomerMode && !selectedReservation)) && (
-            <div className="bg-gray-50 p-4 rounded-lg mb-4">
+            <div className="card p-4 rounded-lg mb-4">
               <h3 className="text-lg font-semibold mb-3">
                 <FormattedMessage
                   id="PAYMENTS.FORM.INVOICE_INFO"

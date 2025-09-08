@@ -149,6 +149,9 @@ export interface ReservationItem {
   additionalServiceId?: string | null;
   createdAt: string; // ISO date string
   updatedAt: string; // ISO date string
+  additionalService: {
+    isDailyPrice: boolean;
+  };
 }
 
 export interface ReservationRequestItem {

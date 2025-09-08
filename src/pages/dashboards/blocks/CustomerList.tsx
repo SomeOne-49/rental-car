@@ -32,7 +32,7 @@ function CustomerList({ fetchCustomerStats }: CustomerListProps) {
   return (
     <div className="grid card p-5">
       {/* Header with Add Customer Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mb-3">
         <div>
           <h3 className="font-bold text-xl text-gray-800">
             <FormattedMessage id="CUSTOMER.LIST.TITLE" />

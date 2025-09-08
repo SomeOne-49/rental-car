@@ -302,9 +302,7 @@ const ViolationFormComponent = ({
               className="input w-full dark:[color-scheme:dark]"
               name="date"
               placeholder={intl.formatMessage({ id: 'COMMON.DATE.FORMAT' })}
-              defaultValue={
-                violation?.startDate && format(new Date(violation.startDate), 'yyyy-MM-dd')
-              }
+              defaultValue={violation?.date && format(new Date(violation.date), 'yyyy-MM-dd')}
             />
           </div>
           <div className="grid gap-2.5">

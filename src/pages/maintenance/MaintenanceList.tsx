@@ -65,6 +65,7 @@ const MaintenanceList = (props: { fetchStats: () => void }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [maintenanceTypes, setMaintenanceTypes] = useState<Record<string, string>>();
   const [userDialogUserId, setUserDialogUserId] = useState<string | null>(null);
+  const [tableRefreshKey, setTableRefreshKey] = useState(0);
   const language = useCurrentLanguage();
 
   useEffect(() => {
@@ -104,6 +105,7 @@ const MaintenanceList = (props: { fetchStats: () => void }) => {
       try {
         const response = await deleteMaintenance(id);
         props?.fetchStats();
+        setTableRefreshKey((prev) => prev + 1);
         navigate('/maintenance/maintenance');
         enqueueSnackbar(response.message, {
           variant: response.success ? 'success' : 'error'
@@ -306,6 +308,7 @@ const MaintenanceList = (props: { fetchStats: () => void }) => {
       </div>
 
       <DataGrid
+        key={tableRefreshKey}
         data={[]}
         columns={columns}
         serverSide={true}

@@ -62,7 +62,7 @@ export default function ReservationCard({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
+    <div className="card rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden">
       {/* Header Section */}
       <div className="p-6 pb-4">
         <div className="flex items-start justify-between mb-4">

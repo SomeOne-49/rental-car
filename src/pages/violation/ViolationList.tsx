@@ -65,6 +65,7 @@ const ViolationList = (props: { fetchStats: () => void }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [violationTypes, setViolationTypes] = useState<Record<string, string>>();
   const [userDialogUserId, setUserDialogUserId] = useState<string | null>(null);
+  const [tableRefreshKey, setTableRefreshKey] = useState(0);
   const language = useCurrentLanguage();
 
   useEffect(() => {
@@ -104,6 +105,7 @@ const ViolationList = (props: { fetchStats: () => void }) => {
       try {
         const response = await deleteViolation(id);
         props?.fetchStats();
+        setTableRefreshKey((prev) => prev + 1);
         navigate('/violation/violation');
         enqueueSnackbar(response.message, {
           variant: response.success ? 'success' : 'error'
@@ -191,19 +193,15 @@ const ViolationList = (props: { fetchStats: () => void }) => {
         }
       },
       {
-        id: 'startDate',
-        accessorKey: 'startDate',
+        id: 'date',
+        accessorKey: 'date',
         header: () => <FormattedMessage id="DASHBOARD.VIOLATION_TABLE.DATE" />,
         enableSorting: true,
         cell: ({ row }) => (
           <div className="flex flex-col gap-2">
             <span>
               {intl.formatMessage({ id: 'COMMON.START' })}:{' '}
-              {format(row.original.startDate.toDateString(), 'yyyy-MM-dd')}
-            </span>
-            <span>
-              {intl.formatMessage({ id: 'COMMON.END' })}:{' '}
-              {format(row.original.endDate.toDateString(), 'yyyy-MM-dd')}
+              {format(row.original.date.toDateString(), 'yyyy-MM-dd')}
             </span>
           </div>
         )
@@ -306,6 +304,7 @@ const ViolationList = (props: { fetchStats: () => void }) => {
       </div>
 
       <DataGrid
+        key={tableRefreshKey}
         data={[]}
         columns={columns}
         serverSide={true}

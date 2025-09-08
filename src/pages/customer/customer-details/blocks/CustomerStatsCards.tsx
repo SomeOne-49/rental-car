@@ -128,7 +128,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
         title="CUSTOMER.CARD_STATS.RESERVATIONS_TITLE"
         iconBg="bg-green-500"
         totalCount={stats.reservations.total.toString()}
-        cols={3}
+        cols={showTotal ? 2 : 3}
         items={[
           {
             title: 'RESERVATION.STATUS.UNCONFIRMED',

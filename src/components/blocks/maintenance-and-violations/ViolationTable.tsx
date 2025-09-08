@@ -92,7 +92,7 @@ const ViolationTable = ({
       },
       {
         accessorFn: (row) => row.date,
-        id: 'startDate',
+        id: 'date',
         header: () => <FormattedMessage id="DASHBOARD.VIOLATION_TABLE.DATE" />,
         enableSorting: true,
         cell: (info) => (

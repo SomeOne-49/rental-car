@@ -33,6 +33,7 @@ const MaintenanceTypeList = () => {
   const { enqueueSnackbar } = useSnackbar();
   const dialogs = useDialogs();
   const [searchQuery, setSearchQuery] = useState('');
+  const [tableRefreshKey, setTableRefreshKey] = useState(0);
   const intl = useIntl();
 
   const language = useCurrentLanguage();
@@ -55,6 +56,7 @@ const MaintenanceTypeList = () => {
       }
       try {
         const response = await deleteMaintenanceType(id);
+        setTableRefreshKey((prev) => prev + 1);
         navigate('/maintenance/maintenance-type/list');
         enqueueSnackbar(response.message, {
           variant: response.success ? 'success' : 'error'
@@ -194,6 +196,7 @@ const MaintenanceTypeList = () => {
       </div>
 
       <DataGrid
+        key={tableRefreshKey}
         data={[]}
         columns={columns}
         serverSide={true}

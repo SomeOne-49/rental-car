@@ -207,8 +207,7 @@ export interface ViolationDTO {
   type: string;
   typeTitle: string;
   description: string;
-  startDate: string;
-  endDate: string;
+  date: string;
   status: string;
   amount: number;
   userId: string;
@@ -318,7 +317,7 @@ export const getViolations = async (
     data: violations.data.result.content.map((violation, i) => ({
       id: violation.id,
       vehicle: vehicles[i]!,
-      date: new Date(violation.startDate),
+      date: new Date(violation.date),
       user:
         users && users.some((u) => u.id === violation.userId)
           ? users.find((u) => u.id === violation.userId)

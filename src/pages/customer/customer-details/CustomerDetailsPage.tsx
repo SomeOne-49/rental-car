@@ -86,7 +86,7 @@ const CustomerDetailsPage = () => {
 
   return (
     <Container className="mb-10 flex flex-col gap-6">
-      <Toolbar />
+      <Toolbar name={customer.fullName} />
 
       <div className="card shadow-md rounded-lg overflow-hidden">
         <div className="card-body p-6 flex items-center justify-between">

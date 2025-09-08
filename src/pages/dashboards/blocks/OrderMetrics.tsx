@@ -201,7 +201,7 @@ const OrderMetrics: React.FC<OrderMetricsProps> = ({ dateFilter }) => {
           </div>
 
           {/* Orders Card */}
-          <div className="bg-white border border-gray-200 rounded-xl p-4">
+          <div className="card rounded-xl p-4">
             <div className="flex items-center justify-between mb-5">
               <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
                 <MoveVertical />

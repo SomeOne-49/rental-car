@@ -18,7 +18,7 @@ import { Form, Formik } from 'formik';
 import { useSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import * as Yup from 'yup';
 import { AddReservationPage } from '.';
 import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
@@ -155,9 +155,13 @@ const AddReservation = () => {
   const [reservation, setReservation] = useState<ReservationDetails>({} as ReservationDetails);
   const { enqueueSnackbar } = useSnackbar();
   const [openAddCustomerModal, setOpenAddCustomerModal] = useState(false);
-  const [createdCustomer, setCreatedCustomer] = useState<
-    { id: string; name: string } | undefined
-  >();
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
+  const customerName = searchParams.get('customerName');
+  const [createdCustomer, setCreatedCustomer] = useState<{ id: string; name: string } | undefined>({
+    id: customerId || '',
+    name: customerName || ''
+  });
   const { data: currentUser } = useCurrentUser();
 
   // Validation schema

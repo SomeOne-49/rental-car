@@ -12,8 +12,7 @@ export interface ViolationModel {
   description: string;
   customerId: string;
   supplier: string;
-  startDate: string;
-  endDate: string;
+  date: string;
   status: string;
   amount: number | undefined;
   vehicleId: string;
@@ -29,8 +28,7 @@ export interface ViolationUpdateModel {
   type: string;
   description: string;
   supplier: string;
-  startDate: string;
-  endDate: string;
+  date: string;
   status: string;
   amount: number | undefined;
   vehicleId: string;
@@ -46,8 +44,7 @@ export interface IViolationTableData {
   type: string;
   typeTitle: string;
   supplier: string;
-  startDate: Date;
-  endDate: Date;
+  date: Date;
   status: string;
   amount: number;
   vehicleId: string;
@@ -136,8 +133,7 @@ export const getViolation = async (
       vehiclePlate: violation.vehiclePlate,
       vehicleImage: violation.vehicleImage,
       vehicleName: violation.vehicleBrand + ' ' + violation.vehicleModel,
-      startDate: new Date(violation.startDate!),
-      endDate: new Date(violation.endDate!),
+      date: new Date(violation.date!),
       userId: violation.userId,
       vehicleBrand: violation.vehicleBrand
     })),
@@ -156,12 +152,8 @@ export const getViolationById = async (id: string) => {
 export const createViolation = async (
   data: FormData
 ): Promise<ResponseModelOrNull<ViolationModel>> => {
-  // Fix startDate and endDate
-  if (data.get('startDate')) {
-    data.set('startDate', new Date(data.get('startDate') as string).toISOString());
-  }
-  if (data.get('endDate')) {
-    data.set('endDate', new Date(data.get('endDate') as string).toISOString());
+  if (data.get('date')) {
+    data.set('date', new Date(data.get('date') as string).toISOString());
   }
   const response = await axios.post<ResponseModelOrNull<ViolationModel>>(
     '/api/violations/create',
@@ -175,12 +167,9 @@ export const updateViolation = async (
   data: FormData
 ): Promise<ResponseModelOrNull<ViolationModel>> => {
   data.append('id', id);
-  // Fix startDate and endDate
-  if (data.get('startDate')) {
-    data.set('startDate', new Date(data.get('startDate') as string).toISOString());
-  }
-  if (data.get('endDate')) {
-    data.set('endDate', new Date(data.get('endDate') as string).toISOString());
+  // Fix data and endDate
+  if (data.get('date')) {
+    data.set('date', new Date(data.get('date') as string).toISOString());
   }
   const response = await axios.put<ResponseModelOrNull<ViolationModel>>(
     '/api/violations/update',

@@ -158,22 +158,10 @@ const ViolationDetails = () => {
                   <div className="grid grid-cols-3 gap-8 pt-4">
                     <div className="border border-dashed rounded-lg border-gray-300 p-4">
                       <p className="text-gray-800 font-semibold">
-                        {model?.startDate ? format(new Date(model.startDate), 'yyyy-MM-dd') : ''}
+                        {model?.date ? format(new Date(model.date), 'yyyy-MM-dd') : ''}
                       </p>
                       <p className="text-red-500 text-sm mb-1">
-                        <FormattedMessage id="VIOLATION.FORM.START_DATE" />
-                      </p>
-                    </div>
-
-                    <div className="border border-dashed  rounded-lg  border-gray-300 p-4">
-                      <p className="text-gray-800 font-semibold">
-                        {model?.startDate ? format(new Date(model.endDate!), 'yyyy-MM-dd') : ''}
-                      </p>
-                      <p className="text-green-500 text-sm mb-1">
-                        <FormattedMessage
-                          id="VIOLATION.DETAILS.FINISHED_DATE"
-                          defaultMessage="Finished Date"
-                        />
+                        <FormattedMessage id="VIOLATION.FORM.DATE" />
                       </p>
                     </div>
 

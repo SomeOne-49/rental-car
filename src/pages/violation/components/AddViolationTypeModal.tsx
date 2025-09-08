@@ -6,7 +6,7 @@ import { createViolationType } from '@/api/violation-type';
 import { useSnackbar } from 'notistack';
 import axios, { AxiosError } from 'axios';
 import { ResponseModel } from '@/api/response';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { CircularProgress } from '@mui/material';
 import { ViolationTypeForm } from '@/pages/violation-types/add-violation-type/ViolationTypeForm';
 
@@ -54,6 +54,17 @@ const AddViolationTypeModal = ({ open, onClose, onSuccess }: AddViolationTypeMod
     }
   };
 
+  const handleButtonClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const form = document.getElementById('add-violation-type-modal-form') as HTMLFormElement;
+    if (form) {
+      const formData = new FormData(form);
+      handleSubmit(formData);
+    }
+  };
+
   return (
     <Modal open={open} onClose={onClose}>
       <ModalContent className="modal-center w-full max-w-[800px] max-h-[95%] scrollable-y-auto">
@@ -83,8 +94,8 @@ const AddViolationTypeModal = ({ open, onClose, onSuccess }: AddViolationTypeMod
               <FormattedMessage id="COMMON.CANCEL" defaultMessage="Cancel" />
             </button>
             <button
-              type="submit"
-              form="add-violation-type-modal-form"
+              type="button"
+              onClick={handleButtonClick}
               disabled={isLoading}
               className="focus:outline-none text-white bg-green-500 w-40 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800"
             >

@@ -11,6 +11,7 @@ import {
 import { useIntl } from 'react-intl';
 import { useCurrentLanguage } from '@/providers';
 import { AddViolationTypeModal } from './AddViolationTypeModal';
+import { createPortal } from 'react-dom';
 
 interface ViolationTypeSearchProps {
   initialSearch?: {
@@ -176,12 +177,15 @@ export const ViolationTypeDropdownSearch = ({ initialSearch }: ViolationTypeSear
         )}
         <input type="hidden" name="type" value={selectedViolationTypeId} />
       </div>
-
-      <AddViolationTypeModal
-        open={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onSuccess={handleAddSuccess}
-      />
+      {showAddModal &&
+        createPortal(
+          <AddViolationTypeModal
+            open={showAddModal}
+            onClose={() => setShowAddModal(false)}
+            onSuccess={handleAddSuccess}
+          />,
+          document.body
+        )}
     </>
   );
 };
