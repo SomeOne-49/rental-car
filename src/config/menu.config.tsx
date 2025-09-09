@@ -3,6 +3,11 @@ import { isAppRentACar } from './apptype';
 
 export let MENU_SIDEBAR: TMenuConfig = [
   {
+    title: 'SIDEBAR.MENU.MAIN',
+    externalIcon: 'home',
+    path: '/main'
+  },
+  {
     title: 'SIDEBAR.MENU.DASHBOARD',
     externalIcon: 'dashboard',
     path: '/'

@@ -61,12 +61,15 @@ import { ViolationTypeDetailsPage, ViolationTypePage } from '@/pages/violation-t
 import { AddViolation } from '@/pages/violation/add-violation/AddViolation';
 import ViolationDetailsPage from '@/pages/violation/view-violation/ViolationDetailsPage';
 import { ViolationPage } from '@/pages/violation';
+import MainPage from '@/pages/main/MainPage';
 
 const AppRoutingSetup = (): ReactElement => {
   return (
     <Routes>
       <Route element={<RequireAuth />}>
         <Route element={<Demo1Layout />}>
+          {' '}
+          <Route path="/main" element={<MainPage />} />
           <Route path="/" element={<DashboardPage />} />
           <Route path="/monitoring" element={<MonitoringPage />} />
           <Route path="/trips" element={<TripsPage />} />
@@ -87,7 +90,6 @@ const AppRoutingSetup = (): ReactElement => {
           <Route path="/vehicles/vehicle/:id" element={<VehicleDetailsPage />} />
           <Route path="/vehicles/add-vehicle" element={<AddVehicle />} />
           <Route path="/vehicles/edit/:id" element={<AddVehicle />} />
-
           {/* pricing policy */}
           {isAppRentACar && (
             <Route path="/vehicles/pricing-policy" element={<PricingPolicyPage />} />
@@ -102,18 +104,15 @@ const AppRoutingSetup = (): ReactElement => {
               <Route path="/vehicles/pricing-policy/edit/:id" element={<AddPricingPolicyPage />} />
             </Route>
           )}
-
           {/* customers */}
           {isAppRentACar && <Route path="/customers/customer" element={<Customers />} />}
           <Route path="/customers/customer/:id" element={<CustomerDetailsPage />} />
           {isAppRentACar && <Route path="/customers/add-customer" element={<AddCustomer />} />}
           {isAppRentACar && <Route path="/customers/edit/:id" element={<AddCustomer />} />}
-
           {/* employees */}
           {isAppRentACar && <Route path="/employees/employee" element={<Employees />} />}
           {isAppRentACar && <Route path="/employees/add-employee" element={<AddEmployee />} />}
           {isAppRentACar && <Route path="/employees/edit/:id" element={<AddEmployee />} />}
-
           {/* reservations */}
           {isAppRentACar && <Route path="/reservations/reservation" element={<Reservations />} />}
           <Route path="/reservations/reservation/:id" element={<ReservationDetailsPage />} />

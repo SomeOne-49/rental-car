@@ -34,6 +34,24 @@ const getLocalizedPaymentMethod = (method: PaymentMethod, intl: any): string => 
   return intl.formatMessage({ id: messageId });
 };
 
+// Map payment types to badge color classes
+const getTypeBadgeClass = (type: PaymentType): string => {
+  switch (type) {
+    case 'INITIAL':
+      return 'badge-info';
+    case 'INSTALLMENT':
+      return 'badge-warning';
+    case 'FINAL':
+      return 'badge-success';
+    case 'DEPOSIT':
+      return 'badge-primary';
+    case 'REFUND':
+      return 'badge-danger';
+    default:
+      return 'badge-secondary';
+  }
+};
+
 interface PaymentDataGridProps {
   // Context mode - determines whether to fetch by reservation or customer
   mode: 'reservation' | 'customer';
@@ -367,7 +385,7 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           { defaultMessage: 'Type' }
         ),
         cell: ({ row }) => (
-          <span className="badge badge-success badge-outline">
+          <span className={`badge ${getTypeBadgeClass(row.original.type)} badge-outline`}>
             {getLocalizedPaymentType(row.original.type, intl)}
           </span>
         )

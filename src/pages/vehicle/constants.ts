@@ -13,5 +13,10 @@ export const STATUS_OPTIONS = {
     color: '#50CD89',
     backgroundColor: '#EEFAF4',
     nameKey: 'VEHICLE.STATUS.AVAILABLE'
+  },
+  rented: {
+    color: '#3B82F6',
+    backgroundColor: '#EBF5FF',
+    nameKey: 'MAIN.STATUS.RENTED'
   }
 };

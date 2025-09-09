@@ -158,6 +158,11 @@ const AddReservation = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
   const customerName = searchParams.get('customerName');
+  const vehicleId = searchParams.get('vehicleId');
+  const pickupDate = searchParams.get('pickupDate');
+  const dropoffDate = searchParams.get('dropoffDate');
+  const pickupLocation = searchParams.get('pickupLocation');
+  const dropoffLocation = searchParams.get('dropoffLocation');
   const [createdCustomer, setCreatedCustomer] = useState<{ id: string; name: string } | undefined>({
     id: customerId || '',
     name: customerName || ''
@@ -305,23 +310,31 @@ const AddReservation = () => {
     const today = new Date();
     const fourDaysLater = new Date();
     fourDaysLater.setDate(today.getDate() + 4);
+    let numberOfDays = 4;
+
+    if (pickupDate && dropoffDate) {
+      const pickup = new Date(pickupDate);
+      const dropoff = new Date(dropoffDate);
+      const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
+      numberOfDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
     return {
       // Original fields
       id: '',
       customerId: createdCustomer?.id,
       customerFullName: createdCustomer?.name,
       initialCustomer: createdCustomer,
-      vehicleId: '',
-      dropOffDate: fourDaysLater.toISOString().split('T')[0],
-      pickUpDate: today.toISOString().split('T')[0],
+      vehicleId: vehicleId || '',
+      dropOffDate: dropoffDate || fourDaysLater.toISOString().split('T')[0],
+      pickUpDate: pickupDate || today.toISOString().split('T')[0],
       pickUpTime: '10:00',
       dropOffTime: '10:00',
       typeOfRent: 'DAILY',
-      numberOfDays: 4,
+      numberOfDays: numberOfDays,
       dailyRate: 0,
       discount: 0,
-      pickUpFullAddress: '',
-      dropOffFullAddress: '',
+      pickUpFullAddress: pickupLocation || '',
+      dropOffFullAddress: dropoffLocation || '',
       pickUpUserId: currentUser?.id,
       dropOffUserId: currentUser?.id,
       selectedInsurance: '',

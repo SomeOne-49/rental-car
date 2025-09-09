@@ -30,6 +30,13 @@ const SelectableItem: React.FC<SelectableItemProps> = ({ item, isSelected, onTog
     return (item as ViolationDTO).description;
   };
 
+  const getDisplayDate = () => {
+    if (type === 'maintenances') {
+      return (item as MaintenanceDTO).startDate;
+    }
+    return (item as ViolationDTO).date;
+  };
+
   return (
     <div
       className={`card p-4 cursor-pointer transition-all duration-200 ${
@@ -45,8 +52,9 @@ const SelectableItem: React.FC<SelectableItemProps> = ({ item, isSelected, onTog
           <p className="text-sm text-gray-600 mb-2">{getDescription()}</p>
           <div className="flex justify-between items-center">
             <span className="text-xs text-gray-500">
-              {new Date(item.startDate).toLocaleDateString()}
+              {new Date(getDisplayDate()).toLocaleDateString()}
             </span>
+
             <span className="font-bold text-primary">
               {intl.formatNumber(item.amount, {
                 style: 'currency',

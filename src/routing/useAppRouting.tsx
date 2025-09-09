@@ -7,6 +7,7 @@ type Prefix = '' | '/';
 
 export type AppRoute =
   | `${Prefix}`
+  | `${Prefix}main`
   | `${Prefix}monitoring`
   | `${Prefix}trips`
   | `${Prefix}replay`
