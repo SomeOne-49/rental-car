@@ -14,55 +14,77 @@ interface VehicleStatsCardsProps {
 }
 
 const VehicleStatsCards = ({ stats }: VehicleStatsCardsProps) => {
-  const statCards = [
+  const statsConfig = [
     {
-      title: 'MAIN.STATS.TOTAL_VEHICLES',
+      key: 'total',
       value: stats.totalVehicles,
-      icon: 'car',
-      bgColor: 'bg-primary',
-      iconColor: 'text-white'
+      label: 'MAIN.STATS.TOTAL_VEHICLES',
+      defaultLabel: 'Total Vehicles',
+      icon: 'element-11',
+      bgColor: 'bg-blue-500',
+      textColor: 'white'
     },
     {
-      title: 'MAIN.STATS.AVAILABLE',
+      key: 'available',
       value: stats.availableVehicles,
-      icon: 'check-circle',
-      bgColor: 'bg-success',
-      iconColor: 'text-white'
+      label: 'MAIN.STATS.AVAILABLE',
+      defaultLabel: 'Available',
+      icon: 'car',
+      bgColor: 'bg-white',
+      textColor: 'text-gray-700',
+      iconColor: 'text-gray-500'
     },
     {
-      title: 'MAIN.STATS.RENTED',
+      key: 'rented',
       value: stats.rentedVehicles,
-      icon: 'user',
-      bgColor: 'bg-info',
-      iconColor: 'text-white'
+      label: 'MAIN.STATS.RENTED',
+      defaultLabel: 'Rented',
+      icon: 'car',
+      bgColor: 'bg-white',
+      textColor: 'text-gray-700',
+      iconColor: 'text-green-500'
     },
     {
-      title: 'MAIN.STATS.IN_MAINTENANCE',
+      key: 'vehicles',
+      value: stats.totalVehicles,
+      label: 'VEHICLE.LIST.TITLE',
+      defaultLabel: 'Vehicles',
+      icon: 'car',
+      bgColor: 'bg-white',
+      textColor: 'text-gray-700',
+      iconColor: 'text-purple-500'
+    },
+    {
+      key: 'maintenance',
       value: stats.inMaintenanceVehicles,
-      icon: 'setting-2',
-      bgColor: 'bg-warning',
-      iconColor: 'text-white'
+      label: 'MAIN.STATS.IN_MAINTENANCE',
+      defaultLabel: 'In Maintenance',
+      icon: 'car',
+      bgColor: 'bg-white',
+      textColor: 'text-gray-700',
+      iconColor: 'text-orange-500'
     }
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-7.5">
-      {statCards.map((card, index) => (
-        <div key={index} className="card h-full">
-          <div className="card-body">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-2">
-                <span className="text-2xl font-semibold text-gray-900">
-                  {card.value.toLocaleString()}
-                </span>
-                <span className="text-sm font-medium text-gray-600">
-                  <FormattedMessage id={card.title} />
-                </span>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      {statsConfig.map((stat) => (
+        <div
+          key={stat.key}
+          className={`card ${stat.key === 'total' && 'bg-indigo-600 text-white'}`}
+        >
+          <div className="card-body p-5 flex gap-5">
+            <div className="flex items-center justify-between mb-3 shrink-0">
+              <div className={`size-10 grid place-content-center rounded-lg`}>
+                <KeenIcon icon={stat.icon} className={` text-2xl ${stat.iconColor}`} />
               </div>
-              <div
-                className={`flex items-center justify-center w-12 h-12 rounded-lg ${card.bgColor}`}
-              >
-                <KeenIcon icon={card.icon} className={`text-xl ${card.iconColor}`} />
+            </div>
+            <div>
+              <div className={`text-2xl font-bold ${stat.textColor} mb-1`}>
+                {stat.value.toLocaleString()}
+              </div>
+              <div className={`text-sm`}>
+                <FormattedMessage id={stat.label} defaultMessage={stat.defaultLabel} />
               </div>
             </div>
           </div>

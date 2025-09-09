@@ -1,15 +1,14 @@
 // src/pages/main/MainPage.tsx
 import { useCallback, useEffect, useState } from 'react';
-import { useIntl, FormattedMessage } from 'react-intl';
-import { Container } from '@/components';
-import { PageNavbar } from '@/pages/account';
-import { Toolbar, ToolbarActions, ToolbarHeading, ToolbarPageTitle } from '@/partials/toolbar';
+import { Container, KeenIcon } from '@/components';
 import { useAppRouting } from '@/routing/useAppRouting';
 import { getVehiclesStats } from '@/api/cars';
 import VehicleStatsCards from './components/VehicleStatsCards';
 import BookingInfoForm from './components/BookingInfoForm';
 import VehicleFilters from './components/VehicleFilters';
 import VehicleGrid from './components/VehicleGrid';
+import { Toolbar, ToolbarActions, ToolbarHeading, ToolbarPageTitle } from '@/partials/toolbar';
+import { Link } from 'react-router';
 
 interface VehicleStats {
   totalVehicles: number;
@@ -19,19 +18,20 @@ interface VehicleStats {
 }
 
 interface BookingFilters {
+  reservationType: 'DAILY' | 'MONTHLY' | 'YEARLY';
   pickupDate: string;
   dropoffDate: string;
-  pickupLocation: string;
-  dropoffLocation: string;
+  pickupUserId: string;
+  dropoffUserId: string;
   brand?: string;
+  model?: string;
   fuelType?: string;
   gear?: string;
   type?: string;
-  search: string;
+  search?: string;
 }
 
 const MainPage = () => {
-  const intl = useIntl();
   const navigate = useAppRouting();
   const [stats, setStats] = useState<VehicleStats>({
     totalVehicles: 0,
@@ -39,13 +39,17 @@ const MainPage = () => {
     rentedVehicles: 0,
     inMaintenanceVehicles: 0
   });
+
   const [filters, setFilters] = useState<BookingFilters>({
+    reservationType: 'DAILY',
     pickupDate: new Date().toISOString().split('T')[0],
-    dropoffDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // +3 days
-    pickupLocation: 'Airport',
-    dropoffLocation: 'Airport',
-    search: ''
+    dropoffDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    pickupUserId: '',
+    dropoffUserId: ''
   });
+
+  // State to control search results visibility
+  const [searchTriggered, setSearchTriggered] = useState(false);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -65,8 +69,13 @@ const MainPage = () => {
     fetchStats();
   }, [fetchStats]);
 
-  const handleAddReservation = () => {
-    navigate('/reservations/add-reservation');
+  const handleSearch = () => {
+    setSearchTriggered(true);
+  };
+
+  const handleFiltersChange = (newFilters: BookingFilters) => {
+    setFilters(newFilters);
+    setSearchTriggered(false);
   };
 
   const handleRentNow = (vehicleId: string) => {
@@ -75,45 +84,82 @@ const MainPage = () => {
       vehicleId,
       pickupDate: filters.pickupDate,
       dropoffDate: filters.dropoffDate,
-      pickupLocation: filters.pickupLocation,
-      dropoffLocation: filters.dropoffLocation
+      typeOfRent: filters.reservationType,
+      pickUpUserId: filters.pickupUserId,
+      dropOffUserId: filters.dropoffUserId
     });
-    navigate(`/reservations/add-reservation?${searchParams.toString()}`);
+    navigate(`/reservations/add-reservation?${searchParams.toString()}` as any);
   };
 
   return (
-    <Container className="flex flex-col gap-5 lg:gap-7.5">
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-5 pb-7.5">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-xl font-semibold leading-none text-gray-900">
-            <FormattedMessage id="MAIN.PAGE.TITLE" defaultMessage="Vehicle Booking" />
-          </h1>
-          <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
-            <FormattedMessage
-              id="MAIN.PAGE.SUBTITLE"
-              defaultMessage="Find and book your perfect vehicle"
-            />
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button onClick={handleAddReservation} className="btn btn-primary">
-            <FormattedMessage id="MAIN.PAGE.ADD_RESERVATION" defaultMessage="Add Reservation" />
-          </button>
-        </div>
-      </div>
-
+    <Container className="flex flex-col gap-5 lg:gap-6 relative">
+      {/* Page Head */}
+      <Toolbar>
+        <ToolbarHeading>
+          <ToolbarPageTitle text="Main Page" />
+        </ToolbarHeading>
+        <ToolbarActions>
+          <Link
+            type="button"
+            className="btn bg-indigo-600 btn-lg text-white"
+            to={'/reservations/add-reservation'}
+          >
+            <KeenIcon icon="plus" className="me-2" />
+            Add Reservation
+          </Link>
+        </ToolbarActions>
+      </Toolbar>
       {/* Vehicle Stats */}
       <VehicleStatsCards stats={stats} />
 
-      {/* Booking Info Form */}
-      <BookingInfoForm filters={filters} onFiltersChange={setFilters} />
+      <div className="sticky top-20 z-40">
+        {/* Booking Info Form */}
+        <BookingInfoForm
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          onSearch={handleSearch}
+        />
+      </div>
 
-      {/* Vehicle Filters */}
-      <VehicleFilters filters={filters} onFiltersChange={setFilters} />
+      <div className="flex flex-col gap-4">
+        {/* Vehicle Filters and List */}
+        <VehicleFilters
+          filters={{
+            pickupDate: filters.pickupDate,
+            dropoffDate: filters.dropoffDate,
+            pickupLocation: filters.pickupUserId,
+            dropoffLocation: filters.dropoffUserId,
+            brand: filters.brand,
+            fuelType: filters.fuelType,
+            gear: filters.gear,
+            type: filters.type,
+            search: filters.search || ''
+          }}
+          onFiltersChange={(vf) =>
+            handleFiltersChange({
+              ...filters,
+              pickupDate: vf.pickupDate,
+              dropoffDate: vf.dropoffDate,
+              pickupUserId: vf.pickupLocation,
+              dropoffUserId: vf.dropoffLocation,
+              brand: vf.brand,
+              fuelType: vf.fuelType,
+              gear: vf.gear,
+              type: vf.type,
+              search: vf.search
+            })
+          }
+        />
 
-      {/* Vehicle Grid */}
-      <VehicleGrid filters={filters} onRentNow={handleRentNow} />
+        {/* Vehicle Grid - Only show if search was triggered */}
+
+        <VehicleGrid
+          filters={filters}
+          onRentNow={handleRentNow}
+          searchTriggered={searchTriggered}
+          totalVehicles={stats.totalVehicles}
+        />
+      </div>
     </Container>
   );
 };

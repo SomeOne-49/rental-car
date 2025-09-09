@@ -3,6 +3,8 @@ import { FormattedMessage } from 'react-intl';
 import { KeenIcon } from '@/components';
 import { SearchVehicleDTO } from '@/api/cars';
 import { toAbsoluteUrl } from '@/utils';
+import { GearIcon } from '@/pages/vehicle/blocks/svg';
+import { FuelIcon } from 'lucide-react';
 
 interface VehicleCardProps {
   vehicle: SearchVehicleDTO;
@@ -77,7 +79,7 @@ const VehicleCard = ({ vehicle, onRentNow }: VehicleCardProps) => {
 
           {/* Status Badge */}
           <div
-            className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium"
+            className="absolute top-3 left-3 px-3 py-1 rounded-xl font-medium"
             style={{
               backgroundColor: statusBgColor,
               color: statusColor
@@ -88,47 +90,50 @@ const VehicleCard = ({ vehicle, onRentNow }: VehicleCardProps) => {
         </div>
 
         <div className="px-6 pb-6">
-          {/* Vehicle Type */}
-          <div className="mb-2">
-            <span className="text-xs font-medium text-primary uppercase">
-              <FormattedMessage
-                id={`VEHICLE.FORM.INFORMATION.CAR_TYPE.${vehicle.carType?.toUpperCase()}`}
-                defaultMessage={vehicle.carType || 'COMFORT'}
-              />
-            </span>
-          </div>
+          <div className="flex justify-between items-center mb-2">
+            <div className="flex gap-1 flex-col">
+              {/* Vehicle Type */}
+              <div className="">
+                <span className="text-xs font-medium text-indigo-600 uppercase">
+                  <FormattedMessage
+                    id={`VEHICLE.FORM.INFORMATION.CAR_TYPE.${vehicle.carType?.toUpperCase()}`}
+                    defaultMessage={vehicle.carType || 'COMFORT'}
+                  />
+                </span>
+              </div>
 
-          {/* Vehicle Name */}
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">
-            {vehicle.brand} {vehicle.model}
-          </h3>
-
-          {/* Price */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="text-right">
-              <span className="text-2xl font-bold text-gray-900">{priceDisplay}</span>
-              <span className="text-sm text-gray-500 ml-1">
-                / <FormattedMessage id="MAIN.VEHICLE.DAY" defaultMessage="day" />
-              </span>
+              {/* Vehicle Name */}
+              <h3 className="text-lg font-semibold text-gray-900">
+                {vehicle.brand} {vehicle.model}
+              </h3>
+            </div>
+            {/* Price */}
+            <div className="flex items-center justify-between">
+              <div className="text-right">
+                <span className="text-xl font-bold text-gray-900">{priceDisplay}</span>
+                <span className="text-sm text-gray-500 ms-1">
+                  / <FormattedMessage id="MAIN.VEHICLE.DAY" defaultMessage="day" />
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Vehicle Features */}
-          <div className="flex items-center justify-between mb-6 text-sm text-gray-600">
+          <div className="grid grid-cols-3 mb-4 text-sm text-gray-600 border-t pt-2 gap-3 border-gray-500">
             {/* Transmission */}
-            <div className="flex items-center gap-1">
-              <KeenIcon icon="gear" className="text-primary" />
+            <div className="flex items-center gap-1 border-e border-gray-500 pe-2 justify-center">
+              <GearIcon size={22} />
               <span>
                 <FormattedMessage
-                  id={`VEHICLE.FORM.INFORMATION.GEAR.${vehicle.gearType?.toUpperCase()}`}
-                  defaultMessage={vehicle.gearType || 'Automatic'}
+                  id={`VEHICLE.FORM.INFORMATION.GEAR.${vehicle.gear?.toUpperCase()}`}
+                  defaultMessage={vehicle.gear || 'Automatic'}
                 />
               </span>
             </div>
 
             {/* Fuel Type */}
-            <div className="flex items-center gap-1">
-              <KeenIcon icon="oil" className="text-primary" />
+            <div className="flex items-center gap-1 border-e border-gray-500 pe-2 justify-center">
+              <FuelIcon size={22} />
               <span>
                 <FormattedMessage
                   id={`VEHICLE.FORM.INFORMATION.FUEL_TYPE.${vehicle.fuelType?.toUpperCase()}`}
@@ -138,8 +143,8 @@ const VehicleCard = ({ vehicle, onRentNow }: VehicleCardProps) => {
             </div>
 
             {/* Seats */}
-            <div className="flex items-center gap-1">
-              <KeenIcon icon="people" className="text-primary" />
+            <div className="flex items-center gap-1 justify-center">
+              <KeenIcon icon="people" className="text-indigo-500 text-[22px]" />
               <span>
                 {vehicle.numberOfSeats || 5}
                 <FormattedMessage id="MAIN.VEHICLE.SEATS" defaultMessage=" seats" />
@@ -151,7 +156,7 @@ const VehicleCard = ({ vehicle, onRentNow }: VehicleCardProps) => {
           <button
             onClick={onRentNow}
             disabled={status === 'unavailable' || status === 'in_maintenance'}
-            className="btn btn-primary w-full"
+            className="btn bg-indigo-600 justify-center text-white text-xl btn-lg w-full"
           >
             <FormattedMessage id="MAIN.VEHICLE.RENT_NOW" defaultMessage="Rent Now" />
           </button>

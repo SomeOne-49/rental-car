@@ -797,3 +797,50 @@ export const unlinkVehiclesFromPolicy = async (
 
   return response.data;
 };
+
+// Filter APIs
+export interface BrandOption {
+  name: string;
+  value: string;
+  children?: Array<{
+    name: string;
+    value: string;
+  }>;
+}
+
+export interface FilterOption {
+  name: string;
+  value: string;
+}
+
+export interface FilterOptionsResponse {
+  success: boolean;
+  message: string;
+  result: FilterOption[] | BrandOption[];
+}
+
+// Get vehicle brands and models
+export const getVehicleBrands = async (): Promise<BrandOption[]> => {
+  const response = await axios.get<FilterOptionsResponse>('/api/vehicles/lists/vehicle_car_brands');
+  return response.data.result as BrandOption[];
+};
+
+// Get vehicle fuel types
+export const getVehicleFuelTypes = async (): Promise<FilterOption[]> => {
+  const response = await axios.get<FilterOptionsResponse>('/api/vehicles/lists/vehicle_fuel_types');
+  return response.data.result as FilterOption[];
+};
+
+// Get vehicle transmission types
+export const getVehicleTransmissionTypes = async (): Promise<FilterOption[]> => {
+  const response = await axios.get<FilterOptionsResponse>(
+    '/api/vehicles/lists/vehicle_transmission_types'
+  );
+  return response.data.result as FilterOption[];
+};
+
+// Get vehicle types
+export const getVehicleTypes = async (): Promise<FilterOption[]> => {
+  const response = await axios.get<FilterOptionsResponse>('/api/vehicles/lists/vehicle_types');
+  return response.data.result as FilterOption[];
+};

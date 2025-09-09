@@ -158,11 +158,12 @@ const AddReservation = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
   const customerName = searchParams.get('customerName');
+  const reservationType = searchParams.get('typeOfRent') as ReservationTypeOfRent;
   const vehicleId = searchParams.get('vehicleId');
   const pickupDate = searchParams.get('pickupDate');
   const dropoffDate = searchParams.get('dropoffDate');
-  const pickupLocation = searchParams.get('pickupLocation');
-  const dropoffLocation = searchParams.get('dropoffLocation');
+  const pickupUser = searchParams.get('pickUpUserId');
+  const dropoffUser = searchParams.get('dropOffUserId');
   const [createdCustomer, setCreatedCustomer] = useState<{ id: string; name: string } | undefined>({
     id: customerId || '',
     name: customerName || ''
@@ -329,14 +330,14 @@ const AddReservation = () => {
       pickUpDate: pickupDate || today.toISOString().split('T')[0],
       pickUpTime: '10:00',
       dropOffTime: '10:00',
-      typeOfRent: 'DAILY',
+      typeOfRent: reservationType || 'DAILY',
       numberOfDays: numberOfDays,
       dailyRate: 0,
       discount: 0,
-      pickUpFullAddress: pickupLocation || '',
-      dropOffFullAddress: dropoffLocation || '',
-      pickUpUserId: currentUser?.id,
-      dropOffUserId: currentUser?.id,
+      pickUpFullAddress: '',
+      dropOffFullAddress: '',
+      pickUpUserId: pickupUser || currentUser?.id,
+      dropOffUserId: dropoffUser || currentUser?.id,
       selectedInsurance: '',
       reservationItems: [] as ReservationRequestItem[],
 

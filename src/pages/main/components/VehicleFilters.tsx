@@ -1,6 +1,15 @@
 // src/pages/main/components/VehicleFilters.tsx
+import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { KeenIcon } from '@/components';
+import {
+  getVehicleBrands,
+  getVehicleFuelTypes,
+  getVehicleTransmissionTypes,
+  getVehicleTypes,
+  type BrandOption,
+  type FilterOption
+} from '@/api/cars';
 
 interface BookingFilters {
   pickupDate: string;
@@ -20,42 +29,36 @@ interface VehicleFiltersProps {
 }
 
 const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
-  // Filter options
-  const brandOptions = [
-    { value: '', label: 'MAIN.FILTERS.ALL_BRANDS' },
-    // Will be populated later based on API or static list
-    { value: 'BMW', label: 'BMW' },
-    { value: 'Mercedes', label: 'Mercedes' },
-    { value: 'Audi', label: 'Audi' },
-    { value: 'Toyota', label: 'Toyota' },
-    { value: 'Honda', label: 'Honda' }
-  ];
+  // Filter options from API
+  const [brandOptions, setBrandOptions] = useState<BrandOption[]>([]);
+  const [fuelTypeOptions, setFuelTypeOptions] = useState<FilterOption[]>([]);
+  const [gearOptions, setGearOptions] = useState<FilterOption[]>([]);
+  const [typeOptions, setTypeOptions] = useState<FilterOption[]>([]);
 
-  const fuelTypeOptions = [
-    { value: '', label: 'MAIN.FILTERS.ALL_FUEL_TYPES' },
-    { value: 'Hybrid', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.HYBRID' },
-    { value: 'Diesel', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.DIESEL' },
-    { value: 'Benzin', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.BENZIN' },
-    { value: 'LPG', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.LPG' },
-    { value: 'Kerosine', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.KEROSINE' },
-    { value: 'Electric', label: 'VEHICLE.FORM.INFORMATION.FUEL_TYPE.ELECTRIC' }
-  ];
-
-  const gearOptions = [
-    { value: '', label: 'MAIN.FILTERS.ALL_TRANSMISSIONS' },
-    { value: 'Automatic', label: 'VEHICLE.FORM.INFORMATION.GEAR.AUTOMATIC' },
-    { value: 'Manual', label: 'VEHICLE.FORM.INFORMATION.GEAR.MANUAL' }
-  ];
-
-  const typeOptions = [
-    { value: '', label: 'MAIN.FILTERS.ALL_TYPES' },
-    { value: 'PROMO', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.PROMO' },
-    { value: 'Pickup', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.PICKUP' },
-    { value: 'COMFORT', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.COMFORT' },
-    { value: 'SUV', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.SUV' },
-    { value: 'Bus', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.BUS' },
-    { value: 'Van', label: 'VEHICLE.FORM.INFORMATION.CAR_TYPE.VAN' }
-  ];
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        const [brands, fuelTypes, transmissions, types] = await Promise.all([
+          getVehicleBrands(),
+          getVehicleFuelTypes(),
+          getVehicleTransmissionTypes(),
+          getVehicleTypes()
+        ]);
+        if (!mounted) return;
+        setBrandOptions(brands || []);
+        setFuelTypeOptions(fuelTypes || []);
+        setGearOptions(transmissions || []);
+        setTypeOptions(types || []);
+      } catch (_err) {
+        // Silently ignore for now; UI will still show All-only options
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleFilterChange = (field: keyof BookingFilters, value: string) => {
     onFiltersChange({
@@ -65,27 +68,30 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
   };
 
   return (
-    <div className="card">
-      <div className="card-header">
-        <h3 className="card-title">
+    <div className="flex  justify-between items-center ">
+      <div className="card-header p-0">
+        <h3 className="card-title text-2xl font-bold">
           <FormattedMessage id="MAIN.VEHICLE_LIST.TITLE" defaultMessage="Vehicle List" />
         </h3>
       </div>
-      <div className="card-body">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="card-body p-0">
+        <div className="flex gap-3 justify-end">
           {/* Brand Filter */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              <FormattedMessage id="MAIN.FILTERS.BRAND" defaultMessage="Brand" />
-            </label>
             <select
               value={filters.brand || ''}
               onChange={(e) => handleFilterChange('brand', e.target.value)}
-              className="select"
+              className="select pe-8"
             >
+              <option key={''} value={''} disabled>
+                <FormattedMessage id="MAIN.FILTERS.BRAND" defaultMessage="Brand" />
+              </option>
+              <option key={'all-brand'} value={''}>
+                <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
+              </option>
               {brandOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  <FormattedMessage id={option.label} defaultMessage={option.value || 'All'} />
+                  {option.name}
                 </option>
               ))}
             </select>
@@ -93,40 +99,41 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
 
           {/* Fuel Type Filter */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              <FormattedMessage id="MAIN.FILTERS.FUEL_TYPE" defaultMessage="Fuel Type" />
-            </label>
             <select
               value={filters.fuelType || ''}
               onChange={(e) => handleFilterChange('fuelType', e.target.value)}
-              className="select"
+              className="select pe-8"
             >
+              <option key={''} value={''} disabled>
+                <FormattedMessage id="MAIN.FILTERS.FUEL_TYPE" defaultMessage="Fuel Type" />
+              </option>
+              <option key={'all-fuel'} value={''}>
+                <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
+              </option>
               {fuelTypeOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  <FormattedMessage id={option.label} defaultMessage={option.value || 'All'} />
+                  {option.name}
                 </option>
               ))}
             </select>
-            {filters.fuelType === 'Hybrid' && (
-              <span className="text-xs text-gray-500">
-                <FormattedMessage id="MAIN.FILTERS.HYBRID_COUNT" defaultMessage="2" />
-              </span>
-            )}
           </div>
 
           {/* Transmission Filter */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              <FormattedMessage id="MAIN.FILTERS.TRANSMISSION" defaultMessage="Transmission" />
-            </label>
             <select
               value={filters.gear || ''}
               onChange={(e) => handleFilterChange('gear', e.target.value)}
-              className="select"
+              className="select pe-8"
             >
+              <option key={''} value={''} disabled>
+                <FormattedMessage id="MAIN.FILTERS.TRANSMISSION" defaultMessage="Transmission" />
+              </option>
+              <option key={'all-gear'} value={''}>
+                <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
+              </option>
               {gearOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  <FormattedMessage id={option.label} defaultMessage={option.value || 'All'} />
+                  {option.name}
                 </option>
               ))}
             </select>
@@ -134,17 +141,20 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
 
           {/* Type Filter */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              <FormattedMessage id="MAIN.FILTERS.TYPE" defaultMessage="Type" />
-            </label>
             <select
               value={filters.type || ''}
               onChange={(e) => handleFilterChange('type', e.target.value)}
-              className="select"
+              className="select pe-8"
             >
+              <option key={''} value={''} disabled>
+                <FormattedMessage id="MAIN.FILTERS.TYPE" defaultMessage="Type" />
+              </option>
+              <option key={'all-type'} value={''}>
+                <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
+              </option>
               {typeOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  <FormattedMessage id={option.label} defaultMessage={option.value || 'All'} />
+                  {option.name}
                 </option>
               ))}
             </select>
@@ -152,9 +162,6 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
 
           {/* Search Filter */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">
-              <FormattedMessage id="MAIN.FILTERS.SEARCH" defaultMessage="Search" />
-            </label>
             <div className="relative">
               <input
                 type="text"
