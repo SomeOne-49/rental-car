@@ -32,7 +32,7 @@ function VehicleReservationList({ id }: { id: string }) {
           </div>
 
           <Link to="/reservations/add-reservation">
-            <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm">
+            <button className="bg-blue-500 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm">
               <FormattedMessage id="RESERVATION.LIST.ADD_NEW" />
             </button>
           </Link>

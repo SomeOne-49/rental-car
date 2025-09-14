@@ -11,7 +11,7 @@ const EmployeePage = () => {
         </h3>
 
         <Link to="/employees/add-employee">
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
+          <button className="bg-blue-500 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
             <FormattedMessage id="EMPLOYEE.LIST.ADD_NEW" />
           </button>
         </Link>

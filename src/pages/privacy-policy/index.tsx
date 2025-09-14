@@ -173,7 +173,7 @@ const PrivacyPolicyPage = () => {
         <ul className="list-disc list-inside">
           <li>
             By email:{' '}
-            <a href="mailto:skynasa2024@gmail.com" className="text-blue-600 hover:underline">
+            <a href="mailto:skynasa2024@gmail.com" className="text-blue-500 hover:underline">
               skynasa2024@gmail.com
             </a>
           </li>

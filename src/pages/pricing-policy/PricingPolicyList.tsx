@@ -236,7 +236,7 @@ const PricingPolicyList = () => {
           <div className="flex gap-3 w-fit">
             <button
               onClick={() => setSelectedPolicyForLinking(info.row.original)}
-              className="grid place-content-center bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors text-sm font-medium size-7.5"
+              className="grid place-content-center bg-indigo-50 text-blue-500 rounded-full hover:bg-indigo-100 transition-colors text-sm font-medium size-7.5"
             >
               <KeenIcon icon="car" className="w-4 h-4" />
             </button>

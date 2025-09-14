@@ -37,7 +37,7 @@ const VehiclePage = () => {
         </h3>
 
         <Link to="/vehicles/add-vehicle">
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
+          <button className="bg-blue-500 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
             <FormattedMessage id="VEHICLE.LIST.ADD_NEW" />
           </button>
         </Link>

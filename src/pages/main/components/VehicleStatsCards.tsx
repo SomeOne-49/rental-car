@@ -7,6 +7,7 @@ interface VehicleStats {
   availableVehicles: number;
   rentedVehicles: number;
   inMaintenanceVehicles: number;
+  unavailableVehicles: number;
 }
 
 interface VehicleStatsCardsProps {
@@ -46,7 +47,7 @@ const VehicleStatsCards = ({ stats }: VehicleStatsCardsProps) => {
     },
     {
       key: 'vehicles',
-      value: stats.totalVehicles,
+      value: stats.unavailableVehicles,
       label: 'VEHICLE.LIST.TITLE',
       defaultLabel: 'Vehicles',
       icon: 'car',
@@ -71,7 +72,7 @@ const VehicleStatsCards = ({ stats }: VehicleStatsCardsProps) => {
       {statsConfig.map((stat) => (
         <div
           key={stat.key}
-          className={`card ${stat.key === 'total' && 'bg-indigo-600 text-white'}`}
+          className={`card ${stat.key === 'total' && 'bg-blue-500 text-white'}`}
         >
           <div className="card-body p-5 flex gap-5">
             <div className="flex items-center justify-between mb-3 shrink-0">

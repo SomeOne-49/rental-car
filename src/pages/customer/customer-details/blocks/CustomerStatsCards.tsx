@@ -51,8 +51,7 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
     title,
     iconBg,
     totalCount,
-    items,
-    cols = 2
+    items
   }: {
     link: string;
     icon: React.ReactNode;
@@ -60,11 +59,10 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
     iconBg: string;
     totalCount: string;
     items: StatItem[];
-    cols?: number;
   }) => (
-    <Link to={link} className="flex-1 h-[265px] overflow-hidden">
+    <Link to={link} className="flex-1">
       <div className="card p-6 flex-1 min-w-0">
-        <div className="flex justify-between items-center gap-4">
+        <div className="flex justify-between items-center gap-4 mb-4">
           <div className="flex items-center gap-4 grow">
             <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${iconBg}`}>
               {icon}
@@ -83,11 +81,9 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
           </div>
         </div>
 
-        <hr className="my-6" />
-
-        <div className={`grid grid-cols-${Math.min(items.length, cols)} gap-3`}>
+        <div className={`${showTotal ? 'grid grid-cols-3' : 'flex'} items-start gap-3`}>
           {items.map((item, index) => (
-            <div key={index}>
+            <div key={index} className={`flex-1 card p-4 !shadow-none h-full justify-between`}>
               <div className={`text-sm text-${item.color}-600 font-medium text-center mb-1`}>
                 <FormattedMessage id={item.title} />
               </div>
@@ -121,64 +117,65 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <StatCard
-        link="/reservations/reservation"
-        icon={<RentIcon size={32} color="#FFFFFF" />}
-        title="CUSTOMER.CARD_STATS.RESERVATIONS_TITLE"
-        iconBg="bg-green-500"
-        totalCount={stats.reservations.total.toString()}
-        cols={showTotal ? 2 : 3}
-        items={[
-          {
-            title: 'RESERVATION.STATUS.UNCONFIRMED',
-            count: stats.reservations.unconfirmed,
-            sign: '',
-            color: 'red'
-          },
-          {
-            title: 'RESERVATION.STATUS.COMPLETED',
-            count: stats.reservations.completed,
-            sign: '',
-            color: 'green'
-          },
-          ...(!showTotal
-            ? [
-                {
-                  title: 'COMMON.INPROGRESS',
-                  count: stats.reservations.inprogress,
-                  sign: '',
-                  color: 'blue'
-                },
-                {
-                  title: 'COMMON.UNCONFIRMED_AMOUNT',
-                  count: stats.reservations.unconfirmedAmount,
-                  sign: '$',
-                  color: 'red'
-                },
-                {
-                  title: 'COMMON.COMPLETED_AMOUNT',
-                  count: stats.reservations.completedAmount,
-                  sign: '$',
-                  color: 'green'
-                },
-                {
-                  title: 'COMMON.CANCELED',
-                  count: stats.reservations.canceled,
-                  sign: '',
-                  color: 'red'
-                }
-              ]
-            : [
-                {
-                  title: 'COMMON.TOTAL_AMOUNT',
-                  count: stats.reservations.totalAmount,
-                  sign: '$',
-                  color: 'green'
-                }
-              ])
-        ]}
-      />
+    <div className={`grid gap-4 ${showTotal ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      {showAllStats && (
+        <StatCard
+          link="/reservations/reservation"
+          icon={<RentIcon size={32} color="#FFFFFF" />}
+          title="CUSTOMER.CARD_STATS.RESERVATIONS_TITLE"
+          iconBg="bg-green-500"
+          totalCount={stats.reservations.total.toString()}
+          items={[
+            {
+              title: 'RESERVATION.STATUS.UNCONFIRMED',
+              count: stats.reservations.unconfirmed,
+              sign: '',
+              color: 'red'
+            },
+            {
+              title: 'RESERVATION.STATUS.COMPLETED',
+              count: stats.reservations.completed,
+              sign: '',
+              color: 'green'
+            },
+            ...(!showTotal
+              ? [
+                  {
+                    title: 'COMMON.INPROGRESS',
+                    count: stats.reservations.inprogress,
+                    sign: '',
+                    color: 'blue'
+                  },
+                  {
+                    title: 'COMMON.UNCONFIRMED_AMOUNT',
+                    count: stats.reservations.unconfirmedAmount,
+                    sign: '$',
+                    color: 'red'
+                  },
+                  {
+                    title: 'COMMON.COMPLETED_AMOUNT',
+                    count: stats.reservations.completedAmount,
+                    sign: '$',
+                    color: 'green'
+                  },
+                  {
+                    title: 'COMMON.CANCELED',
+                    count: stats.reservations.canceled,
+                    sign: '',
+                    color: 'red'
+                  }
+                ]
+              : [
+                  {
+                    title: 'COMMON.TOTAL_AMOUNT',
+                    count: stats.reservations.totalAmount,
+                    sign: '$',
+                    color: 'green'
+                  }
+                ])
+          ]}
+        />
+      )}
 
       <StatCard
         link="/maintenance/maintenance"
@@ -307,7 +304,6 @@ const CustomerStatsCards: React.FC<CustomerStatsCardsProps> = ({
           title="CUSTOMER.CARD_STATS.CUSTOMERS_TITLE"
           totalCount={stats.customers.total.toString()}
           iconBg="bg-blue-500"
-          cols={3}
           items={[
             {
               title: 'COMMON.TURKISH',

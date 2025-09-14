@@ -34,7 +34,7 @@ const DeviceNavigation = () => {
         {navItems.map((item, index) => (
           <div
             key={index}
-            className="flex flex-col items-center min-w-fit cursor-pointer hover:text-blue-600 transition-colors"
+            className="flex flex-col items-center min-w-fit cursor-pointer hover:text-blue-500 transition-colors"
           >
             <div className="w-12 h-12 flex items-center justify-center">{item.icon}</div>
             <span className="text-xs font-medium mt-1">{item.label}</span>

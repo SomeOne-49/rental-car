@@ -17,6 +17,7 @@ import ReservationCustomerDetail from './blocks/ReservationCustomerDetail';
 import Toolbar from './blocks/Toolbar';
 import { getVehicleDetails, VehicleDTO } from '@/api/cars';
 import ReservationMetrics from './blocks/ReservationMetrics';
+import { DeviceIcon } from '@/assets/svg/menu-icons-tsx';
 
 const ReservationDetailsPage = () => {
   const intl = useIntl();
@@ -97,7 +98,7 @@ const ReservationDetailsPage = () => {
   }
 
   return (
-    <Container className="mb-10 flex flex-col gap-6">
+    <Container className="mb-10 flex flex-col gap-6 max-w-[1500px] mx-auto">
       <Toolbar
         reservation={reservation}
         customer={customer}
@@ -105,7 +106,11 @@ const ReservationDetailsPage = () => {
         onViolationSuccess={() => setTableRefreshKey((prevKey) => prevKey + 1)}
         onReservationUpdate={refetchReservation}
       />
-      <ReservationCustomerDetail reservation={reservation} customer={customer} />
+      <ReservationCustomerDetail
+        reservation={reservation}
+        customer={customer || ({} as CustomerDetails)}
+        vehicle={vehicle || ({} as VehicleDTO)}
+      />
       <ReservationMetrics reservation={reservation} />
       <div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -117,8 +122,10 @@ const ReservationDetailsPage = () => {
               </div>
 
               {/* Device Section */}
-              <div className="flex items-center space-x-2">
-                <div className="bg-blue-100 p-4 rounded-full"></div>
+              <div className="flex items-center space-x-2" dir="ltr">
+                <div className="bg-blue-100 size-12 grid place-content-center rounded-full">
+                  <DeviceIcon fill="#5271ff" />
+                </div>
                 <div>
                   <span className="text-lg font-medium">{vehicle?.deviceIdent || 'NA'}</span>
                   <p className="text-sm text-gray-500">
@@ -133,12 +140,6 @@ const ReservationDetailsPage = () => {
             )}
           </div>
           <div className="card p-6 col-span-2">
-            <div className="border border-dashed border-gray-300 rounded-lg p-4">
-              <h2 className="font-semibold mb-4 text-dark dark:text-white/70">
-                <FormattedMessage id="RESERVATION.ADDITIONAL_FEATURES.TITLE" />
-              </h2>
-              <AdditionalFeatures reservation={reservation} />
-            </div>
             <PayAndDayDetails reservation={reservation} />
           </div>
         </div>
@@ -151,7 +152,7 @@ const ReservationDetailsPage = () => {
           </h2>
           <FileList files={files} />
         </div>
-        <div className="col-span-2 p-4 pb-12 card hover:shadow-md">
+        <div className="col-span-2 p-4 card hover:shadow-md">
           <PaymentDataGrid
             mode="reservation"
             reservationId={reservation.id}

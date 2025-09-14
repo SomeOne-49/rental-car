@@ -154,10 +154,10 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
           ))}
           <div className="border-t pt-3 mt-3">
             <div className="flex justify-between items-center">
-              <span className="text-indigo-600 font-semibold text-lg">
+              <span className="text-blue-500 font-semibold text-lg">
                 <FormattedMessage id="RESERVATION.PAY_DETAILS.TOTAL" />
               </span>
-              <span className="font-bold text-indigo-600 text-lg">
+              <span className="font-bold text-blue-500 text-lg">
                 ${payDetails.total.toFixed(2)}
               </span>
             </div>
@@ -196,10 +196,10 @@ const PayAndDayDetails = ({ reservation }: { reservation: ReservationDetails }) 
 
           {/* Remaining Period (Result) */}
           <div className="flex justify-between items-center w-full">
-            <span className="text-indigo-600 font-semibold">
+            <span className="text-blue-500 font-semibold">
               <FormattedMessage id="RESERVATION.DAY_DETAILS.REMAINING_PERIOD" />
             </span>
-            <span className="font-bold text-lg text-indigo-600">
+            <span className="font-bold text-lg text-blue-500">
               {dayDetails.remainingPeriod} <FormattedMessage id="COMMON.DAY" />
             </span>
           </div>

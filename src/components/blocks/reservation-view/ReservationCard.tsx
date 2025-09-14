@@ -112,7 +112,7 @@ export default function ReservationCard({
 
           {/* Pickup Date */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <CalendarRange className="text-white size-4" />
             </div>
             <div>
@@ -126,7 +126,7 @@ export default function ReservationCard({
 
           {/* Drop off Date */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
               <CalendarRange className="text-white size-4" />
             </div>
             <div>
@@ -154,7 +154,7 @@ export default function ReservationCard({
             <div className="w-full my-2">
               <div className="w-full bg-gray-200 rounded-full h-1">
                 <div
-                  className="bg-indigo-500 h-1 rounded-full transition-all duration-300"
+                  className="bg-blue-500 h-1 rounded-full transition-all duration-300"
                   style={{ width: `${progressPercentage}%` }}
                 ></div>
               </div>
@@ -204,7 +204,7 @@ export default function ReservationCard({
           {/* Extend Button */}
           <button
             onClick={() => setIsExtendModalOpen(true)}
-            className="flex items-center justify-center gap-2 py-3 px-4 text-blue-600 hover:bg-blue-50 transition-colors"
+            className="flex items-center justify-center gap-2 py-3 px-4 text-blue-500 hover:bg-blue-50 transition-colors"
           >
             <CalendarRange className="size-4" />
             <span className="text-sm font-medium">

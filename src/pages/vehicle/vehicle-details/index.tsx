@@ -28,6 +28,7 @@ import VehicleInsuranceIcon from '../blocks/svg/VehicleInsuranceIcon.tsx';
 import VehicleCurrentLocation from './components/VehicleCurrentLocation.tsx';
 import VehicleInfoCard from './components/VehicleInfoCard.tsx';
 import { VehicleReservationList } from './components/ReservationList.tsx';
+import DeviceIcon from '@/assets/svg/menu-icons-tsx/DeviceIcon.tsx';
 
 // const geofences = [
 //   'ISTANBUL',
@@ -207,8 +208,10 @@ const VehicleInfo = () => {
               </div>
 
               {/* Device Section */}
-              <div className="flex items-center space-x-2">
-                <div className="bg-blue-100 p-4 rounded-full"></div>
+              <div className="flex items-center space-x-2" dir="ltr">
+                <div className="bg-blue-100 size-12 grid place-content-center rounded-full">
+                  <DeviceIcon fill="#5271ff" />
+                </div>
                 <div>
                   <span className="text-lg font-medium">{vehicle?.deviceIdent || 'NA'}</span>
                   <p className="text-sm text-gray-500">
@@ -282,7 +285,7 @@ const VehicleInfo = () => {
         </div>
         <VehicleReservationList id={id || ''} />
         <TripList vehicleId={vehicle?.vehicleId} ident={vehicle?.deviceIdent} />
-        <div className="flex flex-grow mb-4 flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+        <div className="flex flex-grow mb-4 flex-col md:flex-row space-y-4 md:space-y-0 md:gap-x-4">
           <div className="w-1/3 shrink-0">
             <h2 className="text-xl font-semibold mb-4 ps-4">
               <FormattedMessage id="VEHICLE.DETAILS.DOCUMENTS" />

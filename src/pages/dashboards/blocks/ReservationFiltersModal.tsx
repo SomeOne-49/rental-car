@@ -198,7 +198,7 @@ const ReservationFilterModal: React.FC<ReservationFilterModalProps> = ({
             </button>
             <button
               onClick={handleApply}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium"
+              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-700 font-medium"
               type="button"
             >
               <FormattedMessage id="COMMON.APPLY" defaultMessage="Apply" />

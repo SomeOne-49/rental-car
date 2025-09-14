@@ -273,7 +273,7 @@ const UserList: React.FC<UserListProps> = ({ refetch, filterByRoleId }) => {
               <React.Fragment>
                 <button
                   onClick={() => removeUsersStack()}
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-blue-500 hover:text-blue-800"
                 >
                   <FormattedMessage id="USER_PAGE.USERS" />
                 </button>
@@ -284,7 +284,7 @@ const UserList: React.FC<UserListProps> = ({ refetch, filterByRoleId }) => {
               <React.Fragment key={user.id}>
                 <button
                   onClick={() => updateUsersStack(user)}
-                  className="text-blue-600 hover:text-blue-800"
+                  className="text-blue-500 hover:text-blue-800"
                 >
                   {user.name}
                 </button>

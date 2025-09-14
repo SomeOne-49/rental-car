@@ -20,8 +20,18 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router';
 import * as Yup from 'yup';
 import { HandOverPage } from '.';
-import { createScratch, MaintenanceDTO, ViolationDTO } from '@/api/cars';
+import {
+  createScratch,
+  getVehicleDetails,
+  MaintenanceDTO,
+  VehicleDTO,
+  ViolationDTO
+} from '@/api/cars';
 import { CircularProgress } from '@mui/material';
+import { CustomerDetails, getCustomerDetails } from '@/api/customers';
+import ReservationVehicleInfo from '@/components/blocks/reservation-details/ReservationVehicleInfo';
+import ReservationCustomerInfo from '@/components/blocks/reservation-details/ReservationCustomerInfo';
+import ReservationDaysInfo from '@/components/blocks/reservation-details/ReservationDaysInfo';
 
 interface HandOverForm {
   // Pickup fields
@@ -113,6 +123,8 @@ const HandOver = () => {
   const navigate = useAppRouting();
   const [reservation, setReservation] = useState<ReservationDetails | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [customer, setCustomer] = useState<CustomerDetails | null>(null);
+  const [vehicle, setVehicle] = useState<VehicleDTO | null>();
 
   const { enqueueSnackbar } = useSnackbar();
 
@@ -120,7 +132,28 @@ const HandOver = () => {
     if (id) {
       getReservationDetails(id).then(setReservation);
     }
-  }, [id]);
+    if (reservation?.customerId) {
+      // Fetch customer details if we have customer ID
+      getCustomerDetails(reservation.customerId)
+        .then(setCustomer)
+        .catch(() => {
+          // Customer fetch failed, but we can still show reservation details
+          console.warn('Failed to fetch customer details');
+        });
+    }
+    if (reservation?.vehicleId) {
+      (async () => {
+        try {
+          if (reservation?.vehicleId) {
+            const res = await getVehicleDetails(reservation?.vehicleId);
+            setVehicle(res);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      })();
+    }
+  }, [id, reservation?.customerId, reservation?.vehicleId]);
 
   // Determine if this is pickup or dropoff based on fuelStatusAtPickup
   const isPickupDone = reservation?.fuelStatusAtPickup != null;
@@ -246,6 +279,17 @@ const HandOver = () => {
           onClick={() => navigate(-1)}
         >
           <FormattedMessage id="COMMON.DISCARD" />
+        </button>
+        <button
+          type="button"
+          className="text-blue-700 hover:text-white border bg-blue-100 border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-5 py-2.5 text-center me-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-900"
+          onClick={() => {
+            if (reservation?.id) {
+              navigate(`/reservations/edit/${reservation.id}`);
+            }
+          }}
+        >
+          <FormattedMessage id="COMMON.EDIT" defaultMessage="Edit" />
         </button>
         <button
           type="submit"
@@ -490,6 +534,23 @@ const HandOver = () => {
                 </ToolbarHeading>
                 <Actions isSubmitting={isSubmitting} />
               </Toolbar>
+
+              <div className="grid grid-cols-2 gap-7 xl:w-[60rem] mx-auto mb-8">
+                {/* Middle Section - Vehicle */}
+                <ReservationVehicleInfo
+                  vehicle={vehicle || ({} as VehicleDTO)}
+                  typeOfRent={reservation?.typeOfRent || ''}
+                  dailyRate={reservation?.dailyRate || 0}
+                />
+
+                {/* Right Section - Customer Details */}
+                <ReservationCustomerInfo customer={customer || ({} as CustomerDetails)} />
+                {reservation && (
+                  <div className="col-span-2">
+                    <ReservationDaysInfo reservation={reservation} cols="grid-cols-5" showInvoice />
+                  </div>
+                )}
+              </div>
 
               <HandOverPage reservation={reservation} />
             </Container>

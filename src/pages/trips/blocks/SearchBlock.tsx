@@ -97,7 +97,7 @@ export const SearchBlock = ({
       {trips[0] && (
         <div className="grid grid-cols-3 gap-3">
           <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
-            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
+            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-blue-500 text-white">
               <TripsIcon fill="#fff" />
             </div>
             <div className="flex flex-col gap-1">
@@ -109,7 +109,7 @@ export const SearchBlock = ({
             </div>
           </div>
           <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
-            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
+            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-blue-500 text-white">
               <TripsIcon fill="#fff" />
             </div>
             <div className="flex flex-col gap-1">
@@ -121,7 +121,7 @@ export const SearchBlock = ({
             </div>
           </div>
           <div className="border p-2 card flex flex-row items-center gap-3 rounded-xl border-gray-600 h-[58px]">
-            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-indigo-600 text-white">
+            <div className="size-10 rounded-xl grid place-content-center shrink-0 bg-blue-500 text-white">
               <TripsIcon fill="#fff" />
             </div>
             <div className="flex flex-col gap-1">

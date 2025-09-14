@@ -282,7 +282,7 @@ const CarScratchForm: React.FC<CarScratchFormProps> = ({
                     <span className="text-gray-500">
                       <FormattedMessage id="FILE_UPLOAD.DRAG_DROP" />
                     </span>
-                    <span className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 transition-colors">
+                    <span className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition-colors">
                       <FormattedMessage id="FILE_UPLOAD.CHOOSE_FILES" />
                     </span>
                   </label>

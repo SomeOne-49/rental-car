@@ -603,7 +603,7 @@ const ModificationRequests: React.FC = () => {
           return (
             <button
               onClick={(e) => handleDetailClick(row.original, e)}
-              className="text-gray-500 hover:text-blue-600 focus:outline-none ms-2 flex-shrink-0"
+              className="text-gray-500 hover:text-blue-500 focus:outline-none ms-2 flex-shrink-0"
               title={intl.formatMessage({
                 id: 'MODIFICATION_REQUESTS.ACTION.VIEW_DETAILS',
                 defaultMessage: 'View Details'
@@ -750,7 +750,7 @@ const ChangeComparison = ({
     }
 
     if (typeof value === 'number') {
-      return <span className="text-blue-600">{value}</span>;
+      return <span className="text-blue-500">{value}</span>;
     }
 
     return <span>{String(value)}</span>;

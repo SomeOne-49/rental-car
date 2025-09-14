@@ -8,8 +8,8 @@ interface BookingFilters {
   reservationType: 'DAILY' | 'MONTHLY' | 'YEARLY';
   pickupDate: string;
   dropoffDate: string;
-  pickupUserId: string;
-  dropoffUserId: string;
+  pickupLocation: string;
+  dropoffLocation: string;
   brand?: string;
   model?: string;
   fuelType?: string;
@@ -95,11 +95,11 @@ const VehicleGrid = ({
 
   // Reset and fetch first page whenever filters or searchTriggered change
   useEffect(() => {
-    setMatchedCount(null);
-    setHasMore(false);
-    setPage(0);
     if (searchTriggered) {
       fetchVehicles(0);
+      setMatchedCount(null);
+      setHasMore(false);
+      setPage(0);
     }
   }, [filters, searchTriggered, fetchVehicles]);
 
@@ -188,7 +188,7 @@ const VehicleGrid = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-end">
-        <span className="text-sm text-gray-600">
+        <span className="text-sm text-gray-600" dir="ltr">
           {matchedCount !== null ? matchedCount : vehicles.length} / {totalVehicles ?? '—'}
         </span>
       </div>

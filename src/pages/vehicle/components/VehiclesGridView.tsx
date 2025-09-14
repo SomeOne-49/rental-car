@@ -172,7 +172,7 @@ const ActionsDropdown = ({
     <>
       <div className="flex gap-3 items-center justify-center">
         <button
-          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-indigo-50 text-indigo-600"
+          className="p-2 w-8 h-8 flex items-center justify-center rounded-full bg-indigo-50 text-blue-500"
           title={intl.formatMessage({ id: 'VEHICLE.GRID.ACTION.LINK_PRICING' })}
           onClick={() => setPricingModalOpen(true)}
         >

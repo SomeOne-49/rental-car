@@ -192,7 +192,7 @@ export default function ReservationsGridView({
               className="size-7.5 flex flex-col items-center justify-center hover:bg-blue-50 rounded transition-colors"
               title={intl.formatMessage({ id: 'RESERVATIONS.ACTIONS.EXTEND' })}
             >
-              <CalendarRange className="size-5 text-blue-600" />
+              <CalendarRange className="size-5 text-blue-500" />
             </button>
             <Link
               to={`/reservations/handover/${row.original.id}`}

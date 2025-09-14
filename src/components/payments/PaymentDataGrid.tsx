@@ -505,7 +505,7 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
     mode === 'customer' ? 'CUSTOMER.PAYMENTS.NO_PAYMENTS' : 'RESERVATION.PAYMENTS.NO_PAYMENTS';
 
   return (
-    <div>
+    <>
       <div className="flex justify-between items-center mb-4">
         <div className="flex gap-4 items-center">
           <h2 className="text-xl font-semibold ps-4">
@@ -590,7 +590,7 @@ const PaymentDataGrid: React.FC<PaymentDataGridProps> = ({
           />,
           document.body
         )}
-    </div>
+    </>
   );
 };
 

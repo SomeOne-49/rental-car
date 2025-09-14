@@ -5,7 +5,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { AdditionalServicesSection, InsuranceSection } from '../../blocks/AdditionalServices';
 import { AddReservationPageProps } from '../HandOverPage';
 import { DropoffFormSection } from '../../blocks/DropoffForm';
-import { CarPlate } from '@/pages/dashboards/blocks/CarPlate';
 
 const RentalInfo = (props: AddReservationPageProps) => {
   const { reservation: _reservation, isPickupFlow, isDropoffFlow } = props;
@@ -26,7 +25,6 @@ const RentalInfo = (props: AddReservationPageProps) => {
             />
           )}
         </h3>
-        {_reservation?.vehiclePlate && <CarPlate plate={_reservation?.vehiclePlate} />}
       </div>
       <div className="card-body grid gap-5">
         {_reservation && (

@@ -1,7 +1,6 @@
 // src/pages/main/components/BookingInfoForm.tsx
 import { useState, useEffect } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { KeenIcon } from '@/components';
 import { useCurrentUser } from '@/api/hooks/userHooks';
 import { getUsersByParentId, UserModel } from '@/api/user';
 import { useQuery } from '@tanstack/react-query';
@@ -13,8 +12,8 @@ interface BookingFilters {
   reservationType: 'DAILY' | 'MONTHLY' | 'YEARLY';
   pickupDate: string;
   dropoffDate: string;
-  pickupUserId: string;
-  dropoffUserId: string;
+  pickupLocation: string;
+  dropoffLocation: string;
   brand?: string;
   model?: string;
   fuelType?: string;
@@ -68,11 +67,12 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
   };
 
   return (
-    <div className="card border border-gray-600">
-      <div className="card-body">
+    <div className="card border border-gray-400">
+      <div className="card-body p-3">
         <div className="flex gap-4 items-end">
           {/* Reservation Type */}
-          <div className="flex flex-col gap-2 border-e border-gray-500 pe-4 flex-1 shrink-0">
+          <div className="flex flex-col gap-2 pe-4 flex-1 shrink-0 relative">
+            <span className="absolute ltr:right-0 rtl:left-0 top-1/2 -translate-y-1/2 w-[1.5px] h-[25px] bg-gray-400" />
             <label className="text-sm font-medium text-gray-700">
               <Calendar1 size={18} className="inline me-1" />
               <FormattedMessage id="MAIN.BOOKING.RENT_TYPE" defaultMessage="Rent Type" />
@@ -106,7 +106,8 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
           </div>
 
           {/* Pickup User Location */}
-          <div className="flex flex-col gap-2 border-e border-gray-500 pe-4 flex-1 shrink-0">
+          <div className="flex flex-col gap-2 relative pe-4 flex-1 shrink-0">
+            <span className="absolute ltr:right-0 rtl:left-0 top-1/2 -translate-y-1/2 w-[1.5px] h-[25px] bg-gray-400" />
             <label className="text-sm font-medium text-gray-700">
               <MapPin size={18} className="inline me-1" />
               <FormattedMessage
@@ -115,13 +116,14 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
               />
             </label>
             <PickupUserSection
-              value={filters.pickupUserId}
-              onChange={(value) => handleInputChange('pickupUserId', value)}
+              value={filters.pickupLocation}
+              onChange={(value) => handleInputChange('pickupLocation', value)}
             />
           </div>
 
           {/* Dropoff User Location */}
-          <div className="flex flex-col gap-2 border-e border-gray-500 pe-4 flex-1 shrink-0">
+          <div className="flex flex-col gap-2 relative pe-4 flex-1 shrink-0">
+            <span className="absolute ltr:right-0 rtl:left-0 top-1/2 -translate-y-1/2 w-[1.5px] h-[25px] bg-gray-400" />
             <label className="text-sm font-medium text-gray-700">
               <MapPin size={18} className="inline me-1" />
               <FormattedMessage
@@ -130,13 +132,14 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
               />
             </label>
             <DropoffUserSection
-              value={filters.dropoffUserId}
-              onChange={(value) => handleInputChange('dropoffUserId', value)}
+              value={filters.dropoffLocation}
+              onChange={(value) => handleInputChange('dropoffLocation', value)}
             />
           </div>
 
           {/* Pickup Date/Time */}
-          <div className="flex flex-col gap-2 border-e border-gray-500 pe-4 flex-1 shrink-0">
+          <div className="flex flex-col gap-2 relative pe-4 flex-1 shrink-0">
+            <span className="absolute ltr:right-0 rtl:left-0 top-1/2 -translate-y-1/2 w-[1.5px] h-[25px] bg-gray-400" />
             <label className="text-sm font-medium text-gray-700">
               <CalendarIcon size={18} className="inline me-1" />
               <FormattedMessage id="MAIN.BOOKING.PICKUP_DATE" defaultMessage="Pick - Up" />
@@ -148,7 +151,6 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
                 onChange={(e) => handleInputChange('pickupDate', e.target.value)}
                 className="input"
               />
-              {/* <div className="text-xs text-gray-500 mt-1">{formatDateTime(filters.pickupDate)}</div> */}
             </div>
           </div>
 
@@ -165,16 +167,13 @@ const BookingInfoForm = ({ filters, onFiltersChange, onSearch }: BookingInfoForm
                 onChange={(e) => handleInputChange('dropoffDate', e.target.value)}
                 className="input"
               />
-              {/* <div className="text-xs text-gray-500 mt-1">
-                {formatDateTime(filters.dropoffDate)}
-              </div> */}
             </div>
           </div>
 
           {/* Search Button */}
           <button
             onClick={onSearch}
-            className="btn bg-indigo-600 size-16 grid place-content-center"
+            className="btn bg-blue-500 size-16 grid place-content-center"
           >
             <SearchIcon size={32} color="white" />
           </button>

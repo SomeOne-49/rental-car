@@ -1,6 +1,6 @@
 // src/pages/main/components/VehicleFilters.tsx
-import { useEffect, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { useEffect, useMemo, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { KeenIcon } from '@/components';
 import {
   getVehicleBrands,
@@ -10,18 +10,7 @@ import {
   type BrandOption,
   type FilterOption
 } from '@/api/cars';
-
-interface BookingFilters {
-  pickupDate: string;
-  dropoffDate: string;
-  pickupLocation: string;
-  dropoffLocation: string;
-  brand?: string;
-  fuelType?: string;
-  gear?: string;
-  type?: string;
-  search: string;
-}
+import { BookingFilters } from '../MainPage';
 
 interface VehicleFiltersProps {
   filters: BookingFilters;
@@ -29,11 +18,22 @@ interface VehicleFiltersProps {
 }
 
 const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
+  const intl = useIntl();
+
   // Filter options from API
   const [brandOptions, setBrandOptions] = useState<BrandOption[]>([]);
   const [fuelTypeOptions, setFuelTypeOptions] = useState<FilterOption[]>([]);
   const [gearOptions, setGearOptions] = useState<FilterOption[]>([]);
   const [typeOptions, setTypeOptions] = useState<FilterOption[]>([]);
+  const [brandSearch, setBrandSearch] = useState('');
+  const [brandFocused, setBrandFocused] = useState(false);
+  const [brandHovered, setBrandHovered] = useState(false);
+
+  const shownBrands = useMemo(() => {
+    if (!brandSearch) return brandOptions;
+    const query = brandSearch.toLowerCase();
+    return brandOptions.filter((b) => b.name.toLowerCase().includes(query));
+  }, [brandOptions, brandSearch]);
 
   useEffect(() => {
     let mounted = true;
@@ -58,7 +58,18 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [intl.locale]);
+
+  // Sync brand search input when selected brand or options/language change
+  useEffect(() => {
+    if (brandFocused) return;
+    if (!filters.brand) {
+      setBrandSearch('');
+      return;
+    }
+    const current = brandOptions.find((b) => b.value === filters.brand);
+    setBrandSearch(current?.name || '');
+  }, [filters.brand, brandOptions, brandFocused]);
 
   const handleFilterChange = (field: keyof BookingFilters, value: string) => {
     onFiltersChange({
@@ -77,24 +88,56 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
       <div className="card-body p-0">
         <div className="flex gap-3 justify-end">
           {/* Brand Filter */}
-          <div className="flex flex-col gap-2">
-            <select
-              value={filters.brand || ''}
-              onChange={(e) => handleFilterChange('brand', e.target.value)}
-              className="select pe-8"
-            >
-              <option key={''} value={''} disabled>
-                <FormattedMessage id="MAIN.FILTERS.BRAND" defaultMessage="Brand" />
-              </option>
-              <option key={'all-brand'} value={''}>
-                <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
-              </option>
-              {brandOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-col gap-2 relative min-w-48">
+            <div className="input flex items-center gap-2">
+              <input
+                type="text"
+                value={brandSearch}
+                onChange={(e) => setBrandSearch(e.target.value)}
+                onFocus={() => setBrandFocused(true)}
+                onBlur={() => setBrandFocused(false)}
+                placeholder={intl.formatMessage({
+                  id: 'MAIN.FILTERS.BRAND',
+                  defaultMessage: 'Brand'
+                })}
+                className=""
+              />
+            </div>
+
+            {(brandFocused || brandHovered) && (
+              <div
+                className="absolute top-[calc(100%+4px)] px-2 left-0 w-full max-h-80 card dark:border-gray-200 mt-1 z-50 overflow-auto"
+                onMouseEnter={() => setBrandHovered(true)}
+                onMouseLeave={() => setBrandHovered(false)}
+              >
+                <div
+                  className="p-2 hover:bg-gray-100 flex justify-between items-center gap-2 cursor-pointer"
+                  onClick={() => {
+                    handleFilterChange('brand', '');
+                    setBrandSearch('');
+                    setBrandHovered(false);
+                  }}
+                >
+                  <span className="font-monospace">
+                    <FormattedMessage id="COMMON.ALL" defaultMessage="All" />
+                  </span>
+                </div>
+                {shownBrands.map((option) => (
+                  <div key={option.value}>
+                    <div
+                      className="p-2 hover:bg-gray-100 flex justify-between items-center gap-2 cursor-pointer"
+                      onClick={() => {
+                        handleFilterChange('brand', option.value);
+                        setBrandSearch(option.name);
+                        setBrandHovered(false);
+                      }}
+                    >
+                      <span className="font-monospace">{option.name}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Fuel Type Filter */}
@@ -167,7 +210,10 @@ const VehicleFilters = ({ filters, onFiltersChange }: VehicleFiltersProps) => {
                 type="text"
                 value={filters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
-                placeholder="Search vehicles..."
+                placeholder={intl.formatMessage({
+                  id: 'VEHICLE.SEARCH.PLACEHOLDER',
+                  defaultMessage: 'Search...'
+                })}
                 className="input pl-10"
               />
               <KeenIcon

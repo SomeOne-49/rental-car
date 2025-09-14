@@ -1,4 +1,4 @@
-import { getCustomerDetails, CustomerDetails, identityTypeKey } from '@/api/customers';
+import { getCustomerDetails, CustomerDetails } from '@/api/customers';
 import { Container } from '@/components';
 import { PaymentDataGrid } from '@/components/payments/PaymentDataGrid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -7,12 +7,11 @@ import FileList from '@/components/FileList';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAppRouting } from '@/routing/useAppRouting';
 import Toolbar from './blocks/Toolbar';
-import { CalendarIcon, MailIcon, MapIcon, PhoneIcon } from '@/assets/svg';
-import { CustomerStatusDropdown } from '../blocks/CustomerStatusDropdown';
 import CustomerStatsCards from './blocks/CustomerStatsCards';
 import { MaintenanceViolationTable } from '@/components/blocks/maintenance-and-violations';
 import { CustomerReservations } from './blocks/CustomerResrvations';
 import { useStatsData } from '@/hooks/useStatsData';
+import ReservationCustomerInfo from '@/components/blocks/reservation-details/ReservationCustomerInfo';
 
 const CustomerDetailsPage = () => {
   const intl = useIntl();
@@ -84,11 +83,43 @@ const CustomerDetailsPage = () => {
     return null;
   }
 
+  const getValue = (value: number | null | undefined, fallback: string = 'NA'): string => {
+    return value !== null && value !== undefined ? value.toString() : fallback;
+  };
+  const distanceMetrics = [
+    {
+      title: 'CUSTOMER.CARD_STATS.RESERVATIONS_TITLE',
+      value: getValue(stats.reservations.total),
+      classes: 'w-1/4'
+    },
+    {
+      title: 'COMMON.TOTAL_AMOUNT',
+      value: getValue(stats.reservations.totalAmount),
+      classes: 'w-1/4',
+      unit: '$'
+    },
+    {
+      title: 'RESERVATION.STATUS.COMPLETED',
+      value: getValue(stats.reservations.confirmed),
+      classes: 'w-1/4'
+    },
+    {
+      title: 'RESERVATION.STATUS.UNCONFIRMED',
+      value: getValue(stats.reservations.unconfirmed),
+      classes: 'w-1/4'
+    }
+  ] as Array<{
+    title: string;
+    value: string;
+    unit?: string;
+    classes: string;
+  }>;
+
   return (
     <Container className="mb-10 flex flex-col gap-6">
       <Toolbar name={customer.fullName} />
 
-      <div className="card shadow-md rounded-lg overflow-hidden">
+      {/* <div className="card shadow-md rounded-lg overflow-hidden">
         <div className="card-body p-6 flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">{customer.fullName}</h2>
@@ -134,9 +165,32 @@ const CustomerDetailsPage = () => {
             <span>{customer.address}</span>
           </div>
         </div>
-      </div>
+      </div> */}
 
-      <CustomerStatsCards stats={stats} showTotal={true} />
+      <div className="grid xl:grid-cols-3 gap-4">
+        <ReservationCustomerInfo customer={customer} />
+        <div className="grid gap-4 col-span-2">
+          <div className="grid grid-cols-4 gap-4">
+            {distanceMetrics.map((item) => (
+              <div
+                key={item.value}
+                className={`card px-4 py-6 !shadow-none text-center h-full justify-between`}
+              >
+                <h3 className="text-sm text-gray-600 mb-2">
+                  <FormattedMessage id={item.title} />
+                </h3>
+                <div className="text-xl font-bold text-gray-900">
+                  {item.unit && (
+                    <span className="text-lg font-medium text-gray-500 ms-1">{item.unit}</span>
+                  )}
+                  {item.value}
+                </div>
+              </div>
+            ))}
+          </div>
+          <CustomerStatsCards stats={stats} showTotal={true} />
+        </div>
+      </div>
       <CustomerReservations id={customer.id} name={customer.fullName} />
 
       {/* MaintenanceViolationTable */}

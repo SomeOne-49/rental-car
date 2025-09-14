@@ -56,7 +56,7 @@ const CustomerReservations = ({ id, name }: { id: string; name: string }) => {
         </div>
         <Link
           to={`/reservations/add-reservation?customerId=${id}&customerName=${encodeURIComponent(name)}`}
-          className="flex gap-3 items-center btn bg-indigo-600 text-white"
+          className="flex gap-3 items-center btn bg-blue-500 text-white"
         >
           <span>
             {intl.formatMessage({

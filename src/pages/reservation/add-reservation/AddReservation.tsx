@@ -21,8 +21,10 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams, useSearchParams } from 'react-router';
 import * as Yup from 'yup';
 import { AddReservationPage } from '.';
-import { MaintenanceDTO, ViolationDTO } from '@/api/cars';
+import { getVehicleDetails, MaintenanceDTO, VehicleDTO, ViolationDTO } from '@/api/cars';
 import { SearchCustomerModal } from './blocks/SearchCustomerModal';
+import ReservationVehicleInfo from '@/components/blocks/reservation-details/ReservationVehicleInfo';
+import ReservationDaysInfo from '@/components/blocks/reservation-details/ReservationDaysInfo';
 
 interface AddReservationForm {
   // Original fields
@@ -162,13 +164,32 @@ const AddReservation = () => {
   const vehicleId = searchParams.get('vehicleId');
   const pickupDate = searchParams.get('pickupDate');
   const dropoffDate = searchParams.get('dropoffDate');
-  const pickupUser = searchParams.get('pickUpUserId');
-  const dropoffUser = searchParams.get('dropOffUserId');
+  const pickupUser = searchParams.get('pickupLocation');
+  const dropoffUser = searchParams.get('dropoffLocation');
   const [createdCustomer, setCreatedCustomer] = useState<{ id: string; name: string } | undefined>({
     id: customerId || '',
     name: customerName || ''
   });
   const { data: currentUser } = useCurrentUser();
+  const [vehicle, setVehicle] = useState<VehicleDTO>();
+
+  useEffect(() => {
+    const fetchVehicle = async () => {
+      if (reservation.vehicleId) {
+        (async () => {
+          try {
+            if (reservation?.vehicleId) {
+              const res = await getVehicleDetails(reservation?.vehicleId);
+              setVehicle(res || ({} as VehicleDTO));
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        })();
+      }
+    };
+    fetchVehicle();
+  }, [reservation.vehicleId]);
 
   // Validation schema
   // Base validation schema for both add and edi
@@ -317,7 +338,28 @@ const AddReservation = () => {
       const pickup = new Date(pickupDate);
       const dropoff = new Date(dropoffDate);
       const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
-      numberOfDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (reservationType === 'YEARLY') {
+        let years = dropoff.getFullYear() - pickup.getFullYear();
+
+        if (
+          dropoff.getMonth() < pickup.getMonth() ||
+          (dropoff.getMonth() === pickup.getMonth() && dropoff.getDate() < pickup.getDate())
+        ) {
+          years--;
+        }
+        numberOfDays = years > 0 ? years : 1;
+      } else if (reservationType === 'MONTHLY') {
+        let months =
+          (dropoff.getFullYear() - pickup.getFullYear()) * 12 +
+          (dropoff.getMonth() - pickup.getMonth());
+        if (dropoff.getDate() < pickup.getDate()) {
+          months--;
+        }
+        numberOfDays = months > 0 ? months : 1;
+      } else {
+        numberOfDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      }
     }
     return {
       // Original fields
@@ -511,6 +553,44 @@ const AddReservation = () => {
                   </ToolbarHeading>
                   <Actions />
                 </Toolbar>
+
+                {id && (
+                  <div className="card grid gap-3 grid-cols-12  xl:max-w-[60rem] mx-auto mb-6">
+                    <div className="col-span-5">
+                      <ReservationVehicleInfo
+                        vehicle={vehicle || ({} as VehicleDTO)}
+                        typeOfRent={reservation?.typeOfRent || ''}
+                        dailyRate={reservation?.dailyRate || 0}
+                        showDetails={false}
+                      />
+                    </div>
+                    <div className="col-span-7 p-5 pt-10">
+                      <div className="flex justify-between items-center gap-5 border-b border-gray-500 pb-5 mb-7">
+                        <div className="flex justify-between items-center mb-2 flex-1">
+                          <div className="flex gap-1 flex-col">
+                            <div className="text-xs text-blue-500 uppercase font-semibold mb-1">
+                              {vehicle?.carType}
+                            </div>
+                            <h3 className="text-lg font-bold text-gray-900">
+                              {vehicle?.brand} / {vehicle?.model}
+                            </h3>
+                          </div>
+                          <div className="text-2xl font-bold text-gray-900">
+                            ${reservation?.dailyRate}
+                            <span className="text-sm text-gray-500 font-normal ms-1">
+                              / <FormattedMessage id="RESERVATION.CUSTOMER_DETAIL.DAY" />
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      {reservation && (
+                        <div className="col-span-2">
+                          <ReservationDaysInfo reservation={reservation} cols="grid-cols-3" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <AddReservationPage
                   reservation={reservation}

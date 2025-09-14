@@ -162,7 +162,7 @@ export const ViolationTypeDropdownSearch = ({ initialSearch }: ViolationTypeSear
             <div className="p-2 border-b border-gray-200">
               <button
                 type="button"
-                className="w-full p-2 text-left hover:bg-blue-50 flex items-center gap-2 cursor-pointer rounded text-blue-600 font-medium"
+                className="w-full p-2 text-left hover:bg-blue-50 flex items-center gap-2 cursor-pointer rounded text-blue-500 font-medium"
                 onClick={() => {
                   setShowAddModal(true);
                   setFocused(false);

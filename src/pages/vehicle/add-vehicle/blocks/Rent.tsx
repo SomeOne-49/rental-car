@@ -13,7 +13,7 @@ const Rent = () => {
   const radioStyle = (isSelected: boolean): string =>
     `flex items-center gap-2 px-4 py-2 border rounded-lg cursor-pointer ${
       isSelected
-        ? 'border-indigo-500 bg-indigo-50 text-indigo-600'
+        ? 'border-indigo-500 bg-indigo-50 text-blue-500'
         : 'border-gray-300 text-gray-600'
     }`;
 

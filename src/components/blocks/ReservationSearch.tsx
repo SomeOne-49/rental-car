@@ -223,7 +223,7 @@ export const ReservationSearch = ({
                                 case 'COMPLETED':
                                   return 'text-green-600';
                                 case 'CONFIRMED':
-                                  return 'text-blue-600';
+                                  return 'text-blue-500';
                                 case 'INPROGRESS':
                                   return 'text-yellow-600';
                                 case 'CANCELED':

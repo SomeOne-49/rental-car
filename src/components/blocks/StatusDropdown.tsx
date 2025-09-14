@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 
 export interface StatusDropdownProps {
   selected: string;
-  // eslint-disable-next-line no-unused-vars
+
   setSelected: (value: string) => void;
   readOnly?: boolean;
   options: Record<

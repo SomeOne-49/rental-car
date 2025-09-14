@@ -19,14 +19,12 @@ import {
   TotalPriceComponent
 } from '../../blocks/AdditionalServices';
 import { AddReservationPageProps } from '../AddReservationPage';
-import { CustomerSearch } from './CustomerSearch';
 import { VehicleSearch } from './VehicleSearch';
 import { DropoffFormSection } from '../../blocks/DropoffForm';
 
 const RentalInfo = (props: AddReservationPageProps) => {
   const { reservation: _reservation, isEditMode = false, openAddCustomerModal } = props;
-
-  const form = useFormikContext();
+  const form = useFormikContext<ReservationDetails>();
 
   return (
     <>
@@ -36,6 +34,8 @@ const RentalInfo = (props: AddReservationPageProps) => {
         </h3>
       </div>
       <div className="card-body grid gap-5">
+        {/* vehicle selection - conditional layout */}
+        <VehicleSelectionSection />
         <TypeOfRentRadio />
         <FormEffectsHandler />
         <VehiclePriceEffectHandler />
@@ -53,167 +53,206 @@ const RentalInfo = (props: AddReservationPageProps) => {
           </div>
           <button
             type="button"
-            className="btn btn-info px-3 col-span-2 justify-center"
+            className="btn btn-success px-3 col-span-2 justify-center"
             onClick={openAddCustomerModal}
           >
             <KeenIcon icon="plus" />
             <FormattedMessage id="COMMON.ADD" />
           </button>
         </div>
-
-        {/* pickup and drop-off */}
-        <div className="grid lg:grid-cols-2 gap-5">
-          <div className="grid gap-2.5">
+        <div className="flex gap-4 items-center">
+          {/* daily rate field */}
+          <div className="flex-1">
+            <DailyRateField />
+          </div>
+          {/* number of periods - full width row */}
+          <div className="flex-1">
+            <NumberOfPeriodsField />
+          </div>
+          <div className="grid gap-2.5 flex-1">
             <label className="form-label">
-              <FormattedMessage id="RESERVATION.ADD.PICKUP_DATE" />
+              <FormattedMessage id="COMMON.TOTAL" defaultMessage="Total" />
             </label>
-            <div
+
+            <input
+              type="number"
               className="input"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                (e.currentTarget.children[0] as HTMLInputElement).showPicker();
-              }}
-            >
-              <Field name="pickUpDate">
-                {({ field, form }: FieldProps) => (
-                  <input
-                    {...field}
-                    type="date"
-                    className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden"
-                    placeholder="DD/MM/YYYY"
-                    onChange={(e) => {
-                      form.setFieldValue('pickUpDate', e.target.value);
+              value={
+                form.values?.numberOfDays * form.values?.dailyRate
+                  ? form.values?.numberOfDays * form.values?.dailyRate
+                  : 0
+              }
+              readOnly
+              disabled
+            />
+          </div>
+          {/* discount field */}
+          <div className="flex-1">
+            <DiscountField />
+          </div>
+          <div className="grid gap-2.5 flex-1">
+            <label className="form-label">
+              <FormattedMessage id="COMMON.TOTAL_AFTER_DISCAOUNT" defaultMessage="Total" />
+            </label>
 
-                      // Calculate dropoff date for MONTHLY/YEARLY when pickup date changes
-                      const typeOfRent = form.values.typeOfRent;
-                      const numberOfDays = form.values.numberOfDays;
+            <input
+              type="number"
+              className="input"
+              value={Math.max(
+                form.values?.numberOfDays * form.values?.dailyRate
+                  ? form.values?.numberOfDays * form.values?.dailyRate -
+                      (form.values?.discount || 0)
+                  : 0,
+                0
+              )}
+              readOnly
+              disabled
+            />
+          </div>
+        </div>
+        {/* pickup and drop-off */}
+        <div className="grid lg:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-5">
+            <div className="grid gap-2.5">
+              <label className="form-label">
+                <FormattedMessage id="RESERVATION.ADD.PICKUP_DATE" />
+              </label>
+              <div
+                className="input"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  (e.currentTarget.children[0] as HTMLInputElement).showPicker();
+                }}
+              >
+                <Field name="pickUpDate">
+                  {({ field, form }: FieldProps) => (
+                    <input
+                      {...field}
+                      type="date"
+                      className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden"
+                      placeholder="DD/MM/YYYY"
+                      onChange={(e) => {
+                        form.setFieldValue('pickUpDate', e.target.value);
 
-                      if (
-                        (typeOfRent === 'MONTHLY' || typeOfRent === 'YEARLY') &&
-                        numberOfDays &&
-                        e.target.value
-                      ) {
-                        const pickup = new Date(e.target.value);
+                        // Calculate dropoff date for MONTHLY/YEARLY when pickup date changes
+                        const typeOfRent = form.values.typeOfRent;
+                        const numberOfDays = form.values.numberOfDays;
 
-                        if (typeOfRent === 'MONTHLY') {
-                          const totalDays = numberOfDays * 30;
-                          pickup.setDate(pickup.getDate() + totalDays);
-                        } else if (typeOfRent === 'YEARLY') {
-                          pickup.setFullYear(pickup.getFullYear() + numberOfDays);
+                        if (
+                          (typeOfRent === 'MONTHLY' || typeOfRent === 'YEARLY') &&
+                          numberOfDays &&
+                          e.target.value
+                        ) {
+                          const pickup = new Date(e.target.value);
+
+                          if (typeOfRent === 'MONTHLY') {
+                            const totalDays = numberOfDays * 30;
+                            pickup.setDate(pickup.getDate() + totalDays);
+                          } else if (typeOfRent === 'YEARLY') {
+                            pickup.setFullYear(pickup.getFullYear() + numberOfDays);
+                          }
+
+                          form.setFieldValue('dropOffDate', pickup.toISOString().split('T')[0]);
                         }
 
-                        form.setFieldValue('dropOffDate', pickup.toISOString().split('T')[0]);
-                      }
-
-                      // Calculate numberOfDays for DAILY when pickup date changes
-                      if (typeOfRent === 'DAILY' && form.values.dropOffDate && e.target.value) {
-                        const pickup = new Date(e.target.value);
-                        const dropoff = new Date(form.values.dropOffDate);
-                        const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
-                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                        form.setFieldValue('numberOfDays', diffDays > 0 ? diffDays : 1);
-                      }
-                    }}
+                        // Calculate numberOfDays for DAILY when pickup date changes
+                        if (typeOfRent === 'DAILY' && form.values.dropOffDate && e.target.value) {
+                          const pickup = new Date(e.target.value);
+                          const dropoff = new Date(form.values.dropOffDate);
+                          const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
+                          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                          form.setFieldValue('numberOfDays', diffDays > 0 ? diffDays : 1);
+                        }
+                      }}
+                    />
+                  )}
+                </Field>
+                <CalendarIcon />
+              </div>
+            </div>
+            <div className="grid gap-2.5">
+              <label className="form-label">
+                <FormattedMessage id="RESERVATION.ADD.PICKUP_TIME" />
+              </label>
+              <Field name="pickUpTime">
+                {({ field, form }: FieldProps) => (
+                  <TimePicker
+                    value={field.value || ''}
+                    onChange={(value) => form.setFieldValue(field.name, value)}
+                    className="input"
                   />
                 )}
               </Field>
-              <CalendarIcon />
             </div>
           </div>
-          <div className="grid gap-2.5">
-            <label className="form-label">
-              <FormattedMessage id="RESERVATION.ADD.PICKUP_TIME" />
-            </label>
-            <Field name="pickUpTime">
-              {({ field, form }: FieldProps) => (
-                <TimePicker
-                  value={field.value || ''}
-                  onChange={(value) => form.setFieldValue(field.name, value)}
-                  className="input"
-                />
-              )}
-            </Field>
-          </div>
-        </div>
 
-        <div className="grid lg:grid-cols-2 gap-5">
-          <Field name="typeOfRent">
-            {({ field: typeOfRentField }: FieldProps) => {
-              const typeOfRent = typeOfRentField.value;
-              const isDaily = typeOfRent === 'DAILY';
+          <div className="grid sm:grid-cols-2 gap-5">
+            <Field name="typeOfRent">
+              {({ field: typeOfRentField }: FieldProps) => {
+                const typeOfRent = typeOfRentField.value;
+                const isDaily = typeOfRent === 'DAILY';
 
-              return (
-                <div className="grid gap-2.5">
-                  <label className="form-label">
-                    <FormattedMessage id="RESERVATION.ADD.DROPOFF_DATE" />
-                  </label>
-                  <div
-                    className={`input ${!isDaily ? 'bg-gray-100 cursor-not-allowed' : ''}`}
-                    onClick={(e) => {
-                      if (isDaily) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        (e.currentTarget.children[0] as HTMLInputElement).showPicker();
-                      }
-                    }}
-                  >
-                    <Field name="dropOffDate">
-                      {({ field, form }: FieldProps) => (
-                        <input
-                          {...field}
-                          type="date"
-                          className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden"
-                          placeholder="DD/MM/YYYY"
-                          disabled={!isDaily}
-                          onChange={(e) => {
-                            form.setFieldValue('dropOffDate', e.target.value);
+                return (
+                  <div className="grid gap-2.5">
+                    <label className="form-label">
+                      <FormattedMessage id="RESERVATION.ADD.DROPOFF_DATE" />
+                    </label>
+                    <div
+                      className={`input ${!isDaily ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                      onClick={(e) => {
+                        if (isDaily) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          (e.currentTarget.children[0] as HTMLInputElement).showPicker();
+                        }
+                      }}
+                    >
+                      <Field name="dropOffDate">
+                        {({ field, form }: FieldProps) => (
+                          <input
+                            {...field}
+                            type="date"
+                            className="appearance-none [&::-webkit-calendar-picker-indicator]:hidden"
+                            placeholder="DD/MM/YYYY"
+                            disabled={!isDaily}
+                            onChange={(e) => {
+                              form.setFieldValue('dropOffDate', e.target.value);
 
-                            // Calculate numberOfDays for DAILY when dropoff date changes
-                            if (isDaily && form.values.pickUpDate && e.target.value) {
-                              const pickup = new Date(form.values.pickUpDate);
-                              const dropoff = new Date(e.target.value);
-                              const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
-                              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                              form.setFieldValue('numberOfDays', diffDays > 0 ? diffDays : 1);
-                            }
-                          }}
-                        />
-                      )}
-                    </Field>
-                    <CalendarIcon />
+                              // Calculate numberOfDays for DAILY when dropoff date changes
+                              if (isDaily && form.values.pickUpDate && e.target.value) {
+                                const pickup = new Date(form.values.pickUpDate);
+                                const dropoff = new Date(e.target.value);
+                                const diffTime = Math.abs(dropoff.getTime() - pickup.getTime());
+                                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                form.setFieldValue('numberOfDays', diffDays > 0 ? diffDays : 1);
+                              }
+                            }}
+                          />
+                        )}
+                      </Field>
+                      <CalendarIcon />
+                    </div>
                   </div>
-                </div>
-              );
-            }}
-          </Field>
-          <div className="grid gap-2.5">
-            <label className="form-label">
-              <FormattedMessage id="RESERVATION.ADD.DROPOFF_TIME" />
-            </label>
-            <Field name="dropOffTime">
-              {({ field, form }: FieldProps) => (
-                <TimePicker
-                  value={field.value || ''}
-                  onChange={(value) => form.setFieldValue(field.name, value)}
-                  className="input"
-                />
-              )}
+                );
+              }}
             </Field>
+            <div className="grid gap-2.5">
+              <label className="form-label">
+                <FormattedMessage id="RESERVATION.ADD.DROPOFF_TIME" />
+              </label>
+              <Field name="dropOffTime">
+                {({ field, form }: FieldProps) => (
+                  <TimePicker
+                    value={field.value || ''}
+                    onChange={(value) => form.setFieldValue(field.name, value)}
+                    className="input"
+                  />
+                )}
+              </Field>
+            </div>
           </div>
         </div>
-
-        {/* number of periods - full width row */}
-        <NumberOfPeriodsField />
-
-        {/* vehicle selection - conditional layout */}
-        <VehicleSelectionSection />
-
-        {/* daily rate field */}
-        <DailyRateField />
-
-        {/* discount field */}
-        <DiscountField />
 
         {/* pickup and dropoff users */}
         <div className="grid lg:grid-cols-2 gap-5">
@@ -799,12 +838,6 @@ const NumberOfPeriodsField = () => {
                   );
                 }}
               </Field>
-              <span className="text-gray-600 font-medium min-w-fit">
-                {typeOfRent === 'DAILY' && 'Days'}
-                {typeOfRent === 'MONTHLY' && 'Months'}
-                {typeOfRent === 'YEARLY' && 'Years'}
-                {!typeOfRent && 'Period'}
-              </span>
             </div>
           </div>
         );
@@ -1047,18 +1080,19 @@ const VehicleSelectionSection = () => {
       </label>
 
       {/* Vehicle search - full width when no vehicle selected */}
-      <div className={selectedVehicle ? 'grid lg:grid-cols-2 gap-3' : 'w-full'}>
-        <VehicleSearch
-          initialSelection={selectedVehicle}
-          idFieldName="vehicleId"
-          place="bottom"
-          required={true}
-        />
-
+      <div className={selectedVehicle ? 'flex gap-3 items-center' : 'w-full'}>
+        <div className="flex-1">
+          <VehicleSearch
+            initialSelection={selectedVehicle}
+            idFieldName="vehicleId"
+            place="bottom"
+            required={true}
+          />
+        </div>
         {/* Inline vehicle info when selected */}
         {selectedVehicle && (
-          <div className="flex items-center text-sm text-gray-600 lg:pl-2">
-            <CarPlate plate={selectedVehicle.plate} className="flex-shrink-0" />
+          <div className="flex items-center text-sm text-gray-600 card p-2 flex-row justify-between gap-1">
+            <CarPlate plate={selectedVehicle.plate} className="flex-shrink-0 ms-2" />
             {selectedVehicle.brand ||
               (selectedVehicle.model && (
                 <>
@@ -1072,7 +1106,7 @@ const VehicleSelectionSection = () => {
               <>
                 <span className="mx-2">•</span>
                 <span>
-                  {kilometers} <FormattedMessage id="VEHICLE.KILOMETERS" defaultMessage="KM" />
+                  {kilometers} <FormattedMessage id="PLAYBACK.UNIT.KM" defaultMessage="KM" />
                 </span>
               </>
             )}
@@ -1080,7 +1114,7 @@ const VehicleSelectionSection = () => {
               <>
                 <span className="mx-2">•</span>
                 <span>
-                  {minPrice && maxPrice ? `${minPrice}-${maxPrice}` : minPrice || maxPrice}
+                  {minPrice && maxPrice ? `${minPrice}/${maxPrice}` : minPrice || maxPrice}
                 </span>
               </>
             )}

@@ -13,7 +13,7 @@ export const CarPlate = ({ plate, className, showTooltip = false }: CarPlateProp
       className={clsx('flex font-medium font-sans w-36', className)}
       style={{ direction: 'ltr' }}
     >
-      <div className="flex items-center justify-center rounded-s-lg py-2 px-2 bg-[#5271FF] text-white">
+      <div className="flex items-center justify-center rounded-s-lg py-2 px-2 bg-indigo-500 text-white">
         TR
       </div>
       <DefaultTooltip title={plate} placement="right" open={!showTooltip ? false : undefined}>

@@ -28,7 +28,7 @@ const CustomerPage = () => {
         </h3>
 
         <Link to="/customers/add-customer">
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
+          <button className="bg-blue-500 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm ml-auto">
             <FormattedMessage id="CUSTOMER.LIST.ADD_NEW" />
           </button>
         </Link>

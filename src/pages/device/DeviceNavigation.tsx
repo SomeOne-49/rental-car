@@ -110,7 +110,7 @@ const DeviceNavigation = () => {
             key={index}
             data-active={item.path === activePath}
             data-disabled={item.disabled}
-            className="flex flex-col items-center min-w-fit cursor-pointer hover:text-blue-600 data-[active=true]:text-blue-600 text-gray-500 transition-colors data-[disabled=true]:cursor-not-allowed data-[disabled=true]:text-gray-400"
+            className="flex flex-col items-center min-w-fit cursor-pointer hover:text-blue-500 data-[active=true]:text-blue-500 text-gray-500 transition-colors data-[disabled=true]:cursor-not-allowed data-[disabled=true]:text-gray-400"
             href={item.disabled ? '#' : getNavPath(item.path)}
             onClick={(e) => {
               if (item.disabled) {

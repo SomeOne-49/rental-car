@@ -1,5 +1,6 @@
 // src/pages/main/MainPage.tsx
 import { useCallback, useEffect, useState } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { Container, KeenIcon } from '@/components';
 import { useAppRouting } from '@/routing/useAppRouting';
 import { getVehiclesStats } from '@/api/cars';
@@ -15,14 +16,15 @@ interface VehicleStats {
   availableVehicles: number;
   rentedVehicles: number;
   inMaintenanceVehicles: number;
+  unavailableVehicles: number;
 }
 
-interface BookingFilters {
+export interface BookingFilters {
   reservationType: 'DAILY' | 'MONTHLY' | 'YEARLY';
   pickupDate: string;
   dropoffDate: string;
-  pickupUserId: string;
-  dropoffUserId: string;
+  pickupLocation: string;
+  dropoffLocation: string;
   brand?: string;
   model?: string;
   fuelType?: string;
@@ -30,26 +32,27 @@ interface BookingFilters {
   type?: string;
   search?: string;
 }
-
 const MainPage = () => {
   const navigate = useAppRouting();
   const [stats, setStats] = useState<VehicleStats>({
     totalVehicles: 0,
     availableVehicles: 0,
     rentedVehicles: 0,
-    inMaintenanceVehicles: 0
+    inMaintenanceVehicles: 0,
+    unavailableVehicles: 0
   });
 
   const [filters, setFilters] = useState<BookingFilters>({
     reservationType: 'DAILY',
     pickupDate: new Date().toISOString().split('T')[0],
     dropoffDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    pickupUserId: '',
-    dropoffUserId: ''
+    pickupLocation: '',
+    dropoffLocation: '',
+    search: ''
   });
 
   // State to control search results visibility
-  const [searchTriggered, setSearchTriggered] = useState(false);
+  const [searchTriggered, setSearchTriggered] = useState(true);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -58,7 +61,8 @@ const MainPage = () => {
         totalVehicles: response.total,
         availableVehicles: response.available,
         rentedVehicles: response.inRent || 0,
-        inMaintenanceVehicles: response.inMaintenance || 0
+        inMaintenanceVehicles: response.inMaintenance || 0,
+        unavailableVehicles: response.unavailable || 0
       });
     } catch (error) {
       console.error('Error fetching vehicle stats:', error);
@@ -73,9 +77,9 @@ const MainPage = () => {
     setSearchTriggered(true);
   };
 
-  const handleFiltersChange = (newFilters: BookingFilters) => {
+  const handleFiltersChange = (newFilters: BookingFilters, fetchOnChange?: boolean) => {
     setFilters(newFilters);
-    setSearchTriggered(false);
+    setSearchTriggered(fetchOnChange || false);
   };
 
   const handleRentNow = (vehicleId: string) => {
@@ -85,8 +89,8 @@ const MainPage = () => {
       pickupDate: filters.pickupDate,
       dropoffDate: filters.dropoffDate,
       typeOfRent: filters.reservationType,
-      pickUpUserId: filters.pickupUserId,
-      dropOffUserId: filters.dropoffUserId
+      pickupLocation: filters.pickupLocation,
+      dropoffLocation: filters.dropoffLocation
     });
     navigate(`/reservations/add-reservation?${searchParams.toString()}` as any);
   };
@@ -96,16 +100,16 @@ const MainPage = () => {
       {/* Page Head */}
       <Toolbar>
         <ToolbarHeading>
-          <ToolbarPageTitle text="Main Page" />
+          <ToolbarPageTitle text={undefined} />
         </ToolbarHeading>
         <ToolbarActions>
           <Link
             type="button"
-            className="btn bg-indigo-600 btn-lg text-white"
+            className="btn bg-blue-500 btn-lg text-white"
             to={'/reservations/add-reservation'}
           >
             <KeenIcon icon="plus" className="me-2" />
-            Add Reservation
+            <FormattedMessage id="MAIN.PAGE.ADD_RESERVATION" defaultMessage="Add Reservation" />
           </Link>
         </ToolbarActions>
       </Toolbar>
@@ -124,31 +128,8 @@ const MainPage = () => {
       <div className="flex flex-col gap-4">
         {/* Vehicle Filters and List */}
         <VehicleFilters
-          filters={{
-            pickupDate: filters.pickupDate,
-            dropoffDate: filters.dropoffDate,
-            pickupLocation: filters.pickupUserId,
-            dropoffLocation: filters.dropoffUserId,
-            brand: filters.brand,
-            fuelType: filters.fuelType,
-            gear: filters.gear,
-            type: filters.type,
-            search: filters.search || ''
-          }}
-          onFiltersChange={(vf) =>
-            handleFiltersChange({
-              ...filters,
-              pickupDate: vf.pickupDate,
-              dropoffDate: vf.dropoffDate,
-              pickupUserId: vf.pickupLocation,
-              dropoffUserId: vf.dropoffLocation,
-              brand: vf.brand,
-              fuelType: vf.fuelType,
-              gear: vf.gear,
-              type: vf.type,
-              search: vf.search
-            })
-          }
+          filters={filters}
+          onFiltersChange={(filters) => handleFiltersChange(filters, true)}
         />
 
         {/* Vehicle Grid - Only show if search was triggered */}

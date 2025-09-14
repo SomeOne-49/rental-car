@@ -516,7 +516,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({
               ) : invoiceError ? (
                 <div className="text-red-600 bg-red-50 p-3 rounded">{invoiceError}</div>
               ) : isCustomerMode && !selectedReservation ? (
-                <div className="text-blue-600 bg-blue-50 p-3 rounded">
+                <div className="text-blue-500 bg-blue-50 p-3 rounded">
                   <FormattedMessage
                     id="PAYMENTS.FORM.SELECT_RESERVATION_FIRST"
                     defaultMessage="Please select a reservation first to view invoice information."

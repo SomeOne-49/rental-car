@@ -102,7 +102,7 @@ export const MainCard = () => {
           search(searchTarget, searchQuery);
         }}
       >
-        <div className="input input-sm h-[34px] ps-0">
+        <div className="input input-sm h-[34px] ps-0 max-w-[calc(100%-46px)]">
           <Menu>
             <MenuItem
               toggle="dropdown"
@@ -144,6 +144,7 @@ export const MainCard = () => {
             placeholder={intl.formatMessage({ id: 'COMMON.SEARCH' })}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-[calc(100%-125px)]"
           />
           <button
             className="btn btn-icon my-auto"

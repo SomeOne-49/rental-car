@@ -251,7 +251,7 @@ const AddPricingPolicyPage = () => {
                 <button
                   type="button"
                   onClick={handleAddCustomEvent}
-                  className="bg-blue-50 text-blue-600 border-2 border-dashed border-blue-300 px-4 py-2 rounded-lg font-medium hover:bg-blue-100 flex items-center gap-2"
+                  className="bg-blue-50 text-blue-500 border-2 border-dashed border-blue-300 px-4 py-2 rounded-lg font-medium hover:bg-blue-100 flex items-center gap-2"
                 >
                   <KeenIcon icon="plus" className="w-5 h-5" />
                   <FormattedMessage
