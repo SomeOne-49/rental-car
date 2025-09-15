@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AutoSizer, Grid, InfiniteLoader } from 'react-virtualized';
 import { Paginated } from '@/api/common.ts';
 import VehicleCard from './VehicleCard';
+import { VehicleFilters } from '@/hooks/useVehicleFilters';
 
 const COLUMN_COUNT = 3;
 const SCROLLBAR_WIDTH = 20;
@@ -12,12 +13,14 @@ type VehiclesCardsViewProps = {
   searchQuery: string;
   refetchStats?: () => void;
   columnCount?: number;
+  filters?: VehicleFilters;
 };
 
 export default function VehiclesCardsView({
   searchQuery,
   refetchStats,
-  columnCount = COLUMN_COUNT
+  columnCount = COLUMN_COUNT,
+  filters
 }: VehiclesCardsViewProps) {
   const [vehicles, setVehicles] = useState<Paginated<VehicleDetails>>();
 
@@ -56,7 +59,8 @@ export default function VehiclesCardsView({
     const fetched = await getVehicles({
       start: itemStart,
       end: itemStop + 1,
-      search: searchQuery
+      search: searchQuery,
+      status: filters?.status
     });
 
     if (itemStop >= fetched.totalCount) {
@@ -83,7 +87,8 @@ export default function VehiclesCardsView({
     const fetched = await getVehicles({
       start: 0,
       end: maxLoadedIndex + 1,
-      search: searchQuery
+      search: searchQuery,
+      status: filters?.status
     });
     setVehicles(fetched);
   }
@@ -93,12 +98,13 @@ export default function VehiclesCardsView({
       const fetched = await getVehicles({
         start: 0,
         end: 10,
-        search: searchQuery
+        search: searchQuery,
+        status: filters?.status
       });
       setVehicles(fetched);
       setMaxLoadedIndex(10);
     })();
-  }, [searchQuery]);
+  }, [searchQuery, filters?.status]);
 
   return (
     <InfiniteLoader isRowLoaded={isRowLoaded} loadMoreRows={loadMoreRows} rowCount={viewRowCount}>

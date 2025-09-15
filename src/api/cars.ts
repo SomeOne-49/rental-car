@@ -354,12 +354,22 @@ export const getVehicles = async (
       ? {
           offset: params.start,
           size: params.end - params.start + 1,
-          search: params.search
+          search: params.search,
+          ...(params.status ? { status: params.status } : {})
         }
       : {
           page: params.pageIndex,
           size: params.pageSize,
-          search: params.filters?.[0] && params.filters[0].value,
+          ...(() => {
+            const filtersMap = Object.fromEntries(
+              params.filters?.map((f) => [f.id, f.value]) ?? []
+            );
+
+            return {
+              ...(filtersMap['__any'] ? { search: String(filtersMap['__any']) } : {}),
+              ...(filtersMap['status'] ? { status: String(filtersMap['status']) } : {})
+            };
+          })(),
           ...(params.sorting?.[0] && {
             sort: `${params.sorting[0].id},${params.sorting[0].desc ? 'desc' : 'asc'}`
           })

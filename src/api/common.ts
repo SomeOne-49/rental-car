@@ -8,5 +8,5 @@ export interface OffsetBounds {
   start: number;
   end: number;
   search?: string;
-  status?: boolean;
+  status?: string | boolean;
 }

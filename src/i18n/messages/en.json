@@ -222,6 +222,7 @@
   "VEHICLE.ACTIONS.FILTERS.COUNT": "{count}",
   "VEHICLE.ACTIONS.EXPORT": "Export",
   "VEHICLE.ACTIONS.SEARCH.PLACEHOLDER": "Search",
+  "VEHICLE.FILTERS.TITLE": "Filter Vehicles",
   "VEHICLE.LIST.VEHICLE": "Vehicle",
   "VEHICLE.LIST.COUNT": "{count, plural, zero {no vehicle} one {one vehicle} other {# vehicles}}",
   "VEHICLE.GRID.HEADER.OWNER": "Owner",
