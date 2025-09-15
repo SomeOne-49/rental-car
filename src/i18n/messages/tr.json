@@ -222,6 +222,7 @@
   "VEHICLE.ACTIONS.FILTERS.COUNT": "{count}",
   "VEHICLE.ACTIONS.EXPORT": "Dışa Aktar",
   "VEHICLE.ACTIONS.SEARCH.PLACEHOLDER": "Ara",
+  "VEHICLE.FILTERS.TITLE": "Araçları Filtrele",
   "VEHICLE.LIST.VEHICLE": "Araç",
   "VEHICLE.LIST.COUNT": "{count, plural, zero {araç yok} one {bir araç} other {# araç}}",
   "VEHICLE.GRID.HEADER.OWNER": "Sahip",

@@ -8,6 +8,8 @@ import VehiclesGridView from '../components/VehiclesGridView.tsx';
 import VehiclesCardsView from '../components/VehiclesCardsView.tsx';
 import DebouncedSearchInput from '@/components/DebouncedInputField.tsx';
 import { FormattedMessage, useIntl } from 'react-intl';
+import VehicleFilterModal from './VehicleFilterModal.tsx';
+import { useVehicleFilters } from '@/hooks/useVehicleFilters';
 
 type ViewMode = 'grid' | 'card';
 
@@ -20,6 +22,10 @@ function VehicleList({ fetchVehicleStats }: VehicleListProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [vehicles, setVehicles] = useState<Paginated<VehicleDetails>>();
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const { filters, updateFilters, resetFilters, getDataGridFilters, getActiveFiltersCount } =
+    useVehicleFilters();
+  const activeFiltersCount = getActiveFiltersCount();
 
   useEffect(() => {
     (async () => {
@@ -27,15 +33,13 @@ function VehicleList({ fetchVehicleStats }: VehicleListProps) {
         pageIndex: 0,
         pageSize: 1,
         filters: [
-          {
-            id: '__any',
-            value: searchQuery
-          }
+          { id: '__any', value: searchQuery },
+          ...getDataGridFilters()
         ]
       });
       setVehicles(vehicles);
     })();
-  }, [searchQuery]);
+  }, [searchQuery, getDataGridFilters]);
 
   return (
     <div className="card">
@@ -83,14 +87,20 @@ function VehicleList({ fetchVehicleStats }: VehicleListProps) {
           </button>
           {/* Filters Button */}
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border hover:bg-gray-50">
+            <button
+              className="flex items-center gap-2 px-3 py-2 text-gray-600 rounded-lg border hover:bg-gray-50"
+              onClick={() => setFilterModalOpen(true)}
+              type="button"
+            >
               <Filter size={16} />
               <span>
                 <FormattedMessage id="VEHICLE.ACTIONS.FILTERS" />
               </span>
-              <span className="flex items-center justify-center w-5 h-5 text-xs bg-gray-100 rounded-full">
-                <FormattedMessage id="VEHICLE.ACTIONS.FILTERS.COUNT" values={{ count: 2 }} />
-              </span>
+              {activeFiltersCount > 0 && (
+                <span className="flex items-center justify-center w-5 h-5 text-xs bg-gray-100 rounded-full">
+                  {activeFiltersCount}
+                </span>
+              )}
             </button>
           </div>
           {/* Export Button */}
@@ -118,12 +128,28 @@ function VehicleList({ fetchVehicleStats }: VehicleListProps) {
       <div className="gap-cols responsive-card">
         <div className="card-body pt-2 px-2 sm:px-6 pb-7">
           {viewMode === 'grid' ? (
-            <VehiclesGridView searchQuery={searchQuery} refetchStats={fetchVehicleStats} />
+            <VehiclesGridView
+              searchQuery={searchQuery}
+              filters={getDataGridFilters()}
+              refetchStats={fetchVehicleStats}
+            />
           ) : (
-            <VehiclesCardsView searchQuery={searchQuery} refetchStats={fetchVehicleStats} />
+            <VehiclesCardsView
+              searchQuery={searchQuery}
+              filters={filters}
+              refetchStats={fetchVehicleStats}
+            />
           )}
         </div>
       </div>
+
+      <VehicleFilterModal
+        open={filterModalOpen}
+        onClose={() => setFilterModalOpen(false)}
+        filters={filters}
+        onApplyFilters={updateFilters}
+        onResetFilters={resetFilters}
+      />
     </div>
   );
 }

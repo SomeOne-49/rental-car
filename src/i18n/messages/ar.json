@@ -222,6 +222,7 @@
   "VEHICLE.ACTIONS.FILTERS.COUNT": "{count}",
   "VEHICLE.ACTIONS.EXPORT": "تصدير",
   "VEHICLE.ACTIONS.SEARCH.PLACEHOLDER": "بحث",
+  "VEHICLE.FILTERS.TITLE": "تصفية المركبات",
   "VEHICLE.LIST.VEHICLE": "مركبة",
   "VEHICLE.LIST.COUNT": "{count, plural, zero {لا توجد مركبات} one {مركبة واحدة} two {مركبتان} few {# مركبات} many {# مركبة} other {# مركبة}}",
   "VEHICLE.GRID.HEADER.OWNER": "المالك",

@@ -25,9 +25,14 @@ import { VehiclePricingModal } from '../link-with-price/VehiclePriceingModal';
 type VehiclesGridViewProps = {
   searchQuery: string;
   refetchStats: () => void;
+  filters?: { id: string; value: unknown }[];
 };
 
-export default function VehiclesGridView({ searchQuery, refetchStats }: VehiclesGridViewProps) {
+export default function VehiclesGridView({
+  searchQuery,
+  refetchStats,
+  filters: externalFilters = []
+}: VehiclesGridViewProps) {
   const intl = useIntl();
 
   const handleGetVehicles = useCallback(async (params: TDataGridRequestParams) => {
@@ -130,10 +135,13 @@ export default function VehiclesGridView({ searchQuery, refetchStats }: Vehicles
     [refetchStats, intl]
   );
 
-  const filters = useMemo(
-    () => (searchQuery.trim().length >= 1 ? [{ id: '__any', value: searchQuery.trim() }] : []),
-    [searchQuery]
-  );
+  const filters = useMemo(() => {
+    const base =
+      searchQuery.trim().length >= 1
+        ? [{ id: '__any', value: searchQuery.trim() }]
+        : [];
+    return [...base, ...externalFilters];
+  }, [searchQuery, externalFilters]);
 
   const onFetchData = useCallback(
     (params: TDataGridRequestParams) =>
